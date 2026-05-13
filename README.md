@@ -16,13 +16,14 @@ MySQL business_mock
 ## 目录结构
 
 ```text
-semantic-search-mvp/
+enterprise_ontology/
   config/
     ontology_mapping.yaml        # MySQL -> Foundry -> Ontology/RDF 映射配置
     decision_models.yaml         # 可配置规则/决策模型
     model_setting.json           # 模型提供方、baseUrl、模型名和默认模型
     sample_queries.sparql        # 示例 SPARQL 查询
   docs/
+    configuration.md             # 配置说明与协作者启动指南
     operation_manual.md          # 操作日志与复跑手册
     quality_report.md            # Foundry 质量报告
     rdf_validation_report.md     # RDF/SPARQL 校验报告
@@ -45,8 +46,6 @@ semantic-search-mvp/
     rdf_export.py                # 从 Foundry v2 导出 RDF
   service/
     pom.xml                      # Spring Boot + RDF4J 服务
-  tools/
-    apache-maven-3.9.9/          # 项目本地 Maven
   requirements.txt
 ```
 
@@ -120,16 +119,13 @@ foundry_v2.etl_runs
 
 ```text
 Java 17
+Maven 3.9+
 MySQL business_mock
 MongoDB
 Python 3
 ```
 
-本项目已内置本地 Maven：
-
-```text
-tools/apache-maven-3.9.9
-```
+说明：本机下载的 Maven、Python 虚拟环境、构建产物和运行日志不提交到 GitHub。协作者可使用系统 Maven，或自行下载 Maven 到本地 `tools/` 目录。
 
 Python 依赖位于：
 
@@ -137,12 +133,47 @@ Python 依赖位于：
 requirements.txt
 ```
 
+## 配置说明
+
+已提交的核心配置：
+
+```text
+config/ontology_mapping.yaml     # MySQL/MongoDB、本体类、字段、关系、枚举映射
+config/decision_models.yaml      # 规则/决策模型
+config/model_setting.json        # 模型 provider、baseUrl、模型名、API Key 环境变量名
+config/sample_queries.sparql     # 示例 SPARQL
+service/src/main/resources/application.yml
+.env.example                     # 本地环境变量模板
+docs/configuration.md            # 完整配置说明
+```
+
+不提交真实密钥和本地运行产物：
+
+```text
+.env
+.venv/
+service/target/
+tools/
+logs/service.log
+logs/service.pid
+```
+
+协作者首次运行可以复制模板：
+
+```bash
+cp .env.example .env
+```
+
+`.env` 里填写模型 API Key 或本机路径覆盖；真实 API Key 不写入 Git。更完整的配置说明见 `docs/configuration.md`。
+
 ## 复跑数据链路
 
 进入项目目录：
 
 ```bash
-cd /Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp
+cd enterprise_ontology  # 或你的实际 clone 目录
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
 完整复跑：
@@ -171,19 +202,22 @@ mongosh --quiet --eval 'const d=db.getSiblingDB("foundry_v2"); printjson({object
 构建服务：
 
 ```bash
-cd /Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/service
-../tools/apache-maven-3.9.9/bin/mvn -q -DskipTests package
+cd service
+mvn -q -DskipTests package
 ```
 
 启动服务：
 
 ```bash
-java -jar target/semantic-search-service-0.1.0.jar
+cd ..
+./start_service.sh
 ```
 
 如果要使用自然语言问答，需要先配置百炼 API Key 和模型：
 
 ```bash
+cp .env.example .env
+# 编辑 .env 后再启动；也可以直接 export：
 export DASHSCOPE_API_KEY="你的百炼API Key"
 export BAILIAN_BASE_URL="https://coding.dashscope.aliyuncs.com/v1"
 export BAILIAN_MODEL="qwen3.6-plus"
@@ -192,7 +226,7 @@ export VOLCENGINE_API_KEY="你的火山引擎API Key"
 export VOLCENGINE_BASE_URL="https://ark.cn-beijing.volces.com/api/coding/v3"
 export VOLCENGINE_MODEL="ark-code-latest"
 
-java -jar target/semantic-search-service-0.1.0.jar
+./start_service.sh
 ```
 
 模型配置文件：
@@ -299,6 +333,7 @@ config/sample_queries.sparql
 - Foundry 汇总：`output/foundry_v2_summary.json`
 - 规则配置：`config/decision_models.yaml`
 - 模型配置：`config/model_setting.json`
+- 配置说明：`docs/configuration.md`
 - 规则命中报告：`docs/rule_findings_report.md`
 - 操作手册：`docs/operation_manual.md`
 - 执行日志：`logs/2026-05-11-execution-log.md`

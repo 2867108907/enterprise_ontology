@@ -37,8 +37,8 @@ public class GovernanceService {
             AuditLogService auditLogService,
             DashboardService dashboardService,
             ObjectMapper objectMapper,
-            @Value("${governance.findingStatusPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/rule_finding_status.json}") String findingStatusPath,
-            @Value("${governance.releasesPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/governance_releases.json}") String releasesPath) {
+            @Value("${governance.findingStatusPath:config/rule_finding_status.json}") String findingStatusPath,
+            @Value("${governance.releasesPath:config/governance_releases.json}") String releasesPath) {
         this.repository = repository;
         this.adminConfigService = adminConfigService;
         this.auditLogService = auditLogService;

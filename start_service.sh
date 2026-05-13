@@ -15,6 +15,8 @@ if [[ -f "$PROJECT_DIR/.env" ]]; then
   set +a
 fi
 
+export PROJECT_ROOT="${PROJECT_ROOT:-$PROJECT_DIR}"
+
 if command -v screen >/dev/null 2>&1; then
   screen -S ontology-service -X quit >/dev/null 2>&1 || true
 fi

@@ -21,8 +21,8 @@ public class AdminConfigService {
     private final Yaml yaml;
 
     public AdminConfigService(
-            @Value("${admin.ontologyMappingPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/ontology_mapping.yaml}") String ontologyMappingPath,
-            @Value("${admin.decisionModelsPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/decision_models.yaml}") String decisionModelsPath) {
+            @Value("${admin.ontologyMappingPath:config/ontology_mapping.yaml}") String ontologyMappingPath,
+            @Value("${admin.decisionModelsPath:config/decision_models.yaml}") String decisionModelsPath) {
         this.ontologyMappingPath = Path.of(ontologyMappingPath);
         this.decisionModelsPath = Path.of(decisionModelsPath);
         DumperOptions options = new DumperOptions();

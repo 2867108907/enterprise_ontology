@@ -31,9 +31,9 @@ public class DashboardService {
             Repository repository,
             AdminConfigService adminConfigService,
             ObjectMapper objectMapper,
-            @Value("${governance.foundrySummaryPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/foundry_v2_summary.json}") String foundrySummaryPath,
-            @Value("${governance.ruleSummaryPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/rule_findings_summary.json}") String ruleSummaryPath,
-            @Value("${governance.rdfReportPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/docs/rdf_validation_report.md}") String rdfReportPath) {
+            @Value("${governance.foundrySummaryPath:output/foundry_v2_summary.json}") String foundrySummaryPath,
+            @Value("${governance.ruleSummaryPath:output/rule_findings_summary.json}") String ruleSummaryPath,
+            @Value("${governance.rdfReportPath:docs/rdf_validation_report.md}") String rdfReportPath) {
         this.repository = repository;
         this.adminConfigService = adminConfigService;
         this.objectMapper = objectMapper;

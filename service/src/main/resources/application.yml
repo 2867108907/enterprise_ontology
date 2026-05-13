@@ -1,13 +1,25 @@
 server:
-  port: 8080
+  port: "${SERVER_PORT:8080}"
 
 semantic:
-  ontologyPath: "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/ontology/business-mock-ontology-v2.owl"
-  instancesPath: "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/business-instances.ttl"
+  ontologyPath: "${PROJECT_ROOT:.}/ontology/business-mock-ontology-v2.owl"
+  instancesPath: "${PROJECT_ROOT:.}/output/business-instances.ttl"
   namespace: "http://www.semanticweb.org/business-mock/ontology#"
 
 model:
-  settingPath: "${MODEL_SETTING_PATH:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/model_setting.json}"
+  settingPath: "${MODEL_SETTING_PATH:${PROJECT_ROOT:.}/config/model_setting.json}"
+
+admin:
+  ontologyMappingPath: "${ONTOLOGY_MAPPING_PATH:${PROJECT_ROOT:.}/config/ontology_mapping.yaml}"
+  decisionModelsPath: "${DECISION_MODELS_PATH:${PROJECT_ROOT:.}/config/decision_models.yaml}"
+
+governance:
+  auditLogPath: "${GOVERNANCE_AUDIT_LOG_PATH:${PROJECT_ROOT:.}/config/governance_audit.jsonl}"
+  findingStatusPath: "${RULE_FINDING_STATUS_PATH:${PROJECT_ROOT:.}/config/rule_finding_status.json}"
+  releasesPath: "${GOVERNANCE_RELEASES_PATH:${PROJECT_ROOT:.}/config/governance_releases.json}"
+  foundrySummaryPath: "${FOUNDRY_SUMMARY_PATH:${PROJECT_ROOT:.}/output/foundry_v2_summary.json}"
+  ruleSummaryPath: "${RULE_SUMMARY_PATH:${PROJECT_ROOT:.}/output/rule_findings_summary.json}"
+  rdfReportPath: "${RDF_REPORT_PATH:${PROJECT_ROOT:.}/docs/rdf_validation_report.md}"
 
 bailian:
   baseUrl: "${BAILIAN_BASE_URL:https://coding.dashscope.aliyuncs.com/v1}"
