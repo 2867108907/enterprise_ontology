@@ -1,0 +1,22 @@
+{
+  "mongoDatabase": "foundry_v2",
+  "objectCount": 2795,
+  "rawSnapshotCount": 2795,
+  "qualityFindingCount": 208,
+  "objectsByType": {
+    "PurchaseOrder": 500,
+    "Material": 120,
+    "Supplier": 50,
+    "Delivery": 441,
+    "Approval": 1243,
+    "QCReport": 441
+  },
+  "findingsByRule": {
+    "Q_CERT_EXPIRED": 16,
+    "R005": 41,
+    "R002": 12,
+    "R001": 90,
+    "R008": 49
+  },
+  "generatedAt": "2026-05-11T11:25:59"
+}

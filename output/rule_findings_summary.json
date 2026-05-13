@@ -1,0 +1,15 @@
+{
+  "findingCount": 208,
+  "byRule": {
+    "Q_CERT_EXPIRED": 16,
+    "R001": 90,
+    "R002": 12,
+    "R005": 41,
+    "R008": 49
+  },
+  "bySeverity": {
+    "warning": 69,
+    "blocking": 139
+  },
+  "generatedAt": "2026-05-11T13:44:11"
+}

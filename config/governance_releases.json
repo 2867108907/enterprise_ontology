@@ -1,0 +1,297 @@
+[ {
+  "id" : "REL-20260511171237",
+  "createdAt" : "2026-05-11T17:12:37.419913+08:00",
+  "actor" : "local-admin",
+  "status" : "Draft",
+  "note" : "本地 MVP 发布快照",
+  "dashboard" : {
+    "foundryObjects" : 2795,
+    "rdfTriples" : 35886,
+    "purchaseOrders" : 500,
+    "suppliers" : 50,
+    "ruleFindings" : 208,
+    "blockingFindings" : 139,
+    "overdueDeliveries" : 85,
+    "settlementRisks" : 49,
+    "ontologyClasses" : 6,
+    "decisionRules" : 7
+  },
+  "graph" : {
+    "nodes" : [ {
+      "id" : "PurchaseOrder",
+      "label" : "采购订单",
+      "table" : "purchase_orders",
+      "properties" : 9,
+      "relations" : 4
+    }, {
+      "id" : "Material",
+      "label" : "物料",
+      "table" : "materials",
+      "properties" : 6,
+      "relations" : 2
+    }, {
+      "id" : "Supplier",
+      "label" : "供应商",
+      "table" : "suppliers",
+      "properties" : 8,
+      "relations" : 0
+    }, {
+      "id" : "Delivery",
+      "label" : "交付记录",
+      "table" : "deliveries",
+      "properties" : 8,
+      "relations" : 4
+    }, {
+      "id" : "Approval",
+      "label" : "审批记录",
+      "table" : "approvals",
+      "properties" : 6,
+      "relations" : 1
+    }, {
+      "id" : "QCReport",
+      "label" : "质检报告",
+      "table" : "qc_reports",
+      "properties" : 6,
+      "relations" : 4
+    } ],
+    "edges" : [ {
+      "source" : "PurchaseOrder",
+      "target" : "Supplier",
+      "relation" : "supplier",
+      "rdfProperty" : "hasSupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "PurchaseOrder",
+      "target" : "Material",
+      "relation" : "material",
+      "rdfProperty" : "hasMaterial",
+      "cardinality" : "one"
+    }, {
+      "source" : "PurchaseOrder",
+      "target" : "Delivery",
+      "relation" : "deliveries",
+      "rdfProperty" : "hasDelivery",
+      "cardinality" : "many"
+    }, {
+      "source" : "PurchaseOrder",
+      "target" : "Approval",
+      "relation" : "approvals",
+      "rdfProperty" : "hasApproval",
+      "cardinality" : "many"
+    }, {
+      "source" : "Material",
+      "target" : "Supplier",
+      "relation" : "primarySupplier",
+      "rdfProperty" : "hasPrimarySupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "Material",
+      "target" : "Supplier",
+      "relation" : "backupSupplier",
+      "rdfProperty" : "hasBackupSupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "Delivery",
+      "target" : "PurchaseOrder",
+      "relation" : "order",
+      "rdfProperty" : "belongsToOrder",
+      "cardinality" : "one"
+    }, {
+      "source" : "Delivery",
+      "target" : "Supplier",
+      "relation" : "supplier",
+      "rdfProperty" : "hasSupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "Delivery",
+      "target" : "Material",
+      "relation" : "material",
+      "rdfProperty" : "hasMaterial",
+      "cardinality" : "one"
+    }, {
+      "source" : "Delivery",
+      "target" : "QCReport",
+      "relation" : "qcReport",
+      "rdfProperty" : "hasQCReport",
+      "cardinality" : "one"
+    }, {
+      "source" : "Approval",
+      "target" : "PurchaseOrder",
+      "relation" : "order",
+      "rdfProperty" : "belongsToOrder",
+      "cardinality" : "one"
+    }, {
+      "source" : "QCReport",
+      "target" : "Delivery",
+      "relation" : "delivery",
+      "rdfProperty" : "belongsToDelivery",
+      "cardinality" : "one"
+    }, {
+      "source" : "QCReport",
+      "target" : "PurchaseOrder",
+      "relation" : "order",
+      "rdfProperty" : "belongsToOrder",
+      "cardinality" : "one"
+    }, {
+      "source" : "QCReport",
+      "target" : "Supplier",
+      "relation" : "supplier",
+      "rdfProperty" : "hasSupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "QCReport",
+      "target" : "Material",
+      "relation" : "material",
+      "rdfProperty" : "hasMaterial",
+      "cardinality" : "one"
+    } ]
+  }
+}, {
+  "id" : "REL-20260511170933",
+  "createdAt" : "2026-05-11T17:09:33.541068+08:00",
+  "actor" : "local-admin",
+  "status" : "Draft",
+  "note" : "本地 MVP 验证快照",
+  "dashboard" : {
+    "foundryObjects" : 2795,
+    "rdfTriples" : 35886,
+    "purchaseOrders" : 500,
+    "suppliers" : 50,
+    "ruleFindings" : 208,
+    "blockingFindings" : 139,
+    "overdueDeliveries" : 85,
+    "settlementRisks" : 49,
+    "ontologyClasses" : 6,
+    "decisionRules" : 7
+  },
+  "graph" : {
+    "nodes" : [ {
+      "id" : "PurchaseOrder",
+      "label" : "采购订单",
+      "table" : "purchase_orders",
+      "properties" : 9,
+      "relations" : 4
+    }, {
+      "id" : "Material",
+      "label" : "物料",
+      "table" : "materials",
+      "properties" : 6,
+      "relations" : 2
+    }, {
+      "id" : "Supplier",
+      "label" : "供应商",
+      "table" : "suppliers",
+      "properties" : 8,
+      "relations" : 0
+    }, {
+      "id" : "Delivery",
+      "label" : "交付记录",
+      "table" : "deliveries",
+      "properties" : 8,
+      "relations" : 4
+    }, {
+      "id" : "Approval",
+      "label" : "审批记录",
+      "table" : "approvals",
+      "properties" : 6,
+      "relations" : 1
+    }, {
+      "id" : "QCReport",
+      "label" : "质检报告",
+      "table" : "qc_reports",
+      "properties" : 6,
+      "relations" : 4
+    } ],
+    "edges" : [ {
+      "source" : "PurchaseOrder",
+      "target" : "Supplier",
+      "relation" : "supplier",
+      "rdfProperty" : "hasSupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "PurchaseOrder",
+      "target" : "Material",
+      "relation" : "material",
+      "rdfProperty" : "hasMaterial",
+      "cardinality" : "one"
+    }, {
+      "source" : "PurchaseOrder",
+      "target" : "Delivery",
+      "relation" : "deliveries",
+      "rdfProperty" : "hasDelivery",
+      "cardinality" : "many"
+    }, {
+      "source" : "PurchaseOrder",
+      "target" : "Approval",
+      "relation" : "approvals",
+      "rdfProperty" : "hasApproval",
+      "cardinality" : "many"
+    }, {
+      "source" : "Material",
+      "target" : "Supplier",
+      "relation" : "primarySupplier",
+      "rdfProperty" : "hasPrimarySupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "Material",
+      "target" : "Supplier",
+      "relation" : "backupSupplier",
+      "rdfProperty" : "hasBackupSupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "Delivery",
+      "target" : "PurchaseOrder",
+      "relation" : "order",
+      "rdfProperty" : "belongsToOrder",
+      "cardinality" : "one"
+    }, {
+      "source" : "Delivery",
+      "target" : "Supplier",
+      "relation" : "supplier",
+      "rdfProperty" : "hasSupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "Delivery",
+      "target" : "Material",
+      "relation" : "material",
+      "rdfProperty" : "hasMaterial",
+      "cardinality" : "one"
+    }, {
+      "source" : "Delivery",
+      "target" : "QCReport",
+      "relation" : "qcReport",
+      "rdfProperty" : "hasQCReport",
+      "cardinality" : "one"
+    }, {
+      "source" : "Approval",
+      "target" : "PurchaseOrder",
+      "relation" : "order",
+      "rdfProperty" : "belongsToOrder",
+      "cardinality" : "one"
+    }, {
+      "source" : "QCReport",
+      "target" : "Delivery",
+      "relation" : "delivery",
+      "rdfProperty" : "belongsToDelivery",
+      "cardinality" : "one"
+    }, {
+      "source" : "QCReport",
+      "target" : "PurchaseOrder",
+      "relation" : "order",
+      "rdfProperty" : "belongsToOrder",
+      "cardinality" : "one"
+    }, {
+      "source" : "QCReport",
+      "target" : "Supplier",
+      "relation" : "supplier",
+      "rdfProperty" : "hasSupplier",
+      "cardinality" : "one"
+    }, {
+      "source" : "QCReport",
+      "target" : "Material",
+      "relation" : "material",
+      "rdfProperty" : "hasMaterial",
+      "cardinality" : "one"
+    } ]
+  }
+} ]

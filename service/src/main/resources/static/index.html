@@ -1,0 +1,4158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>企业本体论智能治理工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231663d8'/%3E%3Cpath d='M16 6l8 4.6v9.2L16 26l-8-6.2v-9.2L16 6z' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f8fc;
+      --side: #f8fbff;
+      --panel: #ffffff;
+      --panel-soft: #f7faff;
+      --panel-blue: #eef6ff;
+      --text: #182536;
+      --text-strong: #0f1d2e;
+      --muted: #65758a;
+      --subtle: #8a9aaf;
+      --line: #dce6f2;
+      --line-strong: #c8d6e6;
+      --brand: #1663d8;
+      --brand-dark: #0f4da7;
+      --brand-soft: #e8f2ff;
+      --cyan: #0891b2;
+      --cyan-soft: #e8f8fc;
+      --ok: #087443;
+      --ok-soft: #e7f7ef;
+      --warn: #b45f06;
+      --warn-soft: #fff4e5;
+      --danger: #b42318;
+      --danger-soft: #fff0ee;
+      --shadow: 0 10px 26px rgba(35, 54, 76, 0.06);
+      --radius: 8px;
+      --sidebar-width: 272px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(22, 99, 216, 0.08), transparent 280px),
+        linear-gradient(180deg, #f7fbff 0, var(--bg) 360px);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      letter-spacing: 0;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+
+    button:hover {
+      border-color: var(--line-strong);
+      background: #f9fcff;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.58;
+    }
+
+    button.primary {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #fff;
+      font-weight: 750;
+      box-shadow: 0 8px 18px rgba(22, 99, 216, 0.18);
+    }
+
+    button.primary:hover {
+      border-color: var(--brand-dark);
+      background: var(--brand-dark);
+    }
+
+    button.ghost {
+      background: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(22, 99, 216, 0.18);
+      outline-offset: 1px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      min-height: 100vh;
+      min-width: 0;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid var(--line);
+      background: rgba(248, 251, 255, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f2f66, #1663d8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .brand-title {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 17px;
+      line-height: 1.2;
+      font-weight: 850;
+      color: var(--text-strong);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title span {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .domain-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .domain-label {
+      color: var(--subtle);
+      font-size: 12px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .domain-current {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-radius: 7px;
+      background: var(--panel-blue);
+      border: 1px solid #d3e7ff;
+      padding: 9px 10px;
+      color: #18466f;
+      font-weight: 800;
+    }
+
+    .nav {
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .nav-group {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .nav-group-title {
+      color: var(--subtle);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 40px;
+      border-color: transparent;
+      background: transparent;
+      color: #40536b;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .nav-item:hover {
+      background: #f0f7ff;
+      border-color: #d9ecff;
+    }
+
+    .nav-item.active {
+      background: #e8f2ff;
+      border-color: #cfe4ff;
+      color: var(--brand);
+      box-shadow: inset 3px 0 0 var(--brand);
+    }
+
+    .nav-stack {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-chevron {
+      color: var(--subtle);
+      font-size: 12px;
+      transform: rotate(-90deg);
+      transition: transform 160ms ease;
+    }
+
+    .nav-item[aria-expanded="true"] .nav-chevron {
+      transform: rotate(0deg);
+    }
+
+    .nav-submenu {
+      display: none;
+      gap: 5px;
+      padding-left: 10px;
+    }
+
+    .nav-submenu.open {
+      display: grid;
+    }
+
+    .nav-subitem {
+      min-height: 34px;
+      padding: 7px 9px 7px 16px;
+      border-color: transparent;
+      background: transparent;
+      color: #52647a;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .nav-subitem.active {
+      color: var(--brand);
+      background: #eef6ff;
+      border-color: #d5e9ff;
+      box-shadow: inset 2px 0 0 var(--brand);
+    }
+
+    .nav-count {
+      min-width: 24px;
+      height: 24px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0 7px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 0 8px;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      min-height: 72px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 251, 255, 0.92);
+      backdrop-filter: blur(14px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 24px;
+    }
+
+    .page-heading {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .breadcrumb {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .page-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .page-title h2 {
+      font-size: 20px;
+      line-height: 1.25;
+      font-weight: 850;
+      color: var(--text-strong);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .search {
+      min-width: 280px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 14px;
+      box-shadow: 0 4px 12px rgba(35, 54, 76, 0.04);
+    }
+
+    .status-pill,
+    .badge,
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 0 3px rgba(180, 95, 6, 0.12);
+    }
+
+    .status-dot.ok {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(8, 116, 67, 0.12);
+    }
+
+    .badge.info {
+      border-color: #cce9f3;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    .badge.ok {
+      border-color: #c9ead8;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .badge.warn {
+      border-color: #f4d6a8;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge.danger,
+    .pill.blocking {
+      border-color: #f1c4bf;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .pill.warning {
+      border-color: #f4d6a8;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    main {
+      min-width: 0;
+      padding: 22px 24px 34px;
+    }
+
+    .workspace {
+      display: none;
+      min-width: 0;
+    }
+
+    .workspace.active {
+      display: grid;
+      gap: 16px;
+    }
+
+    .surface {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .surface-head {
+      min-height: 56px;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .surface-title {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .surface-title h3 {
+      font-size: 16px;
+      font-weight: 850;
+      line-height: 1.28;
+      color: var(--text-strong);
+    }
+
+    .surface-title span,
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .surface-body {
+      padding: 16px 18px 18px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(120px, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      min-height: 96px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      align-content: space-between;
+      gap: 8px;
+    }
+
+    .metric.warn {
+      border-color: #f1d7ad;
+      background: linear-gradient(180deg, #fff, #fff8ee);
+    }
+
+    .metric.risk {
+      border-color: #efc9c4;
+      background: linear-gradient(180deg, #fff, #fff3f1);
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .metric-value {
+      color: var(--text-strong);
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-foot {
+      color: var(--subtle);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .balanced-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .three-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .two-one-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .compact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .split-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) minmax(320px, 0.62fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .workspace-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 8px;
+      box-shadow: 0 8px 20px rgba(35, 54, 76, 0.04);
+    }
+
+    .workspace-tab {
+      min-height: 36px;
+      border-color: transparent;
+      background: transparent;
+      color: #40536b;
+      font-weight: 800;
+    }
+
+    .workspace-tab.active {
+      border-color: #cfe4ff;
+      background: #e8f2ff;
+      color: var(--brand);
+      box-shadow: 0 6px 14px rgba(22, 99, 216, 0.08);
+    }
+
+    .governance-content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.44fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    #governanceWorkspace.detail-hidden .governance-content-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #adminDetailSurface[hidden],
+    #governanceTabs[hidden] {
+      display: none;
+    }
+
+    .section {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .section-head {
+      min-height: 48px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #fbfdff;
+    }
+
+    .section-head strong {
+      color: var(--text-strong);
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .section-body {
+      padding: 14px;
+    }
+
+    .data-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .data-row,
+    .item-card,
+    .finding-card,
+    .graph-node,
+    .audit-row {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .data-row {
+      min-height: 54px;
+      padding: 11px 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .data-row > div {
+      min-width: 0;
+    }
+
+    .data-row strong,
+    .item-card strong,
+    .finding-card strong,
+    .audit-row strong,
+    .graph-node strong {
+      color: var(--text-strong);
+      font-weight: 850;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .data-row span,
+    .item-card span,
+    .finding-card span,
+    .audit-row span,
+    .graph-node span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .item-card {
+      min-height: 94px;
+      padding: 12px;
+      display: grid;
+      align-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .item-card:hover,
+    .item-card.active,
+    .rule-row.active {
+      border-color: #9cc8ff;
+      background: #fbfdff;
+      box-shadow: 0 0 0 3px rgba(22, 99, 216, 0.08);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .offset-top {
+      margin-top: 12px;
+    }
+
+    .offset-small {
+      margin-top: 8px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    input,
+    select,
+    textarea,
+    .field-input,
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 14px;
+    }
+
+    select {
+      min-height: 38px;
+    }
+
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+      line-height: 1.58;
+      font-family: var(--mono);
+    }
+
+    .textarea-plain {
+      font-family: var(--sans);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .answer {
+      min-height: 238px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .answer h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--text-strong);
+      font-weight: 850;
+    }
+
+    .answer-text {
+      white-space: pre-wrap;
+    }
+
+    .answer-text strong {
+      font-weight: 850;
+    }
+
+    .answer-text code {
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--panel-soft);
+      padding: 1px 5px;
+      font-family: var(--mono);
+      font-size: 0.92em;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 11px 13px;
+      list-style-position: inside;
+    }
+
+    pre {
+      margin: 0;
+      overflow: auto;
+      padding: 13px;
+      border-top: 1px solid var(--line);
+      background: #f8fbff;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .trace {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .trace ol {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .timings {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .timing {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 9px;
+      background: var(--panel-soft);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .admin-nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .admin-link {
+      width: 100%;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .admin-link.active {
+      color: var(--brand);
+      border-color: #cfe4ff;
+      background: #edf6ff;
+    }
+
+    .admin-view {
+      display: none;
+    }
+
+    .admin-view.active {
+      display: grid;
+      gap: 14px;
+    }
+
+    .object-grid,
+    .enum-grid,
+    .graph-nodes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .rule-list,
+    .finding-list,
+    .audit-list,
+    .graph-edges {
+      display: grid;
+      gap: 8px;
+    }
+
+    .rule-row,
+    .finding-card {
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 11px 12px;
+    }
+
+    .finding-card {
+      cursor: default;
+      grid-template-columns: 1fr;
+    }
+
+    .finding-card-head,
+    .finding-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .finding-actions {
+      align-items: flex-end;
+    }
+
+    .finding-actions label {
+      min-width: 130px;
+      flex: 1;
+    }
+
+    .mini-button {
+      min-height: 34px;
+      padding: 7px 10px;
+    }
+
+    .graph-node {
+      border-left: 4px solid var(--brand);
+      padding: 11px;
+    }
+
+    .graph-edge {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 10px 11px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .audit-row {
+      padding: 11px 12px;
+    }
+
+    .audit-row .badge {
+      display: inline-flex;
+      margin-top: 0;
+      vertical-align: middle;
+    }
+
+    .data-row > .badge,
+    .rule-row .pill,
+    .finding-card-head .badge {
+      display: inline-flex;
+      width: max-content;
+      margin-top: 0;
+    }
+
+    .finding-summary {
+      display: grid;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .finding-summary span {
+      margin-top: 0;
+    }
+
+    .evidence-detail {
+      background: #fbfdff;
+    }
+
+    .evidence-detail summary {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .impact-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 10px;
+    }
+
+    .impact-box span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .impact-box strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 640px;
+      font-size: 14px;
+    }
+
+    .detail-table {
+      min-width: 0;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f5f9fe;
+      color: #344c68;
+      font-weight: 850;
+    }
+
+    .result {
+      max-height: 480px;
+      overflow: auto;
+    }
+
+    .empty,
+    .error {
+      color: var(--muted);
+      line-height: 1.65;
+      padding: 14px;
+    }
+
+    .error {
+      color: var(--danger);
+    }
+
+    @media (max-width: 1200px) {
+      .metrics {
+        grid-template-columns: repeat(4, minmax(120px, 1fr));
+      }
+
+      .two-one-grid,
+      .balanced-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .split-row {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .split-row > .surface:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 1201px) {
+      #adminDetailSurface {
+        position: sticky;
+        top: 92px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        overflow: hidden;
+      }
+
+      .nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        overflow: visible;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .nav-group {
+        min-width: 0;
+        margin-bottom: 0;
+      }
+
+      .nav-group:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .topbar {
+        position: static;
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .search {
+        min-width: 0;
+        width: 100%;
+      }
+
+      main {
+        padding: 14px;
+      }
+
+      .metrics,
+      .three-grid,
+      .compact-grid,
+      .split-row,
+      .governance-content-grid,
+      .impact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace-tabs {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .finding-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .finding-actions label {
+        min-width: 0;
+      }
+
+      .surface-head,
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    /* Premium dashboard skin */
+    :root {
+      --bg: #f5f7f8;
+      --side: #10151d;
+      --panel: #ffffff;
+      --panel-soft: #f7f9fb;
+      --panel-blue: #eef7f8;
+      --text: #1f2933;
+      --text-strong: #101820;
+      --muted: #65717f;
+      --subtle: #909baa;
+      --line: #e1e6eb;
+      --line-strong: #cbd3dc;
+      --brand: #0f766e;
+      --brand-dark: #0b5d57;
+      --brand-soft: #e4f5f2;
+      --cyan: #0891b2;
+      --cyan-soft: #e7f8fb;
+      --ok: #087443;
+      --ok-soft: #e7f6ee;
+      --warn: #a15c12;
+      --warn-soft: #fff7e8;
+      --danger: #a4372d;
+      --danger-soft: #fff0ee;
+      --shadow: 0 18px 46px rgba(17, 24, 39, 0.07);
+      --shadow-soft: 0 8px 24px rgba(17, 24, 39, 0.045);
+      --radius: 8px;
+      --sidebar-width: 268px;
+    }
+
+    body {
+      background:
+        linear-gradient(90deg, rgba(16, 21, 29, 0.035) 1px, transparent 1px),
+        linear-gradient(180deg, #fafbfc 0, #f4f7f8 46%, #f6f8f9 100%);
+      background-size: 28px 28px, auto;
+      color: var(--text);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      letter-spacing: 0;
+    }
+
+    button {
+      min-height: 36px;
+      border-color: #d7dee6;
+      border-radius: 7px;
+      background: #fff;
+      color: #263241;
+      font-weight: 760;
+      box-shadow: 0 1px 0 rgba(16, 24, 40, 0.02);
+    }
+
+    button:hover {
+      border-color: #bfc9d4;
+      background: #f8fafb;
+      box-shadow: 0 6px 16px rgba(16, 24, 40, 0.06);
+    }
+
+    button.primary {
+      border-color: #101820;
+      background: #101820;
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(16, 24, 32, 0.18);
+    }
+
+    button.primary:hover {
+      border-color: #0f766e;
+      background: #0f766e;
+    }
+
+    .app-shell {
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      border-right: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 28%),
+        var(--side);
+      color: #d8dee6;
+      padding: 22px 14px;
+      box-shadow: inset -1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .brand {
+      padding: 0 8px 14px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #e9fffb;
+      color: #0d3f3b;
+      box-shadow: 0 0 0 1px rgba(233, 255, 251, 0.2), 0 10px 22px rgba(0, 0, 0, 0.24);
+    }
+
+    .brand-title h1 {
+      color: #f7fafc;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .brand-title span,
+    .sidebar-footer,
+    .domain-label,
+    .nav-group-title {
+      color: #8f9bac;
+    }
+
+    .domain-card {
+      border-color: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.045);
+      box-shadow: none;
+    }
+
+    .domain-current {
+      border-color: rgba(45, 212, 191, 0.2);
+      background: rgba(15, 118, 110, 0.18);
+      color: #dffdfa;
+    }
+
+    .nav {
+      padding-right: 0;
+    }
+
+    .nav-group {
+      gap: 5px;
+    }
+
+    .nav-item,
+    .nav-subitem {
+      border-color: transparent;
+      color: #cbd5df;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .nav-item {
+      min-height: 42px;
+    }
+
+    .nav-item:hover,
+    .nav-subitem:hover {
+      border-color: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f7fafc;
+      box-shadow: none;
+    }
+
+    .nav-item.active,
+    .nav-subitem.active,
+    .admin-link.active {
+      border-color: rgba(45, 212, 191, 0.22);
+      background: linear-gradient(90deg, rgba(20, 184, 166, 0.22), rgba(255, 255, 255, 0.055));
+      color: #f8fffd;
+      box-shadow: inset 3px 0 0 #2dd4bf;
+    }
+
+    .nav-count {
+      min-width: 25px;
+      height: 24px;
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.07);
+      color: #cdd7e1;
+    }
+
+    .nav-item.active .nav-count,
+    .nav-subitem.active .nav-count {
+      border-color: rgba(45, 212, 191, 0.28);
+      background: rgba(224, 255, 251, 0.14);
+      color: #eafffb;
+    }
+
+    .topbar {
+      grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+      min-height: 76px;
+      border-bottom: 1px solid rgba(16, 24, 40, 0.08);
+      background: rgba(250, 251, 252, 0.9);
+      backdrop-filter: blur(18px);
+      padding: 14px 26px;
+    }
+
+    .breadcrumb {
+      color: #738091;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-title h2 {
+      font-size: 19px;
+      letter-spacing: 0;
+    }
+
+    .search {
+      min-width: min(320px, 34vw);
+      height: 40px;
+      border-color: #dce3ea;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 1px 0 rgba(16, 24, 40, 0.02);
+    }
+
+    .top-actions {
+      min-width: 0;
+    }
+
+    .top-actions .search {
+      flex: 1 1 320px;
+    }
+
+    .top-actions .status-pill {
+      flex: 0 0 auto;
+    }
+
+    .status-pill,
+    .badge,
+    .pill {
+      min-height: 27px;
+      border-color: #dce3ea;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.78);
+      color: #5d6b7b;
+      box-shadow: 0 1px 0 rgba(16, 24, 40, 0.02);
+    }
+
+    .badge.info {
+      border-color: #bfe9e4;
+      background: #e8f8f6;
+      color: #0f766e;
+    }
+
+    main {
+      padding: 24px 26px 42px;
+    }
+
+    .workspace.active {
+      gap: 18px;
+    }
+
+    .command-center {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.65fr);
+      gap: 16px;
+      min-width: 0;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(247, 250, 250, 0.94)),
+        #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .command-center::after {
+      content: "";
+      position: absolute;
+      inset: auto -120px -160px auto;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.12), transparent 64%);
+      pointer-events: none;
+    }
+
+    .command-copy,
+    .risk-console {
+      position: relative;
+      z-index: 1;
+    }
+
+    .command-copy {
+      padding: 26px 28px;
+      display: grid;
+      align-content: center;
+      gap: 13px;
+    }
+
+    .eyebrow {
+      width: max-content;
+      max-width: 100%;
+      border: 1px solid #dbe4ea;
+      border-radius: 999px;
+      background: #f8fafb;
+      color: #65717f;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 820;
+      text-transform: uppercase;
+    }
+
+    .command-copy h2 {
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.08;
+      color: #0f1720;
+      font-weight: 880;
+      letter-spacing: 0;
+    }
+
+    .command-copy p {
+      max-width: 820px;
+      color: #566273;
+      font-size: 15px;
+      line-height: 1.78;
+    }
+
+    .command-copy p strong {
+      color: #9b2d25;
+      font-weight: 860;
+    }
+
+    .command-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .risk-console {
+      margin: 16px 16px 16px 0;
+      border: 1px solid #dce3ea;
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgba(16, 24, 32, 0.96), rgba(20, 28, 38, 0.94));
+      color: #e8edf2;
+      padding: 16px;
+      box-shadow: 0 18px 42px rgba(16, 24, 32, 0.18);
+      display: grid;
+      gap: 14px;
+      min-height: 212px;
+    }
+
+    .risk-console-head,
+    .risk-note {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .risk-console-head span,
+    .risk-note span,
+    .risk-bar span {
+      color: #9aa7b6;
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .risk-console-head strong {
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .risk-bars {
+      display: grid;
+      gap: 10px;
+    }
+
+    .risk-bar {
+      min-height: 43px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      padding-bottom: 14px;
+    }
+
+    .risk-bar::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 7px;
+      border-radius: 999px;
+      background:
+        linear-gradient(90deg, var(--bar-color, #2dd4bf) var(--value), rgba(255, 255, 255, 0.12) 0);
+    }
+
+    .risk-bar strong {
+      color: #fff;
+      font-size: 13px;
+      justify-self: end;
+    }
+
+    .risk-bar.danger {
+      --bar-color: #ef6a5d;
+    }
+
+    .risk-bar.warn {
+      --bar-color: #f3a83b;
+    }
+
+    .risk-bar.calm {
+      --bar-color: #2dd4bf;
+    }
+
+    .risk-note {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+    }
+
+    .risk-note strong {
+      color: #dffdfa;
+      font-size: 13px;
+    }
+
+    .metrics {
+      grid-template-columns: repeat(8, minmax(116px, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      position: relative;
+      min-height: 104px;
+      border-color: rgba(16, 24, 40, 0.08);
+      border-radius: 9px;
+      background:
+        linear-gradient(180deg, #fff, #fbfcfd);
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .metric::after {
+      content: "";
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 54px;
+      height: 18px;
+      opacity: 0.28;
+      background:
+        linear-gradient(135deg, transparent 0 20%, #94a3b8 21% 24%, transparent 25% 46%, #94a3b8 47% 50%, transparent 51% 70%, #94a3b8 71% 74%, transparent 75%);
+    }
+
+    .metric.warn {
+      border-color: rgba(161, 92, 18, 0.24);
+      background: linear-gradient(180deg, #fff, #fff9ed);
+    }
+
+    .metric.risk {
+      border-color: rgba(164, 55, 45, 0.26);
+      background: linear-gradient(180deg, #fff, #fff5f3);
+      box-shadow: 0 14px 34px rgba(164, 55, 45, 0.08);
+    }
+
+    .metric-label {
+      color: #65717f;
+      font-weight: 780;
+    }
+
+    .metric-value {
+      color: #111827;
+      font-size: 25px;
+      font-weight: 880;
+      letter-spacing: 0;
+    }
+
+    .metric-foot {
+      color: #8b97a6;
+    }
+
+    .surface {
+      border-color: rgba(16, 24, 40, 0.08);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .surface-head {
+      min-height: 58px;
+      border-bottom-color: rgba(16, 24, 40, 0.075);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(249, 251, 252, 0.98));
+      padding: 14px 18px;
+    }
+
+    .surface-title h3 {
+      color: #111827;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .surface-title span,
+    .meta {
+      color: #687586;
+    }
+
+    .data-row,
+    .item-card,
+    .finding-card,
+    .graph-node,
+    .audit-row,
+    .section,
+    .impact-box,
+    .table-wrap,
+    details {
+      border-color: rgba(16, 24, 40, 0.08);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .data-row {
+      min-height: 68px;
+      padding: 13px 14px;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .data-row:hover,
+    .item-card:hover,
+    .item-card.active,
+    .rule-row.active {
+      border-color: rgba(15, 118, 110, 0.28);
+      background: #fbfefd;
+      box-shadow: 0 10px 22px rgba(15, 118, 110, 0.07);
+      transform: translateY(-1px);
+    }
+
+    .data-row strong,
+    .item-card strong,
+    .finding-card strong,
+    .audit-row strong,
+    .graph-node strong {
+      color: #152030;
+      font-weight: 860;
+    }
+
+    .data-row span,
+    .item-card span,
+    .finding-card span,
+    .audit-row span,
+    .graph-node span {
+      color: #65717f;
+    }
+
+    .badge.danger,
+    .pill.blocking {
+      border-color: #f0c9c4;
+      background: #fff1ef;
+      color: #a4372d;
+    }
+
+    .pill.warning,
+    .badge.warn {
+      border-color: #efd5a4;
+      background: #fff7e8;
+      color: #a15c12;
+    }
+
+    .dashboard-mosaic {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.64fr) minmax(300px, 0.54fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .graph-spotlight .surface-body,
+    .copilot-spotlight .surface-body,
+    .chart-spotlight .surface-body {
+      min-height: 270px;
+    }
+
+    .ontology-map {
+      position: relative;
+      min-height: 250px;
+      border: 1px solid #e4e9ef;
+      border-radius: 10px;
+      background:
+        linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(180deg, #fbfcfd, #f7f9fb);
+      background-size: 32px 32px, 32px 32px, auto;
+      overflow: hidden;
+    }
+
+    .map-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      stroke: rgba(15, 118, 110, 0.32);
+      stroke-width: 1.4;
+      fill: none;
+    }
+
+    .map-node {
+      position: absolute;
+      z-index: 2;
+      min-width: 112px;
+      border: 1px solid #dbe4ea;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #172033;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 840;
+      box-shadow: 0 10px 24px rgba(16, 24, 40, 0.07);
+    }
+
+    .map-node::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0f766e;
+      transform: translateY(-50%);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+    }
+
+    .map-node span {
+      display: block;
+      margin-top: 4px;
+      color: #697586;
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .map-node.order {
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      min-width: 136px;
+      border-color: rgba(15, 118, 110, 0.28);
+      background: #f5fffd;
+    }
+
+    .map-node.supplier {
+      left: 7%;
+      top: 17%;
+    }
+
+    .map-node.material {
+      right: 6%;
+      top: 18%;
+    }
+
+    .map-node.delivery {
+      left: 12%;
+      bottom: 12%;
+    }
+
+    .map-node.approval {
+      left: 50%;
+      top: 7%;
+      transform: translateX(-50%);
+    }
+
+    .map-node.qc {
+      right: 9%;
+      bottom: 11%;
+    }
+
+    .copilot-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .prompt-line {
+      border: 1px solid #dce3ea;
+      border-radius: 9px;
+      background: #fff;
+      padding: 13px 14px;
+      color: #233044;
+      line-height: 1.6;
+      box-shadow: inset 0 1px 0 rgba(16, 24, 40, 0.03);
+    }
+
+    .code-preview {
+      margin: 0;
+      border: 1px solid #1f2a37;
+      border-radius: 9px;
+      background: #111827;
+      color: #b8fff4;
+      font-size: 12px;
+      line-height: 1.65;
+      min-height: 122px;
+      white-space: pre-wrap;
+    }
+
+    .answer-mini {
+      display: grid;
+      gap: 5px;
+      border: 1px solid #d7eee9;
+      border-radius: 9px;
+      background: #f2fbf9;
+      padding: 12px;
+    }
+
+    .answer-mini strong {
+      color: #0f766e;
+      font-size: 18px;
+      font-weight: 880;
+    }
+
+    .answer-mini span {
+      color: #506072;
+      line-height: 1.55;
+    }
+
+    .ranked-bars {
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .ranked-bar {
+      display: grid;
+      grid-template-columns: minmax(118px, 1fr) 42px;
+      gap: 10px;
+      align-items: center;
+      color: #263241;
+      font-size: 13px;
+      font-weight: 790;
+    }
+
+    .ranked-bar::after {
+      content: "";
+      grid-column: 1 / -1;
+      grid-row: 2;
+      height: 8px;
+      border-radius: 999px;
+      background:
+        linear-gradient(90deg, var(--rank-color, #0f766e) var(--value), #edf1f5 0);
+    }
+
+    .ranked-bar strong {
+      justify-self: end;
+      color: #111827;
+      font-family: var(--mono);
+    }
+
+    .ranked-bar.danger {
+      --rank-color: #a4372d;
+    }
+
+    .ranked-bar.warn {
+      --rank-color: #d98420;
+    }
+
+    input,
+    select,
+    textarea,
+    .field-input,
+    .search-input {
+      border-color: #dce3ea;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: inset 0 1px 0 rgba(16, 24, 40, 0.025);
+    }
+
+    textarea {
+      min-height: 178px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    pre {
+      background: #f8fafc;
+    }
+
+    @media (max-width: 1280px) {
+      .metrics {
+        grid-template-columns: repeat(4, minmax(130px, 1fr));
+      }
+
+      .dashboard-mosaic {
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 0.74fr);
+      }
+
+      .chart-spotlight {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .command-center,
+      .dashboard-mosaic {
+        grid-template-columns: 1fr;
+      }
+
+      .risk-console {
+        margin: 0 16px 16px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--side);
+      }
+
+      .content {
+        min-width: 0;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .command-copy {
+        padding: 22px;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .search {
+        min-width: 0;
+      }
+
+      .ontology-map {
+        min-height: 310px;
+      }
+
+      .map-node {
+        min-width: 104px;
+        font-size: 11px;
+      }
+
+      .map-node.supplier {
+        left: 6%;
+        top: 24%;
+      }
+
+      .map-node.material {
+        right: 6%;
+        top: 24%;
+      }
+
+      .map-node.delivery {
+        left: 7%;
+        bottom: 13%;
+      }
+
+      .map-node.qc {
+        right: 7%;
+        bottom: 13%;
+      }
+    }
+
+    /* Light coherent overview refinement */
+    :root {
+      --bg: #f7f8fa;
+      --side: #f9fbfc;
+      --panel: #ffffff;
+      --panel-soft: #f6f8fa;
+      --text: #1d2733;
+      --text-strong: #111827;
+      --muted: #667386;
+      --subtle: #9aa5b4;
+      --line: #e5e9ee;
+      --line-strong: #cfd7df;
+      --brand: #0f766e;
+      --brand-dark: #0b5f59;
+      --brand-soft: #e9f7f5;
+      --shadow: 0 10px 24px rgba(17, 24, 39, 0.045);
+      --shadow-soft: 0 4px 14px rgba(17, 24, 39, 0.035);
+    }
+
+    body {
+      background:
+        linear-gradient(90deg, rgba(17, 24, 39, 0.026) 1px, transparent 1px),
+        linear-gradient(180deg, #fbfcfd 0, #f6f8fa 100%);
+      background-size: 32px 32px, auto;
+    }
+
+    .sidebar {
+      border-right: 1px solid #e3e8ee;
+      background: rgba(249, 251, 252, 0.96);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .brand-mark {
+      background: #10201f;
+      color: #eafffb;
+      box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
+    }
+
+    .brand-title h1 {
+      color: #172033;
+    }
+
+    .brand-title span,
+    .sidebar-footer,
+    .domain-label,
+    .nav-group-title {
+      color: #718093;
+    }
+
+    .domain-card {
+      border-color: #e1e7ee;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: none;
+    }
+
+    .domain-current {
+      border-color: #cbe9e4;
+      background: #effbf8;
+      color: #0f4d49;
+    }
+
+    .nav-item,
+    .nav-subitem {
+      color: #3d4a5c;
+    }
+
+    .nav-item:hover,
+    .nav-subitem:hover {
+      border-color: #e1e7ee;
+      background: #f3f7f8;
+      color: #172033;
+    }
+
+    .nav-item.active,
+    .nav-subitem.active,
+    .admin-link.active {
+      border-color: #cbe9e4;
+      background: #eaf8f5;
+      color: #0f5f59;
+      box-shadow: inset 3px 0 0 #0f766e;
+    }
+
+    .nav-count,
+    .nav-item.active .nav-count,
+    .nav-subitem.active .nav-count {
+      border-color: #d8e0e8;
+      background: #fff;
+      color: #526173;
+    }
+
+    .topbar {
+      background: rgba(251, 252, 253, 0.92);
+    }
+
+    .command-center {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.46fr);
+      gap: 12px;
+      border-color: #e4e9ef;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .command-center::after {
+      opacity: 0.55;
+    }
+
+    .command-copy {
+      padding: 24px 28px;
+      gap: 12px;
+    }
+
+    .command-copy h2 {
+      font-size: clamp(26px, 2.6vw, 36px);
+      line-height: 1.12;
+    }
+
+    .command-copy p {
+      max-width: 760px;
+      color: #536174;
+      font-size: 14px;
+      line-height: 1.72;
+    }
+
+    .command-actions button {
+      min-height: 38px;
+    }
+
+    .risk-console {
+      margin: 14px 14px 14px 0;
+      border-color: #d9e7e4;
+      background: #f4fbf9;
+      color: #172033;
+      box-shadow: none;
+      min-height: 190px;
+    }
+
+    .risk-console-head span,
+    .risk-note span,
+    .risk-bar span {
+      color: #667386;
+    }
+
+    .risk-console-head strong,
+    .risk-bar strong,
+    .risk-note strong {
+      color: #172033;
+    }
+
+    .risk-bar::before {
+      background:
+        linear-gradient(90deg, var(--bar-color, #0f766e) var(--value), #dce5e8 0);
+    }
+
+    .risk-note {
+      border-top-color: #dbe7e5;
+    }
+
+    .metric {
+      min-height: 92px;
+      box-shadow: none;
+      border-color: #e3e8ee;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .metric::after {
+      opacity: 0.18;
+    }
+
+    .metric.risk,
+    .metric.warn {
+      box-shadow: none;
+    }
+
+    .balanced-grid {
+      grid-template-columns: minmax(0, 1.02fr) minmax(360px, 0.98fr);
+    }
+
+    #overviewWorkspace > .balanced-grid .surface {
+      box-shadow: var(--shadow-soft);
+    }
+
+    .surface {
+      box-shadow: var(--shadow-soft);
+    }
+
+    .surface-head {
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .data-row:hover,
+    .item-card:hover,
+    .item-card.active,
+    .rule-row.active {
+      transform: none;
+      box-shadow: none;
+    }
+
+    @media (max-width: 980px) {
+      .command-center {
+        grid-template-columns: 1fr;
+      }
+
+      .risk-console {
+        margin: 0 16px 16px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        background: rgba(249, 251, 252, 0.98);
+        border-bottom-color: #e3e8ee;
+      }
+
+      .command-copy {
+        padding: 22px;
+      }
+    }
+
+    /* Reference-aligned governance workbench pass */
+    :root {
+      --bg: #f4f8fc;
+      --side: #f8fbff;
+      --panel: #ffffff;
+      --panel-soft: #f7faff;
+      --panel-blue: #e8f1fe;
+      --text: #40536b;
+      --text-strong: #182536;
+      --muted: #65758a;
+      --subtle: #94a3b8;
+      --line: #dce6f2;
+      --line-strong: #c8d6e6;
+      --brand: #1663d8;
+      --brand-dark: #0f4da7;
+      --brand-soft: #e8f1fe;
+      --cyan: #0891b2;
+      --cyan-soft: #ecfeff;
+      --ok: #087443;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 1px 3px rgba(35, 54, 76, 0.08);
+      --shadow-soft: 0 1px 3px rgba(35, 54, 76, 0.08);
+      --radius: 8px;
+      --sidebar-width: 260px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    button {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 650;
+      box-shadow: none;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    button:hover {
+      border-color: var(--line-strong);
+      background: #f9fcff;
+      box-shadow: none;
+    }
+
+    button.primary {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #fff;
+      box-shadow: none;
+    }
+
+    button.primary:hover {
+      border-color: var(--brand-dark);
+      background: var(--brand-dark);
+    }
+
+    .app-shell {
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: var(--side);
+      color: var(--text);
+      padding: 18px 14px 14px;
+      box-shadow: none;
+    }
+
+    .brand {
+      padding: 0 6px 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      box-shadow: none;
+      font-size: 13px;
+    }
+
+    .brand-title h1 {
+      color: var(--text-strong);
+      font-size: 15px;
+      font-weight: 780;
+    }
+
+    .brand-title span,
+    .sidebar-footer,
+    .domain-label,
+    .nav-group-title {
+      color: var(--muted);
+    }
+
+    .domain-card {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.65);
+      box-shadow: none;
+    }
+
+    .domain-current {
+      border-color: #d2e3fc;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .nav-group {
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav-item,
+    .nav-subitem {
+      border-color: transparent;
+      color: var(--text);
+      background: transparent;
+      box-shadow: none;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .nav-item {
+      min-height: 38px;
+    }
+
+    .nav-item:hover,
+    .nav-subitem:hover {
+      border-color: transparent;
+      background: #eef5fd;
+      color: var(--text-strong);
+      box-shadow: none;
+    }
+
+    .nav-item.active,
+    .nav-subitem.active,
+    .admin-link.active {
+      border-color: transparent;
+      background: var(--brand-soft);
+      color: var(--brand);
+      box-shadow: inset 3px 0 0 var(--brand);
+    }
+
+    .nav-count,
+    .nav-item.active .nav-count,
+    .nav-subitem.active .nav-count {
+      min-width: 24px;
+      height: 23px;
+      border-color: var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .content {
+      background: var(--bg);
+    }
+
+    .topbar {
+      grid-template-columns: minmax(260px, 1fr) minmax(0, auto);
+      min-height: 64px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+      padding: 12px 32px;
+    }
+
+    .breadcrumb {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .page-title h2 {
+      color: var(--text-strong);
+      font-size: 18px;
+      font-weight: 760;
+    }
+
+    .top-actions {
+      gap: 10px;
+    }
+
+    .search {
+      min-width: 280px;
+      height: 36px;
+      border-color: var(--line);
+      border-radius: 7px;
+      background: var(--bg);
+      box-shadow: none;
+    }
+
+    .status-pill,
+    .badge,
+    .pill {
+      min-height: 27px;
+      border-color: var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      box-shadow: none;
+      font-weight: 650;
+    }
+
+    .badge.info {
+      border-color: #bae6fd;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    .badge.ok {
+      border-color: #bbf7d0;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .badge.warn,
+    .pill.warning {
+      border-color: #fde68a;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge.danger,
+    .pill.blocking {
+      border-color: #fecaca;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    main {
+      padding: 28px 32px 36px;
+    }
+
+    .workspace.active {
+      gap: 16px;
+    }
+
+    .metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .metric {
+      min-height: 118px;
+      border-color: var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      align-content: start;
+    }
+
+    .metric::after {
+      display: none;
+    }
+
+    .metric.warn {
+      border-color: var(--line);
+      background: var(--panel);
+    }
+
+    .metric.risk {
+      border-color: #fecaca;
+      background: var(--danger-soft);
+      box-shadow: none;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 760;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin-top: 6px;
+      color: var(--text-strong);
+      font-size: 32px;
+      font-weight: 820;
+    }
+
+    .metric.risk .metric-label,
+    .metric.risk .metric-value {
+      color: var(--danger);
+    }
+
+    .metric-foot {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .overview-panels {
+      grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+      gap: 16px;
+    }
+
+    .surface,
+    .data-row,
+    .item-card,
+    .finding-card,
+    .graph-node,
+    .audit-row,
+    .section,
+    .impact-box,
+    .table-wrap,
+    details,
+    .answer {
+      border-color: var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .surface {
+      overflow: hidden;
+    }
+
+    .surface-head {
+      min-height: 56px;
+      border-bottom-color: var(--line);
+      background: #fff;
+      padding: 15px 20px;
+    }
+
+    .surface-title h3 {
+      color: var(--text-strong);
+      font-size: 14px;
+      font-weight: 760;
+    }
+
+    .surface-title span,
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .surface-body {
+      padding: 18px 20px;
+    }
+
+    .data-row,
+    .finding-card,
+    .audit-row {
+      box-shadow: none;
+    }
+
+    .data-row {
+      min-height: 58px;
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+
+    .data-row:hover,
+    .item-card:hover,
+    .item-card.active,
+    .rule-row.active {
+      border-color: #bfd7f8;
+      background: #f8fbff;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .data-row strong,
+    .item-card strong,
+    .finding-card strong,
+    .audit-row strong,
+    .graph-node strong {
+      color: var(--text-strong);
+      font-weight: 760;
+    }
+
+    .data-row span,
+    .item-card span,
+    .finding-card span,
+    .audit-row span,
+    .graph-node span {
+      color: var(--muted);
+    }
+
+    .workspace-tabs {
+      border-color: var(--line);
+      border-radius: 9px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .workspace-tab.active {
+      border-color: transparent;
+      background: var(--brand-soft);
+      color: var(--brand);
+      box-shadow: none;
+    }
+
+    .governance-content-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 0.46fr);
+    }
+
+    input,
+    select,
+    textarea,
+    .field-input,
+    .search-input {
+      border-color: var(--line);
+      border-radius: 7px;
+      background: #fff;
+      box-shadow: none;
+    }
+
+    textarea {
+      min-height: 168px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #94a3b8;
+      border-top-color: var(--line);
+    }
+
+    th {
+      background: #f4f8fc;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1200px) {
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .overview-panels,
+      .balanced-grid,
+      .two-one-grid,
+      .governance-content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        background: var(--side);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .top-actions .search {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+      }
+
+      main {
+        padding: 14px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">KY</div>
+        <div class="brand-title">
+          <h1>Ontology</h1>
+          <span>企业本体论工作台</span>
+        </div>
+      </div>
+
+      <div class="domain-card">
+        <div class="domain-label">当前本体</div>
+        <div class="domain-current"><span>采购供应链</span><span>v2</span></div>
+      </div>
+
+      <nav class="nav" aria-label="工作区导航">
+        <div class="nav-group">
+          <div class="nav-group-title">工作台</div>
+          <button class="nav-item active" data-workspace-tab="overview"><span>态势总览</span><span class="nav-count" id="navRiskCount">-</span></button>
+          <button class="nav-item" data-workspace-tab="ask"><span>语义问答</span><span class="nav-count">Ask</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">本体库</div>
+          <div class="nav-stack">
+            <button class="nav-item" data-workspace-tab="governance" data-nav-toggle="governanceMenu" aria-expanded="false">
+              <span>本体治理</span>
+              <span class="nav-right"><span class="nav-count" id="navObjectCount">-</span><span class="nav-chevron">⌄</span></span>
+            </button>
+            <div class="nav-submenu" id="governanceMenu">
+              <button class="admin-link nav-subitem active" data-admin-view="ontology"><span>本体资产</span><span class="nav-count" id="objectCount">-</span></button>
+              <button class="admin-link nav-subitem" data-admin-view="graph"><span>对象关系网络</span><span class="nav-count" id="graphCount">-</span></button>
+              <button class="admin-link nav-subitem" data-admin-view="enums"><span>枚举治理</span><span class="nav-count" id="enumCount">-</span></button>
+              <button class="admin-link nav-subitem" data-admin-view="rules"><span>业务规则</span><span class="nav-count" id="ruleCount">-</span></button>
+              <button class="admin-link nav-subitem" data-admin-view="findings"><span>RuleFinding</span><span class="nav-count">命中</span></button>
+              <button class="admin-link nav-subitem" data-admin-view="operations"><span>审计 / 发布</span><span class="nav-count">MVP</span></button>
+            </div>
+          </div>
+          <button class="nav-item" data-workspace-tab="rules"><span>规则风险</span><span class="nav-count" id="navRuleCount">-</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">工程工具</div>
+          <button class="nav-item" data-workspace-tab="lab"><span>SPARQL 实验室</span><span class="nav-count">SQL</span></button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div>RDF4J + Foundry v2</div>
+        <div>本地 MVP 模式</div>
+      </div>
+    </aside>
+
+    <div class="content">
+      <header class="topbar">
+        <div class="page-heading">
+          <div class="breadcrumb" id="breadcrumb">本体库 / 态势总览</div>
+          <div class="page-title">
+            <h2 id="pageTitle">企业本体论智能治理工作台</h2>
+            <span class="badge info" id="pageBadge">Ontology v2</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <input class="search" id="globalSearch" placeholder="搜索本体类、规则、风险命中..." />
+          <span class="status-pill"><span id="dot" class="status-dot"></span><span id="statusText">检查服务中...</span></span>
+          <span class="status-pill">业务日 <strong>2026-05-11</strong></span>
+          <span class="status-pill" id="modelState">模型配置加载中</span>
+        </div>
+      </header>
+
+      <main>
+        <section id="overviewWorkspace" class="workspace active">
+          <section class="metrics" id="metricGrid" aria-label="业务态势指标">
+            <div class="metric risk"><div class="metric-label">Blocking 风险</div><div id="metricBlockingFindings" class="metric-value">-</div><div class="metric-foot">需立即处理</div></div>
+            <div class="metric warn"><div class="metric-label">RuleFinding</div><div id="metricRuleFindings" class="metric-value">-</div><div class="metric-foot">规则命中事实</div></div>
+            <div class="metric"><div class="metric-label">采购订单</div><div id="metricPurchaseOrders" class="metric-value">-</div><div class="metric-foot">PurchaseOrder</div></div>
+            <div class="metric"><div class="metric-label">供应商</div><div id="metricSuppliers" class="metric-value">-</div><div class="metric-foot">Supplier</div></div>
+            <div class="metric"><div class="metric-label">Foundry 对象</div><div id="metricFoundryObjects" class="metric-value">-</div><div class="metric-foot">对象层治理规模</div></div>
+            <div class="metric"><div class="metric-label">RDF 三元组</div><div id="metricRdfTriples" class="metric-value">-</div><div class="metric-foot">实例图谱</div></div>
+            <div class="metric warn"><div class="metric-label">超期交付</div><div id="metricOverdueDeliveries" class="metric-value">-</div><div class="metric-foot">Delivery overdue</div></div>
+            <div class="metric risk"><div class="metric-label">结算前置异常</div><div id="metricSettlementRisks" class="metric-value">-</div><div class="metric-foot">R008</div></div>
+          </section>
+
+          <div class="balanced-grid overview-panels">
+            <section class="surface">
+              <div class="surface-head">
+                <div class="surface-title"><h3>优先风险</h3><span>RuleFinding 风险命中按业务优先级展示</span></div>
+                <span class="badge danger" id="overviewBlockingBadge">- Blocking</span>
+              </div>
+              <div class="surface-body data-list" id="overviewRiskList">
+                <div class="empty">加载中...</div>
+              </div>
+            </section>
+
+            <section class="surface">
+              <div class="surface-head">
+                <div class="surface-title"><h3>本地运行状态</h3><span>刷新计划、告警摘要和治理流程</span></div>
+                <button class="primary" id="overviewReleaseButton">生成快照</button>
+              </div>
+              <div class="surface-body audit-list" id="overviewOperationStatus">
+                <div class="empty">加载中...</div>
+              </div>
+            </section>
+          </div>
+
+        </section>
+
+        <section id="askWorkspace" class="workspace">
+          <div class="two-one-grid">
+            <section class="surface">
+              <div class="surface-head">
+                <div class="surface-title"><h3>语义问答</h3><span>中文问题生成 SPARQL，并回查 RDF4J</span></div>
+                <span class="badge info">Explainable AI</span>
+              </div>
+              <div class="surface-body data-list">
+                <label>模型提供方
+                  <select id="provider">
+                    <option value="volcengine">火山引擎 Ark Code Latest</option>
+                    <option value="bailian">百炼 Qwen3.6 Plus</option>
+                  </select>
+                </label>
+                <label>业务问题
+                  <textarea id="question" class="textarea-plain">哪些订单超期交付？列出订单号、供应商、物料、承诺日期和实际日期。</textarea>
+                </label>
+                <div class="actions">
+                  <button class="ghost" data-question="按规则统计当前风险命中数量，并区分严重等级。">填入风险统计</button>
+                  <button id="askRun" class="primary">提问</button>
+                </div>
+              </div>
+            </section>
+
+            <div class="data-list">
+              <div id="answer" class="answer">
+                <h3>结果总结</h3>
+                <div class="answer-text">输入中文业务问题后，系统会生成 SPARQL、查询 RDF4J，并保留推理链路供复核。</div>
+              </div>
+              <details>
+                <summary>生成的 SPARQL</summary>
+                <pre id="askSparql">尚未生成</pre>
+              </details>
+            </div>
+          </div>
+
+          <section class="surface">
+            <div class="surface-head">
+              <div class="surface-title"><h3>问答结果明细</h3><span>RDF4J 查询结果</span></div>
+              <span id="askRowCount" class="meta">未执行</span>
+            </div>
+            <div id="askResult" class="result">
+              <div class="empty">问答完成后展示明细。</div>
+            </div>
+          </section>
+        </section>
+
+        <section id="governanceWorkspace" class="workspace">
+          <div class="workspace-tabs" id="governanceTabs" aria-label="本体治理视图切换">
+            <button class="workspace-tab active" data-admin-view="ontology">本体资产 / 采购订单</button>
+            <button class="workspace-tab" data-admin-view="graph">对象关系网络</button>
+            <button class="workspace-tab" data-admin-view="enums">枚举治理</button>
+          </div>
+
+          <div class="governance-content-grid">
+            <div class="data-list">
+              <div id="ontologyView" class="admin-view active">
+                <section class="surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>本体资产</h3><span id="ontologyMeta">加载中...</span></div>
+                    <input id="objectSearch" class="search-input" placeholder="搜索类、表、属性或关系" />
+                  </div>
+                  <div class="surface-body object-grid" id="objectGrid"></div>
+                </section>
+              </div>
+
+              <div id="graphView" class="admin-view">
+                <section class="surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>对象关系网络</h3><span id="graphMeta">加载中...</span></div>
+                  </div>
+                  <div class="surface-body data-list" id="ontologyGraph">
+                    <div class="empty">正在读取本体关系。</div>
+                  </div>
+                </section>
+              </div>
+
+              <div id="enumsView" class="admin-view">
+                <section class="surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>枚举治理</h3><span>点击枚举可编辑本地配置</span></div>
+                  </div>
+                  <div class="surface-body enum-grid" id="enumGrid">
+                    <div class="empty">加载中...</div>
+                  </div>
+                </section>
+              </div>
+
+              <div id="rulesView" class="admin-view">
+                <section class="surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>业务规则 / 推理规则</h3><span>规则定义保存到 decision_models.yaml</span></div>
+                    <button id="newRule" class="primary">新增规则</button>
+                  </div>
+                  <div class="surface-body">
+                    <input id="ruleSearch" class="search-input" placeholder="搜索规则码、名称、领域或目标类" />
+                    <div id="ruleList" class="rule-list offset-top"></div>
+                  </div>
+                </section>
+              </div>
+
+              <div id="findingsView" class="admin-view">
+                <section class="surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>RuleFinding 处置队列</h3><span>本地状态覆盖 RDF 默认 open</span></div>
+                    <div class="actions">
+                      <select id="findingSeverityFilter"><option value="">全部严重等级</option><option value="blocking">blocking</option><option value="warning">warning</option></select>
+                      <select id="findingStatusFilter"><option value="">全部处置状态</option><option value="open">待处理</option><option value="in_progress">处理中</option><option value="closed">已关闭</option></select>
+                    </div>
+                  </div>
+                  <div class="surface-body finding-list" id="findingList">
+                    <div class="empty">加载中...</div>
+                  </div>
+                </section>
+              </div>
+
+              <div id="operationsView" class="admin-view">
+                <section class="surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>本地治理流程</h3><span>审计、快照、刷新计划和告警摘要</span></div>
+                    <button id="createRelease" class="primary">生成本地发布快照</button>
+                  </div>
+                  <div class="surface-body data-list">
+                    <div id="operationStatus" class="audit-list"><div class="empty">加载本地刷新计划与监控告警...</div></div>
+                    <div class="balanced-grid">
+                      <div><strong>发布快照</strong><div id="releaseList" class="audit-list offset-small"><div class="empty">暂无发布快照。</div></div></div>
+                      <div><strong>审计日志</strong><div id="auditList" class="audit-list offset-small"><div class="empty">暂无审计日志。</div></div></div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <section class="surface" id="adminDetailSurface">
+              <div class="surface-head">
+                <div class="surface-title"><h3 id="adminDetailTitle">详情</h3><span id="adminSaveState">只读</span></div>
+              </div>
+              <div class="surface-body" id="adminDetail">
+                <div class="empty">请选择一个类或规则。</div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="rulesWorkspace" class="workspace">
+          <div class="balanced-grid">
+            <section class="surface">
+              <div class="surface-head"><div class="surface-title"><h3>规则命中分布</h3><span>按规则统计</span></div></div>
+              <div class="surface-body compact-grid" id="ruleDistribution">
+                <div class="item-card"><strong>-</strong><span>加载中</span></div>
+              </div>
+            </section>
+
+            <section class="surface">
+              <div class="surface-head"><div class="surface-title"><h3>风险查询</h3><span>直接进入 SPARQL 明细</span></div></div>
+              <div class="surface-body compact-grid">
+                <button class="item-card" data-query="ruleSummary"><strong>规则命中总览</strong><span>统计</span></button>
+                <button class="item-card" data-query="blockingRules"><strong>Blocking 风险</strong><span>明细</span></button>
+                <button class="item-card" data-query="settlementRisk"><strong>结算风险 R008</strong><span>明细</span></button>
+                <button class="item-card" data-query="supplierCertFindings"><strong>认证过期命中</strong><span>明细</span></button>
+              </div>
+            </section>
+          </div>
+
+          <section class="surface">
+            <div class="surface-head"><div class="surface-title"><h3>处置队列</h3><span>最近 RuleFinding</span></div></div>
+            <div id="ruleFindingBoard" class="surface-body finding-list">
+              <div class="empty">加载中...</div>
+            </div>
+          </section>
+        </section>
+
+        <section id="labWorkspace" class="workspace">
+          <div class="two-one-grid">
+            <section class="surface">
+              <div class="surface-head"><div class="surface-title"><h3>查询编辑器</h3><span>确定性 SELECT 查询</span></div><span id="rowCount" class="meta">未执行</span></div>
+              <div class="surface-body data-list">
+                <textarea id="query"></textarea>
+                <div class="actions"><button id="clear">清空结果</button><button id="run" class="primary">执行查询</button></div>
+              </div>
+            </section>
+
+            <section class="surface">
+              <div class="surface-head"><div class="surface-title"><h3>示例查询</h3><span>业务主题</span></div></div>
+              <div class="surface-body data-list">
+                <button class="data-row" data-query="orders"><strong>订单列表</strong><span class="badge info">订单</span></button>
+                <button class="data-row" data-query="overdue"><strong>超期交付</strong><span class="badge warn">交付</span></button>
+                <button class="data-row" data-query="settledNoQc"><strong>已结算但无质检通过</strong><span class="badge danger">质检</span></button>
+                <button class="data-row" data-query="expiredCert"><strong>认证过期供应商</strong><span class="badge warn">供应商</span></button>
+                <button class="data-row" data-query="ruleSummary"><strong>规则命中总览</strong><span class="badge info">规则</span></button>
+              </div>
+            </section>
+          </div>
+
+          <section class="surface">
+            <div class="surface-head"><div class="surface-title"><h3>查询结果</h3><span>RDF4J</span></div></div>
+            <div id="result" class="result"><div class="empty">选择示例，或直接编辑 SPARQL 后执行。</div></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const queries = {
+      orders: `PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?orderId ?status ?supplierName ?materialName
+WHERE {
+  ?order a bm:PurchaseOrder ;
+         bm:hasOrderId ?orderId ;
+         bm:hasStatus ?status ;
+         bm:hasSupplier ?supplier ;
+         bm:hasMaterial ?material .
+  ?supplier bm:hasSupplierName ?supplierName .
+  ?material bm:hasMaterialName ?materialName .
+}
+ORDER BY ?orderId
+LIMIT 20`,
+      overdue: `PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?orderId ?supplierName ?materialName ?deliveryId ?promisedDate ?actualDate
+WHERE {
+  ?delivery a bm:Delivery ;
+            bm:hasDeliveryId ?deliveryId ;
+            bm:belongsToOrder ?order ;
+            bm:hasSupplier ?supplier ;
+            bm:hasMaterial ?material ;
+            bm:hasIsOverdue true ;
+            bm:hasDeliveryPromisedDate ?promisedDate ;
+            bm:hasActualDate ?actualDate .
+  ?order bm:hasOrderId ?orderId .
+  ?supplier bm:hasSupplierName ?supplierName .
+  ?material bm:hasMaterialName ?materialName .
+}
+ORDER BY ?actualDate
+LIMIT 20`,
+      settledNoQc: `PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?orderId ?supplierName ?materialName
+WHERE {
+  ?order a bm:PurchaseOrder ;
+         bm:hasOrderId ?orderId ;
+         bm:hasStatus bm:status_settled ;
+         bm:hasSupplier ?supplier ;
+         bm:hasMaterial ?material .
+  ?supplier bm:hasSupplierName ?supplierName .
+  ?material bm:hasMaterialName ?materialName .
+  FILTER NOT EXISTS {
+    ?order bm:hasDelivery ?delivery .
+    ?delivery bm:hasQCReport ?qc .
+    ?qc bm:hasQCDecision bm:qc_pass .
+  }
+}
+LIMIT 50`,
+      expiredCert: `PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?supplierName ?certification ?expire
+WHERE {
+  ?supplier a bm:Supplier ;
+            bm:hasSupplierName ?supplierName ;
+            bm:hasCertification ?certification ;
+            bm:hasCertExpireDate ?expire .
+  FILTER (?certification != bm:cert_none && ?expire < "2026-05-11"^^xsd:date)
+}
+ORDER BY ?expire
+LIMIT 50`,
+      ruleSummary: `PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?ruleCode ?ruleName ?severity (COUNT(?finding) AS ?hits)
+WHERE {
+  ?finding a bm:RuleFinding ;
+           bm:triggeredRule ?rule ;
+           bm:hasSeverity ?severity .
+  ?rule bm:hasRuleCode ?ruleCode ;
+        bm:hasRuleName ?ruleName .
+}
+GROUP BY ?ruleCode ?ruleName ?severity
+ORDER BY DESC(?hits)
+LIMIT 20`,
+      blockingRules: `PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?ruleCode ?ruleName ?severity ?targetKey ?recommendation
+WHERE {
+  ?finding a bm:RuleFinding ;
+           bm:triggeredRule ?rule ;
+           bm:affectsObject ?target ;
+           bm:hasSeverity ?severity ;
+           bm:hasRecommendation ?recommendation .
+  ?rule bm:hasRuleCode ?ruleCode ;
+        bm:hasRuleName ?ruleName .
+  FILTER(STR(?severity) = "blocking")
+  BIND(REPLACE(STR(?target), STR(bm:), "") AS ?targetKey)
+}
+ORDER BY ?ruleCode ?targetKey
+LIMIT 50`,
+      settlementRisk: `PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?orderId ?supplierName ?materialName ?severity ?evidence ?recommendation
+WHERE {
+  ?finding a bm:RuleFinding ;
+           bm:triggeredRule ?rule ;
+           bm:affectsObject ?order ;
+           bm:hasSeverity ?severity ;
+           bm:hasEvidence ?evidence ;
+           bm:hasRecommendation ?recommendation .
+  ?rule bm:hasRuleCode ?ruleCode .
+  FILTER(STR(?ruleCode) = "R008")
+  ?order bm:hasOrderId ?orderId ;
+         bm:hasSupplier ?supplier ;
+         bm:hasMaterial ?material .
+  ?supplier bm:hasSupplierName ?supplierName .
+  ?material bm:hasMaterialName ?materialName .
+}
+ORDER BY ?orderId
+LIMIT 50`,
+      supplierCertFindings: `PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?supplierName ?ruleName ?severity ?evidence ?recommendation
+WHERE {
+  ?finding a bm:RuleFinding ;
+           bm:triggeredRule ?rule ;
+           bm:affectsObject ?supplier ;
+           bm:hasSeverity ?severity ;
+           bm:hasEvidence ?evidence ;
+           bm:hasRecommendation ?recommendation .
+  ?rule bm:hasRuleCode ?ruleCode ;
+        bm:hasRuleName ?ruleName .
+  FILTER(STR(?ruleCode) = "Q_CERT_EXPIRED")
+  ?supplier bm:hasSupplierName ?supplierName .
+}
+ORDER BY ?supplierName
+LIMIT 50`
+    };
+
+    const queryEl = document.getElementById('query');
+    const resultEl = document.getElementById('result');
+    const rowCountEl = document.getElementById('rowCount');
+    const askResultEl = document.getElementById('askResult');
+    const askRowCountEl = document.getElementById('askRowCount');
+    const dotEl = document.getElementById('dot');
+    const statusTextEl = document.getElementById('statusText');
+    const providerEl = document.getElementById('provider');
+    const askRunEl = document.getElementById('askRun');
+    const runEl = document.getElementById('run');
+
+    queryEl.value = queries.orders;
+
+    const adminState = {
+      ontology: null,
+      decisionModels: null,
+      selectedObject: null,
+      selectedRule: null,
+      selectedEnum: null
+    };
+
+    const governanceState = {
+      dashboard: null,
+      graph: null,
+      findings: [],
+      operations: null,
+      releases: [],
+      audit: []
+    };
+
+    const pageMeta = {
+      overview: ['本体库 / 态势总览', '企业本体论智能治理工作台', 'Ontology v2'],
+      ask: ['智能查询 / 语义问答', '语义问答', 'Ask'],
+      governance: ['本体库 / 资产治理', '本体治理', 'Ontology v2'],
+      rules: ['逻辑源 / 规则风险', '规则风险', 'RuleFinding'],
+      lab: ['工程工具 / SPARQL', 'SPARQL 实验室', 'RDF4J']
+    };
+
+    function switchWorkspace(view) {
+      document.querySelectorAll('[data-workspace-tab]').forEach(button => {
+        button.classList.toggle('active', button.dataset.workspaceTab === view);
+      });
+      document.querySelectorAll('.workspace').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(`${view}Workspace`).classList.add('active');
+      const meta = pageMeta[view] || pageMeta.overview;
+      document.getElementById('breadcrumb').textContent = meta[0];
+      document.getElementById('pageTitle').textContent = meta[1];
+      document.getElementById('pageBadge').textContent = meta[2];
+      if (view === 'governance') setNavMenu('governanceMenu', true);
+    }
+
+    function setNavMenu(menuId, open) {
+      const menu = document.getElementById(menuId);
+      const trigger = document.querySelector(`[data-nav-toggle="${menuId}"]`);
+      if (!menu || !trigger) return;
+      menu.classList.toggle('open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+    }
+
+    async function checkHealth() {
+      try {
+        const response = await fetch('/api/health');
+        if (!response.ok) throw new Error(response.statusText);
+        const data = await response.json();
+        dotEl.classList.add('ok');
+        statusTextEl.textContent = `${data.repository} 已连接`;
+      } catch (error) {
+        dotEl.classList.remove('ok');
+        statusTextEl.textContent = '后端服务不可用';
+      }
+    }
+
+    async function loadModelSettings() {
+      try {
+        const response = await fetch('/api/model-settings');
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!Array.isArray(data.providers) || data.providers.length === 0) return;
+        providerEl.innerHTML = data.providers
+          .map(provider => {
+            const selected = provider.provider === data.defaultProvider ? ' selected' : '';
+            const label = `${provider.displayName || provider.provider} / ${provider.model || ''}`;
+            return `<option value="${escapeHtml(provider.provider)}"${selected}>${escapeHtml(label)}</option>`;
+          })
+          .join('');
+        document.getElementById('modelState').textContent = `${data.providers.length} 个模型提供方`;
+      } catch (_) {
+        document.getElementById('modelState').textContent = '模型配置未加载';
+      }
+    }
+
+    async function loadDashboardSummary() {
+      try {
+        const response = await fetch('/api/dashboard/summary');
+        if (!response.ok) throw new Error(await response.text());
+        governanceState.dashboard = await response.json();
+        renderDashboardSummary(governanceState.dashboard);
+      } catch (error) {
+        console.warn('dashboard summary unavailable', error);
+      }
+    }
+
+    function renderDashboardSummary(data) {
+      const counts = data.counts || {};
+      const idMap = {
+        foundryObjects: 'metricFoundryObjects',
+        rdfTriples: 'metricRdfTriples',
+        purchaseOrders: 'metricPurchaseOrders',
+        suppliers: 'metricSuppliers',
+        ruleFindings: 'metricRuleFindings',
+        blockingFindings: 'metricBlockingFindings',
+        overdueDeliveries: 'metricOverdueDeliveries',
+        settlementRisks: 'metricSettlementRisks'
+      };
+      Object.entries(idMap).forEach(([key, id]) => {
+        document.getElementById(id).textContent = formatNumber(counts[key] ?? 0);
+      });
+      document.getElementById('overviewBlockingBadge').textContent = `${formatNumber(counts.blockingFindings ?? 0)} Blocking`;
+      document.getElementById('navRiskCount').textContent = counts.blockingFindings ?? '-';
+      document.getElementById('navObjectCount').textContent = counts.ontologyClasses ?? '-';
+      document.getElementById('navRuleCount').textContent = counts.decisionRules ?? '-';
+      renderRuleDistribution(data.findingsByRule || {});
+      renderOverviewRisks(data.findingsByRule || {});
+    }
+
+    function renderOverviewRisks(byRule) {
+      const items = [
+        ['R001', 'A类物料供应商资质合规', '拦截结算流程，升级审批，并评估启用备用供应商。', 'danger'],
+        ['R008', '结算前置条件校验', '已结算订单缺少质检通过证据。', 'danger'],
+        ['R005', '交付短缺索赔触发', '交付数量低于订单数量阈值。', 'warn'],
+        ['Q_CERT_EXPIRED', '供应商认证过期', '供应商需更新认证材料。', 'warn']
+      ];
+      document.getElementById('overviewRiskList').innerHTML = items.map(([code, title, desc, tone]) => `
+        <div class="data-row">
+          <div><strong>${escapeHtml(code)} ${escapeHtml(title)}</strong><span>${formatNumber(byRule[code] || 0)} 条命中，${escapeHtml(desc)}</span></div>
+          <span class="badge ${tone}">${tone === 'danger' ? 'blocking' : 'warning'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderRuleDistribution(byRule) {
+      const entries = Object.entries(byRule);
+      document.getElementById('ruleDistribution').innerHTML = entries.length
+        ? entries.map(([code, value]) => `<div class="item-card"><strong>${formatNumber(value)}</strong><span>${escapeHtml(ruleDisplayName(code))}</span></div>`).join('')
+        : '<div class="item-card"><strong>0</strong><span>暂无规则命中</span></div>';
+    }
+
+    function ruleDisplayName(code) {
+      const rule = (adminState.decisionModels?.rules || []).find(item => item.code === code);
+      return rule ? `${code} ${rule.name || ''}` : code;
+    }
+
+    function formatNumber(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number.toLocaleString('zh-CN') : escapeHtml(value);
+    }
+
+    async function loadAdminConsole() {
+      try {
+        const [ontologyResponse, rulesResponse] = await Promise.all([
+          fetch('/api/admin/ontology-config'),
+          fetch('/api/admin/decision-models')
+        ]);
+        if (ontologyResponse.ok) {
+          adminState.ontology = await ontologyResponse.json();
+          renderOntologyObjects();
+          renderEnumGrid();
+        }
+        if (rulesResponse.ok) {
+          adminState.decisionModels = await rulesResponse.json();
+          renderRules();
+          renderRuleDistribution(governanceState.dashboard?.findingsByRule || {});
+        }
+        await loadGovernanceData();
+      } catch (error) {
+        document.getElementById('adminDetail').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    async function loadGovernanceData() {
+      await Promise.all([
+        loadOntologyGraph(),
+        loadRuleFindings(),
+        loadGovernanceOperations()
+      ]);
+    }
+
+    function switchAdminView(view) {
+      document.querySelectorAll('[data-admin-view]').forEach(button => {
+        button.classList.toggle('active', button.dataset.adminView === view);
+      });
+      document.querySelectorAll('.admin-view').forEach(panel => panel.classList.remove('active'));
+      const panel = document.getElementById(`${view}View`);
+      if (!panel) return;
+      panel.classList.add('active');
+      const detailVisible = ['ontology', 'enums', 'rules'].includes(view);
+      document.getElementById('governanceWorkspace').classList.toggle('detail-hidden', !detailVisible);
+      document.getElementById('adminDetailSurface').hidden = !detailVisible;
+      document.getElementById('governanceTabs').hidden = !['ontology', 'graph', 'enums'].includes(view);
+      document.getElementById('adminSaveState').textContent = view === 'rules' ? '可编辑' : '只读';
+      if (view === 'ontology') {
+        adminState.selectedObject ? showObjectDetail(adminState.selectedObject) : renderOntologyObjects();
+      }
+      if (view === 'graph') {
+        if (governanceState.graph) renderOntologyGraph(governanceState.graph);
+      }
+      if (view === 'enums') {
+        renderEnumGrid();
+        if (adminState.selectedEnum) {
+          showEnumDetail(adminState.selectedEnum);
+        } else {
+          document.getElementById('adminDetailTitle').textContent = '枚举详情';
+          document.getElementById('adminSaveState').textContent = '请选择枚举';
+          document.getElementById('adminDetail').innerHTML = '<div class="empty">请选择一个枚举项后编辑映射。</div>';
+        }
+      }
+      if (view === 'rules') {
+        renderRules();
+        if (adminState.selectedRule) showRuleDetail(adminState.selectedRule);
+      }
+      if (view === 'findings') {
+        loadRuleFindings();
+      }
+      if (view === 'operations') {
+        loadGovernanceOperations();
+      }
+    }
+
+    function isAdminViewActive(view) {
+      return document.getElementById(`${view}View`)?.classList.contains('active');
+    }
+
+    async function loadOntologyGraph() {
+      try {
+        const response = await fetch('/api/governance/ontology-graph');
+        if (!response.ok) throw new Error(await response.text());
+        governanceState.graph = await response.json();
+        renderOntologyGraph(governanceState.graph);
+      } catch (error) {
+        document.getElementById('ontologyGraph').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function renderOntologyGraph(graph) {
+      const nodes = graph?.nodes || [];
+      const edges = graph?.edges || [];
+      document.getElementById('graphMeta').textContent = `${nodes.length} 类 / ${edges.length} 条关系`;
+      document.getElementById('graphCount').textContent = edges.length || '-';
+      const nodeHtml = nodes.map(node => `
+        <div class="graph-node"><strong>${escapeHtml(node.label || node.id)}</strong><span>${escapeHtml(node.id)} · ${escapeHtml(node.properties || 0)} 属性 · ${escapeHtml(node.relations || 0)} 关系</span></div>
+      `).join('');
+      const edgeHtml = edges.slice(0, 12).map(edge => `
+        <div class="graph-edge"><span>${escapeHtml(edge.source)} -> ${escapeHtml(edge.target)}</span><strong>${escapeHtml(edge.rdfProperty || edge.relation)}</strong></div>
+      `).join('');
+      document.getElementById('ontologyGraph').innerHTML = `<div class="graph-nodes">${nodeHtml}</div><div class="graph-edges">${edgeHtml || '<div class="empty">暂无对象关系。</div>'}</div>`;
+    }
+
+    function renderEnumGrid() {
+      const enums = adminState.ontology?.enums || {};
+      const entries = Object.entries(enums);
+      document.getElementById('enumCount').textContent = entries.length || '-';
+      document.getElementById('enumGrid').innerHTML = entries.length
+        ? entries.map(([name, values]) => `<button class="item-card" data-enum="${escapeHtml(name)}"><strong>${escapeHtml(name)}</strong><span>${Object.keys(values || {}).length} 个枚举值</span></button>`).join('')
+        : '<div class="empty">暂无枚举配置。</div>';
+      document.querySelectorAll('[data-enum]').forEach(node => node.addEventListener('click', () => showEnumDetail(node.dataset.enum)));
+    }
+
+    function showEnumDetail(name) {
+      const values = adminState.ontology?.enums?.[name] || {};
+      adminState.selectedEnum = name;
+      document.getElementById('adminDetailTitle').textContent = `枚举治理：${name}`;
+      document.getElementById('adminSaveState').textContent = '可编辑';
+      document.getElementById('adminDetail').innerHTML = `
+        <div class="data-list">
+          <div class="data-row"><div><strong>${escapeHtml(name)}</strong><span>本地以 JSON 编辑枚举中文标签到 RDF 个体编码的映射。</span></div><span class="badge info">Enum</span></div>
+          ${renderMiniTable(['业务标签', 'RDF 个体'], Object.entries(values))}
+          <label>枚举映射 JSON<textarea id="enumValuesJson">${escapeHtml(JSON.stringify(values, null, 2))}</textarea></label>
+          <button id="saveEnum" class="primary">保存枚举</button>
+        </div>
+      `;
+      document.getElementById('saveEnum').addEventListener('click', () => saveEnum(name));
+    }
+
+    async function saveEnum(name) {
+      document.getElementById('adminSaveState').textContent = '保存中...';
+      try {
+        const values = JSON.parse(document.getElementById('enumValuesJson').value || '{}');
+        const response = await fetch(`/api/admin/ontology-config/enums/${encodeURIComponent(name)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ values })
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.ontology = await (await fetch('/api/admin/ontology-config')).json();
+        renderEnumGrid();
+        showEnumDetail(name);
+        await loadGovernanceOperations();
+        document.getElementById('adminSaveState').textContent = '已保存';
+      } catch (error) {
+        document.getElementById('adminSaveState').textContent = '保存失败';
+        alert(error.message);
+      }
+    }
+
+    function renderOntologyObjects() {
+      const ontology = adminState.ontology || {};
+      const objects = ontology.objects || {};
+      const search = (document.getElementById('objectSearch').value || '').trim().toLowerCase();
+      const entries = Object.entries(objects).filter(([name, config]) => {
+        const text = `${name} ${config.label || ''} ${config.table || ''} ${Object.keys(config.properties || {}).join(' ')} ${Object.keys(config.relations || {}).join(' ')}`.toLowerCase();
+        return !search || text.includes(search);
+      });
+      document.getElementById('objectCount').textContent = Object.keys(objects).length;
+      document.getElementById('navObjectCount').textContent = Object.keys(objects).length;
+      document.getElementById('ontologyMeta').textContent = `${ontology.domain || '-'} / ${ontology.version || '-'} / ${ontology.namespace || '-'}`;
+      document.getElementById('objectGrid').innerHTML = entries.map(([name, config]) => `
+        <button class="item-card ${adminState.selectedObject === name ? 'active' : ''}" data-object="${escapeHtml(name)}">
+          <strong>${escapeHtml(config.label || name)}</strong>
+          <span>${escapeHtml(name)} · ${escapeHtml(config.table || '-')}</span>
+          <span>${Object.keys(config.properties || {}).length} 属性 · ${Object.keys(config.relations || {}).length} 关系</span>
+        </button>
+      `).join('') || '<div class="empty">没有匹配的本体类。</div>';
+      document.querySelectorAll('[data-object]').forEach(node => node.addEventListener('click', () => showObjectDetail(node.dataset.object)));
+      if (!adminState.selectedObject && entries.length > 0) showObjectDetail(entries[0][0]);
+    }
+
+    function showObjectDetail(name) {
+      adminState.selectedObject = name;
+      renderOntologyObjects();
+      const config = adminState.ontology?.objects?.[name] || {};
+      const properties = Object.entries(config.properties || {});
+      const relations = Object.entries(config.relations || {});
+      document.getElementById('adminDetailTitle').textContent = config.label || name;
+      document.getElementById('adminSaveState').textContent = '基础与结构可编辑';
+      document.getElementById('adminDetail').innerHTML = `
+        <div class="data-list">
+          <div id="impactBlock" class="data-row"><div><strong>影响分析</strong><span>正在计算本体关系和规则影响...</span></div><span class="badge info">Impact</span></div>
+          <label>类名称<input id="objectLabel" value="${escapeHtml(config.label || name)}" /></label>
+          <label>来源表<input id="objectTable" value="${escapeHtml(config.table || '')}" /></label>
+          <label>主键<input id="objectPk" value="${escapeHtml(config.pk || '')}" /></label>
+          <label>RDF 类<input id="objectRdfClass" value="${escapeHtml(config.rdf_class || name)}" /></label>
+          <details>
+            <summary>结构 JSON 编辑</summary>
+            <div class="section-body data-list">
+              <label>属性 JSON<textarea id="objectPropertiesJson">${escapeHtml(JSON.stringify(config.properties || {}, null, 2))}</textarea></label>
+              <label>关系 JSON<textarea id="objectRelationsJson">${escapeHtml(JSON.stringify(config.relations || {}, null, 2))}</textarea></label>
+            </div>
+          </details>
+          <button id="saveObject" class="primary">保存类设置</button>
+          <details>
+            <summary>属性明细</summary>
+            ${renderMiniTable(['属性名', '字段', 'RDF 属性', '类型'], properties.map(([key, value]) => [key, value.column || '', value.rdf_property || '', value.type || '']))}
+          </details>
+          <details>
+            <summary>关系明细</summary>
+            ${renderMiniTable(['关系名', '目标类', 'RDF 属性', '基数'], relations.map(([key, value]) => [key, value.target_type || '', value.rdf_property || '', value.cardinality || '']))}
+          </details>
+        </div>
+      `;
+      document.getElementById('saveObject').addEventListener('click', () => saveObject(name));
+      loadObjectImpact(name);
+    }
+
+    async function loadObjectImpact(name) {
+      try {
+        const response = await fetch(`/api/governance/ontology-impact/${encodeURIComponent(name)}`);
+        if (!response.ok) throw new Error(await response.text());
+        renderObjectImpact(await response.json());
+      } catch (error) {
+        document.getElementById('impactBlock').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function renderObjectImpact(impact) {
+      const affectedRules = impact.affectedRules || [];
+      const inbound = impact.inboundRelations || [];
+      const outbound = impact.outboundRelations || [];
+      document.getElementById('impactBlock').innerHTML = `
+        <div>
+          <strong>影响分析</strong>
+          <div class="impact-grid">
+            <div class="impact-box"><span>属性</span><strong>${escapeHtml(impact.properties || 0)}</strong></div>
+            <div class="impact-box"><span>出向关系</span><strong>${escapeHtml(outbound.length)}</strong></div>
+            <div class="impact-box"><span>受影响规则</span><strong>${escapeHtml(affectedRules.length)}</strong></div>
+          </div>
+          <span>入向关系：${inbound.map(item => `${item.source}.${item.relation}`).join('，') || '无'}。</span>
+          <span>相关规则：${affectedRules.map(item => `${item.code} ${item.name}`).join('，') || '无'}。</span>
+        </div>
+        <span class="badge ${impact.riskLevel === 'high' ? 'danger' : 'info'}">${escapeHtml(impact.riskLevel || 'normal')}</span>
+      `;
+    }
+
+    async function saveObject(name) {
+      document.getElementById('adminSaveState').textContent = '保存中...';
+      try {
+        const payload = {
+          label: document.getElementById('objectLabel').value.trim(),
+          table: document.getElementById('objectTable').value.trim(),
+          pk: document.getElementById('objectPk').value.trim(),
+          rdf_class: document.getElementById('objectRdfClass').value.trim(),
+          properties: JSON.parse(document.getElementById('objectPropertiesJson').value || '{}'),
+          relations: JSON.parse(document.getElementById('objectRelationsJson').value || '{}')
+        };
+        const response = await fetch(`/api/admin/ontology-config/objects/${encodeURIComponent(name)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.ontology = await (await fetch('/api/admin/ontology-config')).json();
+        renderOntologyObjects();
+        renderEnumGrid();
+        await loadOntologyGraph();
+        await loadGovernanceOperations();
+        showObjectDetail(name);
+        document.getElementById('adminSaveState').textContent = '已保存';
+      } catch (error) {
+        document.getElementById('adminSaveState').textContent = '保存失败';
+        alert(error.message);
+      }
+    }
+
+    function renderRules() {
+      const rules = adminState.decisionModels?.rules || [];
+      const search = (document.getElementById('ruleSearch').value || '').trim().toLowerCase();
+      const rows = rules.filter(rule => {
+        const text = `${rule.code || ''} ${rule.name || ''} ${rule.domain || ''} ${rule.targetType || ''} ${rule.severity || ''}`.toLowerCase();
+        return !search || text.includes(search);
+      });
+      document.getElementById('ruleCount').textContent = rules.length;
+      document.getElementById('navRuleCount').textContent = rules.length;
+      document.getElementById('ruleList').innerHTML = rows.map(rule => `
+        <div class="rule-row ${adminState.selectedRule === rule.code ? 'active' : ''}" data-rule="${escapeHtml(rule.code)}">
+          <div><strong>${escapeHtml(rule.code)} ${escapeHtml(rule.name || '')}</strong><span>${escapeHtml(rule.domain || '-')} · ${escapeHtml(rule.targetType || '-')} · ${escapeHtml(rule.status || '-')}</span></div>
+          <span class="pill ${escapeHtml(rule.severity || '')}">${escapeHtml(rule.severity || '-')}</span>
+        </div>
+      `).join('') || '<div class="empty">没有匹配的业务规则。</div>';
+      document.querySelectorAll('[data-rule]').forEach(row => row.addEventListener('click', () => showRuleDetail(row.dataset.rule)));
+      if (isAdminViewActive('rules') && !adminState.selectedRule && rows.length > 0) showRuleDetail(rows[0].code);
+    }
+
+    function showRuleDetail(code) {
+      adminState.selectedRule = code;
+      renderRules();
+      const rule = (adminState.decisionModels?.rules || []).find(item => item.code === code);
+      if (!rule) return;
+      document.getElementById('adminDetailTitle').textContent = `${rule.code} ${rule.name || ''}`;
+      document.getElementById('adminSaveState').textContent = '可编辑';
+      document.getElementById('adminDetail').innerHTML = ruleForm(rule, false);
+      document.getElementById('saveRule').addEventListener('click', () => saveRule(rule.code));
+    }
+
+    function nextRuleCode() {
+      const max = (adminState.decisionModels?.rules || [])
+        .map(rule => /^R(\d+)$/.exec(rule.code || ''))
+        .filter(Boolean)
+        .map(match => Number(match[1]))
+        .reduce((highest, value) => Math.max(highest, value), 0);
+      return `R${String(max + 1).padStart(3, '0')}`;
+    }
+
+    function newRuleForm() {
+      switchWorkspace('governance');
+      switchAdminView('rules');
+      adminState.selectedRule = null;
+      renderRules();
+      const rule = {
+        code: nextRuleCode(),
+        name: '',
+        domain: 'Procurement',
+        targetType: 'PurchaseOrder',
+        severity: 'warning',
+        status: 'Draft',
+        version: 'v1.0',
+        condition: '',
+        evidenceFields: [],
+        recommendation: ''
+      };
+      document.getElementById('adminDetailTitle').textContent = '新增规则';
+      document.getElementById('adminSaveState').textContent = '可编辑';
+      document.getElementById('adminDetail').innerHTML = ruleForm(rule, true);
+      document.getElementById('saveRule').addEventListener('click', createRule);
+    }
+
+    function ruleForm(rule, creating) {
+      const evidence = Array.isArray(rule.evidenceFields) ? rule.evidenceFields.join('\n') : '';
+      return `
+        <div class="data-list">
+          <label>规则码<input id="ruleCode" value="${escapeHtml(rule.code || '')}" ${creating ? '' : 'disabled'} /></label>
+          <label>名称<input id="ruleName" value="${escapeHtml(rule.name || '')}" /></label>
+          <label>领域<input id="ruleDomain" value="${escapeHtml(rule.domain || '')}" /></label>
+          <label>目标类<input id="ruleTargetType" value="${escapeHtml(rule.targetType || '')}" /></label>
+          <label>严重等级<select id="ruleSeverity">${['blocking', 'warning', 'info'].map(value => `<option value="${value}" ${rule.severity === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label>
+          <label>状态<select id="ruleStatus">${['Draft', 'Published', 'Paused'].map(value => `<option value="${value}" ${rule.status === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label>
+          <label>版本<input id="ruleVersion" value="${escapeHtml(rule.version || 'v1.0')}" /></label>
+          <label>条件定义<textarea id="ruleCondition" class="textarea-plain">${escapeHtml(rule.condition || '')}</textarea></label>
+          <label>证据字段<textarea id="ruleEvidenceFields" class="textarea-plain">${escapeHtml(evidence)}</textarea></label>
+          <label>建议动作<textarea id="ruleRecommendation" class="textarea-plain">${escapeHtml(rule.recommendation || '')}</textarea></label>
+          <button id="saveRule" class="primary">${creating ? '创建规则' : '保存规则'}</button>
+        </div>
+      `;
+    }
+
+    async function saveRule(code) {
+      await persistRule(`/api/admin/decision-models/rules/${encodeURIComponent(code)}`, 'PUT');
+    }
+
+    async function createRule() {
+      await persistRule('/api/admin/decision-models/rules', 'POST');
+    }
+
+    async function persistRule(url, method) {
+      const payload = collectRuleForm();
+      document.getElementById('adminSaveState').textContent = '保存中...';
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.decisionModels = await (await fetch('/api/admin/decision-models')).json();
+        adminState.selectedRule = JSON.parse(text).code;
+        renderRules();
+        showRuleDetail(adminState.selectedRule);
+        await loadDashboardSummary();
+        await loadGovernanceOperations();
+        document.getElementById('adminSaveState').textContent = '已保存';
+      } catch (error) {
+        document.getElementById('adminSaveState').textContent = '保存失败';
+        alert(error.message);
+      }
+    }
+
+    function collectRuleForm() {
+      return {
+        code: document.getElementById('ruleCode').value.trim(),
+        name: document.getElementById('ruleName').value.trim(),
+        domain: document.getElementById('ruleDomain').value.trim(),
+        targetType: document.getElementById('ruleTargetType').value.trim(),
+        severity: document.getElementById('ruleSeverity').value,
+        status: document.getElementById('ruleStatus').value,
+        version: document.getElementById('ruleVersion').value.trim(),
+        condition: document.getElementById('ruleCondition').value.trim(),
+        evidenceFields: document.getElementById('ruleEvidenceFields').value.split('\n').map(value => value.trim()).filter(Boolean),
+        recommendation: document.getElementById('ruleRecommendation').value.trim()
+      };
+    }
+
+    async function loadRuleFindings() {
+      const severity = document.getElementById('findingSeverityFilter')?.value || '';
+      const status = document.getElementById('findingStatusFilter')?.value || '';
+      const params = new URLSearchParams({ limit: '20' });
+      if (severity) params.set('severity', severity);
+      if (status) params.set('status', status);
+      try {
+        const response = await fetch(`/api/governance/rule-findings?${params}`);
+        if (!response.ok) throw new Error(await response.text());
+        governanceState.findings = await response.json();
+        renderFindingList('findingList', governanceState.findings);
+        renderFindingList('ruleFindingBoard', governanceState.findings.slice(0, 8));
+      } catch (error) {
+        const html = `<div class="error">${escapeHtml(error.message)}</div>`;
+        document.getElementById('findingList').innerHTML = html;
+        document.getElementById('ruleFindingBoard').innerHTML = html;
+      }
+    }
+
+    function renderFindingList(targetId, findings) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      target.innerHTML = findings.length ? findings.map(finding => `
+        <div class="finding-card" data-finding-card="${escapeHtml(finding.findingId)}">
+          <div class="finding-card-head"><strong>${escapeHtml(finding.ruleCode)} ${escapeHtml(finding.ruleName)}</strong><span class="badge ${finding.severity === 'blocking' ? 'danger' : 'warn'}">${escapeHtml(finding.severity)}</span></div>
+          <div class="finding-summary">
+            <span>影响对象：${escapeHtml(finding.targetKey || '-')}</span>
+            <span>建议动作：${escapeHtml(finding.recommendation || '-')}</span>
+          </div>
+          <details class="evidence-detail">
+            <summary>证据：${escapeHtml(evidenceBrief(finding.evidence))}</summary>
+            <pre>${escapeHtml(evidencePretty(finding.evidence))}</pre>
+          </details>
+          <div class="finding-actions">
+            <label>状态<select data-finding-status="${escapeHtml(finding.findingId)}">${['open', 'in_progress', 'closed'].map(value => `<option value="${value}" ${finding.status === value ? 'selected' : ''}>${statusLabel(value)}</option>`).join('')}</select></label>
+            <label>责任人<input data-finding-owner="${escapeHtml(finding.findingId)}" value="${escapeHtml(finding.owner || '')}" placeholder="local owner" /></label>
+            <label>关闭原因<input data-finding-reason="${escapeHtml(finding.findingId)}" value="${escapeHtml(finding.closeReason || '')}" placeholder="可选" /></label>
+            <button class="mini-button primary" data-finding-save="${escapeHtml(finding.findingId)}">保存处置</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty">没有匹配的 RuleFinding。</div>';
+      target.querySelectorAll('[data-finding-save]').forEach(button => button.addEventListener('click', () => saveFindingStatus(button.dataset.findingSave)));
+    }
+
+    function evidenceBrief(evidence) {
+      if (!evidence) return '-';
+      const text = String(evidence);
+      try {
+        const parsed = JSON.parse(text);
+        const entries = Object.entries(parsed).slice(0, 3);
+        const brief = entries.map(([key, value]) => `${key}: ${value ?? '-'}`).join(' · ');
+        return brief || '-';
+      } catch (_) {
+        return text.length > 120 ? `${text.slice(0, 120)}...` : text;
+      }
+    }
+
+    function evidencePretty(evidence) {
+      if (!evidence) return '-';
+      const text = String(evidence);
+      try {
+        return JSON.stringify(JSON.parse(text), null, 2);
+      } catch (_) {
+        return text;
+      }
+    }
+
+    function statusLabel(status) {
+      return { open: '待处理', in_progress: '处理中', closed: '已关闭' }[status] || status;
+    }
+
+    async function saveFindingStatus(findingId) {
+      const payload = {
+        status: document.querySelector(`[data-finding-status="${cssEscape(findingId)}"]`)?.value || 'open',
+        owner: document.querySelector(`[data-finding-owner="${cssEscape(findingId)}"]`)?.value || '',
+        closeReason: document.querySelector(`[data-finding-reason="${cssEscape(findingId)}"]`)?.value || ''
+      };
+      const response = await fetch(`/api/governance/rule-findings/${encodeURIComponent(findingId)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const text = await response.text();
+      if (!response.ok) {
+        alert(text);
+        return;
+      }
+      await loadRuleFindings();
+      await loadGovernanceOperations();
+    }
+
+    async function loadGovernanceOperations() {
+      try {
+        const [operationResponse, releaseResponse, auditResponse] = await Promise.all([
+          fetch('/api/governance/local-operations'),
+          fetch('/api/governance/releases'),
+          fetch('/api/governance/audit-log?limit=12')
+        ]);
+        governanceState.operations = operationResponse.ok ? await operationResponse.json() : null;
+        governanceState.releases = releaseResponse.ok ? await releaseResponse.json() : [];
+        governanceState.audit = auditResponse.ok ? await auditResponse.json() : [];
+        renderLocalOperations();
+        renderReleases();
+        renderAuditLog();
+      } catch (error) {
+        document.getElementById('auditList').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function renderLocalOperations() {
+      const operations = governanceState.operations || {};
+      const alerts = operations.alerts || [];
+      const commands = operations.commands || [];
+      const html = `
+        <div class="audit-row"><strong>本地刷新计划 · ${escapeHtml(operations.mode || 'local-mvp')}</strong><span>${escapeHtml(operations.refreshPolicy || '')}</span><span>最近刷新：${escapeHtml(operations.lastRefresh || '-')}</span></div>
+        ${alerts.map(alert => `<div class="audit-row"><strong>${escapeHtml(alert.title)} <span class="badge ${alert.active ? 'warn' : 'ok'}">${escapeHtml(alert.level)}</span></strong><span>${escapeHtml(alert.message)}</span></div>`).join('')}
+        <details><summary>本地复跑命令</summary><pre>${escapeHtml(commands.join('\n'))}</pre></details>
+      `;
+      document.getElementById('operationStatus').innerHTML = html;
+      document.getElementById('overviewOperationStatus').innerHTML = html;
+    }
+
+    function renderReleases() {
+      const target = document.getElementById('releaseList');
+      if (!target) return;
+      target.innerHTML = governanceState.releases.length ? governanceState.releases.slice(0, 8).map(release => `
+        <div class="audit-row"><strong>${escapeHtml(release.id)} · ${escapeHtml(release.status)}</strong><span>${escapeHtml(release.note || '')}</span><span>${escapeHtml(release.createdAt || '')}</span></div>
+      `).join('') : '<div class="empty">暂无发布快照。</div>';
+    }
+
+    function renderAuditLog() {
+      const target = document.getElementById('auditList');
+      if (!target) return;
+      target.innerHTML = governanceState.audit.length ? governanceState.audit.map(row => `
+        <div class="audit-row"><strong>${escapeHtml(row.action)} · ${escapeHtml(row.targetType)}:${escapeHtml(row.targetId)}</strong><span>${escapeHtml(row.actor)} · ${escapeHtml(row.timestamp)}</span></div>
+      `).join('') : '<div class="empty">暂无审计日志。</div>';
+    }
+
+    async function createReleaseSnapshot() {
+      const response = await fetch('/api/governance/releases', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: '本地 MVP 发布快照' })
+      });
+      const text = await response.text();
+      if (!response.ok) {
+        alert(text);
+        return;
+      }
+      await loadGovernanceOperations();
+    }
+
+    function renderMiniTable(headers, rows) {
+      if (!rows.length) return '<div class="empty">暂无配置。</div>';
+      const head = headers.map(header => `<th>${escapeHtml(header)}</th>`).join('');
+      const body = rows.map(row => `<tr>${row.map(cell => `<td>${escapeHtml(cell ?? '')}</td>`).join('')}</tr>`).join('');
+      return `<div class="table-wrap"><table class="detail-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+
+    function renderResultTable(data, targetEl, countEl) {
+      if (!data.rows || data.rows.length === 0) {
+        targetEl.innerHTML = '<div class="empty">没有查询结果。</div>';
+        countEl.textContent = '0 行';
+        return;
+      }
+      const head = data.variables.map(v => `<th>${escapeHtml(v)}</th>`).join('');
+      const rows = data.rows.map(row => {
+        const cells = data.variables.map(v => `<td>${escapeHtml(row[v] ?? '')}</td>`).join('');
+        return `<tr>${cells}</tr>`;
+      }).join('');
+      targetEl.innerHTML = `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+      countEl.textContent = `${data.rowCount} 行`;
+    }
+
+    function renderTable(data) {
+      renderResultTable(data, resultEl, rowCountEl);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function cssEscape(value) {
+      return String(value).replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+    }
+
+    function formatAnswerText(value) {
+      return escapeHtml(value)
+        .replace(/\*\*([^*\n][^*\n]*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`\n]+?)`/g, '<code>$1</code>');
+    }
+
+    async function runQuery() {
+      rowCountEl.textContent = '查询中...';
+      resultEl.innerHTML = '<div class="empty">正在执行 SPARQL 查询...</div>';
+      runEl.disabled = true;
+      try {
+        const response = await fetch('/api/sparql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: queryEl.value, limit: 100 })
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        renderTable(JSON.parse(text));
+      } catch (error) {
+        resultEl.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+        rowCountEl.textContent = '执行失败';
+      } finally {
+        runEl.disabled = false;
+      }
+    }
+
+    async function askQuestion() {
+      const question = document.getElementById('question').value.trim();
+      const provider = document.getElementById('provider').value;
+      const answerEl = document.getElementById('answer');
+      const sparqlEl = document.getElementById('askSparql');
+      if (!question) {
+        answerEl.innerHTML = '<h3>结果总结</h3><div class="error">请输入问题。</div>';
+        return;
+      }
+      const providerName = document.getElementById('provider').selectedOptions[0]?.textContent || provider;
+      answerEl.innerHTML = `<h3>结果总结</h3><div class="answer-text">正在调用${escapeHtml(providerName)}生成 SPARQL 并查询 RDF4J...</div>`;
+      sparqlEl.textContent = '生成中...';
+      askRowCountEl.textContent = '查询中...';
+      askResultEl.innerHTML = '<div class="empty">自然语言问答查询中...</div>';
+      askRunEl.disabled = true;
+      try {
+        const response = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, provider, limit: 50 })
+        });
+        const text = await response.text();
+        if (!response.ok) {
+          let message = text;
+          try { message = JSON.parse(text).error || text; } catch (_) {}
+          throw new Error(message);
+        }
+        const data = JSON.parse(text);
+        renderAnswer(data);
+        sparqlEl.textContent = data.sparql || '';
+        if (data.result) {
+          renderResultTable(data.result, askResultEl, askRowCountEl);
+          queryEl.value = data.sparql || queryEl.value;
+          renderTable(data.result);
+          if (Number.isInteger(data.totalMatches)) {
+            const prefix = data.partialResult ? '当前页' : '已显示';
+            askRowCountEl.textContent = `${prefix} ${data.result.rowCount} / 总计 ${data.totalMatches} 行`;
+            rowCountEl.textContent = askRowCountEl.textContent;
+          }
+        }
+      } catch (error) {
+        answerEl.innerHTML = `<h3>结果总结</h3><div class="error">${escapeHtml(error.message)}</div>`;
+        sparqlEl.textContent = '未生成';
+        askResultEl.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+        askRowCountEl.textContent = '执行失败';
+      } finally {
+        askRunEl.disabled = false;
+      }
+    }
+
+    function renderAnswer(data) {
+      const answer = formatAnswerText(data.answer || '查询完成。');
+      const provider = escapeHtml(data.provider || '');
+      const model = escapeHtml(data.model || '');
+      const steps = Array.isArray(data.reasoningSteps) ? data.reasoningSteps : [];
+      const stepHtml = steps.map(step => `<li>${escapeHtml(step)}</li>`).join('');
+      const timings = data.timingsMs || {};
+      const coverage = Number.isInteger(data.totalMatches)
+        ? `<div class="meta">${data.partialResult ? '当前为分页明细' : '已覆盖全部命中'}：${escapeHtml(data.result?.rowCount ?? 0)} / ${escapeHtml(data.totalMatches)} 行</div>`
+        : '';
+      const timingHtml = Object.entries(timings).map(([key, value]) => `<span class="timing">${escapeHtml(key)}: ${escapeHtml(value)}ms</span>`).join('');
+      document.getElementById('answer').innerHTML = `
+        <h3>结果总结</h3>
+        <div class="meta">${provider} / ${model}</div>
+        ${coverage}
+        <div class="answer-text">${answer}</div>
+        <div class="timings">${timingHtml}</div>
+        <div class="trace"><strong>推理链路</strong><ol>${stepHtml}</ol></div>
+      `;
+    }
+
+    document.querySelectorAll('[data-workspace-tab]').forEach(button => {
+      button.addEventListener('click', () => {
+        const menuId = button.dataset.navToggle;
+        const shouldCollapse = menuId && button.getAttribute('aria-expanded') === 'true' && button.classList.contains('active');
+        switchWorkspace(button.dataset.workspaceTab);
+        if (menuId && shouldCollapse) setNavMenu(menuId, false);
+      });
+    });
+
+    document.querySelectorAll('[data-question]').forEach(button => {
+      button.addEventListener('click', () => {
+        document.getElementById('question').value = button.dataset.question;
+        switchWorkspace('ask');
+      });
+    });
+
+    document.querySelectorAll('[data-query]').forEach(button => {
+      button.addEventListener('click', () => {
+        queryEl.value = queries[button.dataset.query];
+        switchWorkspace('lab');
+        runQuery();
+      });
+    });
+
+    document.querySelectorAll('[data-admin-view]').forEach(button => {
+      button.addEventListener('click', () => {
+        switchWorkspace('governance');
+        setNavMenu('governanceMenu', true);
+        switchAdminView(button.dataset.adminView);
+      });
+    });
+
+    document.getElementById('globalSearch').addEventListener('input', event => {
+      const value = event.target.value.trim();
+      document.getElementById('objectSearch').value = value;
+      document.getElementById('ruleSearch').value = value;
+      renderOntologyObjects();
+      renderRules();
+    });
+    document.getElementById('objectSearch').addEventListener('input', renderOntologyObjects);
+    document.getElementById('ruleSearch').addEventListener('input', renderRules);
+    document.getElementById('newRule').addEventListener('click', newRuleForm);
+    document.getElementById('findingSeverityFilter').addEventListener('change', loadRuleFindings);
+    document.getElementById('findingStatusFilter').addEventListener('change', loadRuleFindings);
+    document.getElementById('createRelease').addEventListener('click', createReleaseSnapshot);
+    document.getElementById('overviewReleaseButton').addEventListener('click', createReleaseSnapshot);
+    document.querySelectorAll('[data-release-shortcut]').forEach(button => {
+      button.addEventListener('click', createReleaseSnapshot);
+    });
+    document.querySelectorAll('[data-workspace-shortcut]').forEach(button => {
+      button.addEventListener('click', () => switchWorkspace(button.dataset.workspaceShortcut));
+    });
+    document.getElementById('run').addEventListener('click', runQuery);
+    document.getElementById('askRun').addEventListener('click', askQuestion);
+    document.getElementById('clear').addEventListener('click', () => {
+      resultEl.innerHTML = '<div class="empty">结果已清空。</div>';
+      rowCountEl.textContent = '未执行';
+    });
+
+    checkHealth();
+    loadModelSettings();
+    loadDashboardSummary();
+    loadAdminConsole();
+  </script>
+</body>
+</html>

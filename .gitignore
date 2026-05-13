@@ -1,0 +1,14 @@
+.env
+.env.local
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+*.class
+*.jar
+logs/*.pid
+logs/*.log
+service/target/
+scripts/__pycache__/
+tools/apache-maven-3.9.9/
+tools/*.tar.gz

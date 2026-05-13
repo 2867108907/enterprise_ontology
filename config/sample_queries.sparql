@@ -1,0 +1,120 @@
+# 1. Count objects by type
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?type (COUNT(?s) AS ?count)
+WHERE {
+  ?s a ?type .
+  FILTER (?type IN (bm:PurchaseOrder, bm:Material, bm:Supplier, bm:Delivery, bm:Approval, bm:QCReport))
+}
+GROUP BY ?type
+
+---
+
+# 2. Overdue deliveries with order, supplier and material
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?orderId ?supplierName ?materialName ?deliveryId ?promisedDate ?actualDate
+WHERE {
+  ?delivery a bm:Delivery ;
+            bm:hasDeliveryId ?deliveryId ;
+            bm:belongsToOrder ?order ;
+            bm:hasSupplier ?supplier ;
+            bm:hasMaterial ?material ;
+            bm:hasIsOverdue true ;
+            bm:hasDeliveryPromisedDate ?promisedDate ;
+            bm:hasActualDate ?actualDate .
+  ?order bm:hasOrderId ?orderId .
+  ?supplier bm:hasSupplierName ?supplierName .
+  ?material bm:hasMaterialName ?materialName .
+}
+ORDER BY ?actualDate
+LIMIT 20
+
+---
+
+# 3. Settled orders without passed QC report
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?orderId ?supplierName ?materialName
+WHERE {
+  ?order a bm:PurchaseOrder ;
+         bm:hasOrderId ?orderId ;
+         bm:hasStatus bm:status_settled ;
+         bm:hasSupplier ?supplier ;
+         bm:hasMaterial ?material .
+  ?supplier bm:hasSupplierName ?supplierName .
+  ?material bm:hasMaterialName ?materialName .
+  FILTER NOT EXISTS {
+    ?order bm:hasDelivery ?delivery .
+    ?delivery bm:hasQCReport ?qc .
+    ?qc bm:hasQCDecision bm:qc_pass .
+  }
+}
+LIMIT 50
+
+---
+
+# 5. Rule finding summary
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?ruleCode ?ruleName ?severity (COUNT(?finding) AS ?hits)
+WHERE {
+  ?finding a bm:RuleFinding ;
+           bm:triggeredRule ?rule ;
+           bm:hasSeverity ?severity .
+  ?rule bm:hasRuleCode ?ruleCode ;
+        bm:hasRuleName ?ruleName .
+}
+GROUP BY ?ruleCode ?ruleName ?severity
+ORDER BY DESC(?hits)
+LIMIT 20
+
+---
+
+# 6. Settlement risk rule findings
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?orderId ?supplierName ?materialName ?severity ?evidence ?recommendation
+WHERE {
+  ?finding a bm:RuleFinding ;
+           bm:triggeredRule ?rule ;
+           bm:affectsObject ?order ;
+           bm:hasSeverity ?severity ;
+           bm:hasEvidence ?evidence ;
+           bm:hasRecommendation ?recommendation .
+  ?rule bm:hasRuleCode ?ruleCode .
+  FILTER(STR(?ruleCode) = "R008")
+  ?order bm:hasOrderId ?orderId ;
+         bm:hasSupplier ?supplier ;
+         bm:hasMaterial ?material .
+  ?supplier bm:hasSupplierName ?supplierName .
+  ?material bm:hasMaterialName ?materialName .
+}
+ORDER BY ?orderId
+LIMIT 50
+
+---
+
+# 4. A-class material supplier compliance candidates
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?orderId ?supplierName ?rating ?certification ?expire
+WHERE {
+  ?order a bm:PurchaseOrder ;
+         bm:hasOrderId ?orderId ;
+         bm:hasMaterial ?material ;
+         bm:hasSupplier ?supplier .
+  ?material bm:hasCategory bm:cat_a .
+  ?supplier bm:hasSupplierName ?supplierName ;
+            bm:hasRating ?rating ;
+            bm:hasCertification ?certification ;
+            bm:hasCertExpireDate ?expire .
+  FILTER (
+    ?rating = bm:rating_c ||
+    ?certification = bm:cert_none ||
+    (?certification != bm:cert_iso9001 && ?certification != bm:cert_iso9001_iso14001) ||
+    ?expire < "2026-05-11"^^xsd:date
+  )
+}
+LIMIT 50

@@ -1,0 +1,95 @@
+{
+  "objectKey": "PurchaseOrder:PO000001",
+  "objectId": "PO000001",
+  "objectType": "PurchaseOrder",
+  "label": "采购订单 PO000001",
+  "properties": {
+    "orderId": "PO000001",
+    "quantity": 2363,
+    "unitPrice": 4466.37,
+    "totalAmount": 10554032.31,
+    "orderDate": "2026-03-23",
+    "promisedDate": "2026-03-30",
+    "status": "status_qc",
+    "approvalLevel": "approval_director",
+    "buyer": "采购员_9"
+  },
+  "relations": {
+    "supplier": "Supplier:SUP0039",
+    "material": "Material:MAT00036",
+    "deliveries": [
+      "Delivery:DEL000001"
+    ],
+    "approvals": [
+      "Approval:APV000001_财务",
+      "Approval:APV000001_质量",
+      "Approval:APV000001_采购"
+    ]
+  },
+  "raw": {
+    "order_id": "PO000001",
+    "material_id": "MAT00036",
+    "supplier_id": "SUP0039",
+    "quantity": 2363,
+    "unit_price": 4466.37,
+    "total_amount": 10554032.31,
+    "order_date": "2026-03-23",
+    "promised_date": "2026-03-30",
+    "status": "质检中",
+    "approval_level": "总监审批",
+    "buyer": "采购员_9"
+  },
+  "source": {
+    "system": "business_mock",
+    "database": "business_mock",
+    "table": "purchase_orders",
+    "pk": "PO000001",
+    "syncedAt": "2026-05-11T11:25:59"
+  },
+  "quality": {
+    "primaryKeyValid": true,
+    "enumValid": true,
+    "relationValid": true,
+    "typeValid": true,
+    "dateValid": true,
+    "businessRuleValid": true,
+    "warnings": [],
+    "violations": []
+  },
+  "ontology": {
+    "namespace": "http://www.semanticweb.org/business-mock/ontology#",
+    "class": "PurchaseOrder",
+    "propertyMapping": {
+      "orderId": "hasOrderId",
+      "quantity": "hasQuantity",
+      "unitPrice": "hasUnitPrice",
+      "totalAmount": "hasTotalAmount",
+      "orderDate": "hasOrderDate",
+      "promisedDate": "hasPromisedDate",
+      "status": "hasStatus",
+      "approvalLevel": "hasApprovalLevel",
+      "buyer": "hasBuyer"
+    },
+    "relationMapping": {
+      "supplier": "hasSupplier",
+      "material": "hasMaterial",
+      "deliveries": "hasDelivery",
+      "approvals": "hasApproval"
+    }
+  },
+  "fieldLineage": {
+    "properties.orderId": "purchase_orders.order_id",
+    "properties.quantity": "purchase_orders.quantity",
+    "properties.unitPrice": "purchase_orders.unit_price",
+    "properties.totalAmount": "purchase_orders.total_amount",
+    "properties.orderDate": "purchase_orders.order_date",
+    "properties.promisedDate": "purchase_orders.promised_date",
+    "properties.status": "purchase_orders.status",
+    "properties.approvalLevel": "purchase_orders.approval_level",
+    "properties.buyer": "purchase_orders.buyer",
+    "relations.supplier": "purchase_orders.supplier_id",
+    "relations.material": "purchase_orders.material_id",
+    "relations.deliveries": "deliveries.order_id",
+    "relations.approvals": "approvals.order_id"
+  }
+}

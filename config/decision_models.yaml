@@ -1,0 +1,96 @@
+version: 1.0.0
+domain: 采购供应链
+status: Published
+description: 企业本体论语义检索 MVP 的第一批可配置决策规则。
+rules:
+- code: Q_CERT_EXPIRED
+  name: 供应商认证过期
+  domain: Supplier
+  targetType: Supplier
+  severity: warning
+  status: Published
+  version: v1.0
+  condition: 供应商认证类型不为无认证，且认证到期日早于业务日期。
+  evidenceFields:
+  - Supplier.certification
+  - Supplier.certExpireDate
+  recommendation: 联系供应商更新认证材料；在认证恢复前限制新增关键物料订单。
+- code: R001
+  name: A类物料供应商资质合规
+  domain: Procurement
+  targetType: PurchaseOrder
+  severity: blocking
+  status: Published
+  version: v1.0
+  condition: A类关键物料订单必须使用 A/B 级供应商，且供应商必须具备有效 ISO9001 认证。
+  evidenceFields:
+  - PurchaseOrder.material
+  - Material.category
+  - PurchaseOrder.supplier
+  - Supplier.rating
+  - Supplier.certification
+  - Supplier.certExpireDate
+  recommendation: 拦截结算流程，升级总监审批，并评估启用备用供应商。
+- code: R002
+  name: 质检时序合规
+  domain: Quality
+  targetType: QCReport
+  severity: warning
+  status: Published
+  version: v1.0
+  condition: 质检日期不应晚于交付日期。
+  evidenceFields:
+  - QCReport.qcDate
+  - QCReport.deliveryDate
+  - QCReport.delivery
+  recommendation: 标记为流程异常，回溯质检与交付节点记录。
+- code: R005
+  name: 交付短缺索赔触发
+  domain: Delivery
+  targetType: Delivery
+  severity: warning
+  status: Published
+  version: v1.0
+  condition: 实际交付数量低于订单数量的 95%，或交付记录已标记短缺。
+  evidenceFields:
+  - Delivery.quantityDelivered
+  - Delivery.quantityOrdered
+  - Delivery.shortage
+  recommendation: 生成索赔或补货任务，通知供应商限期处理。
+- code: R006
+  name: A类物料备用供应商缺失
+  domain: Material
+  targetType: Material
+  severity: blocking
+  status: Published
+  version: v1.0
+  condition: A类关键物料必须配置备用供应商。
+  evidenceFields:
+  - Material.category
+  - Material.backupSupplier
+  recommendation: 补充备用供应来源，降低主供应商断供风险。
+- code: R008
+  name: 结算前置条件校验
+  domain: Settlement
+  targetType: PurchaseOrder
+  severity: blocking
+  status: Published
+  version: v1.0
+  condition: 已结算订单必须存在关联质检通过报告。
+  evidenceFields:
+  - PurchaseOrder.status
+  - PurchaseOrder.deliveries
+  - Delivery.qcReport
+  - QCReport.decision
+  recommendation: 暂停结算并追溯质检缺失或未通过原因。
+- code: R009
+  name: test
+  domain: Procurement
+  targetType: PurchaseOrder
+  severity: warning
+  status: Draft
+  version: v1.0
+  condition: 测试平台运行
+  evidenceFields: [
+    ]
+  recommendation: ''

@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "defaultProvider": "volcengine",
+  "providers": {
+    "bailian": {
+      "enabled": true,
+      "displayName": "百炼 Qwen3.6 Plus",
+      "baseUrl": "https://coding.dashscope.aliyuncs.com/v1",
+      "model": "qwen3.6-plus",
+      "temperature": 0.1,
+      "apiKeyEnv": "DASHSCOPE_API_KEY",
+      "fallbackApiKeyEnv": "BAILIAN_API_KEY"
+    },
+    "volcengine": {
+      "enabled": true,
+      "displayName": "火山 Ark Code Latest",
+      "baseUrl": "https://ark.cn-beijing.volces.com/api/coding/v3",
+      "model": "ark-code-latest",
+      "temperature": 0.1,
+      "apiKeyEnv": "VOLCENGINE_API_KEY",
+      "fallbackApiKeyEnv": "ARK_API_KEY"
+    }
+  }
+}

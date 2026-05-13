@@ -1,0 +1,18 @@
+package com.keyang.ontology.dto;
+
+import java.util.List;
+import java.util.Map;
+
+public record AskResponse(
+        String question,
+        String provider,
+        String model,
+        String sparql,
+        String answer,
+        List<String> reasoningSteps,
+        Map<String, Long> timingsMs,
+        SparqlResponse result,
+        String countSparql,
+        Integer totalMatches,
+        boolean partialResult) {
+}

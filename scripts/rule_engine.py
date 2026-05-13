@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Run configurable decision rules against Foundry v2 objects.
+
+The first implementation keeps conditions as deterministic Python evaluators
+while rule metadata, severity, evidence fields, and recommendations are loaded
+from config/decision_models.yaml. This gives the project a rule-model layer
+without asking the LLM to infer risk.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any, Callable
+
+import pymongo
+import yaml
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_MAPPING = PROJECT_ROOT / "config" / "ontology_mapping.yaml"
+DEFAULT_RULES = PROJECT_ROOT / "config" / "decision_models.yaml"
+DEFAULT_DOCS = PROJECT_ROOT / "docs"
+DEFAULT_OUTPUT = PROJECT_ROOT / "output"
+
+
+def load_yaml(path: Path) -> dict[str, Any]:
+    with path.open("r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def connect_mongo(config: dict[str, Any]):
+    client = pymongo.MongoClient(config["mongodb"]["uri"])
+    return client[config["mongodb"]["database"]]
+
+
+def parse_date(value: Any) -> date | None:
+    if value is None:
+        return None
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str) and len(value) >= 10:
+        try:
+            return date.fromisoformat(value[:10])
+        except ValueError:
+            return None
+    return None
+
+
+def object_index(objects: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {obj["objectKey"]: obj for obj in objects}
+
+
+def rule_by_code(rules_config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {rule["code"]: rule for rule in rules_config.get("rules", [])}
+
+
+def has_iso9001(certification: str | None) -> bool:
+    return certification in {"cert_iso9001", "cert_iso9001_iso14001"}
+
+
+def make_finding(rule: dict[str, Any], target: dict[str, Any], evidence: dict[str, Any], related: list[str] | None = None) -> dict[str, Any]:
+    rule_code = rule["code"]
+    target_key = target["objectKey"]
+    return {
+        "findingKey": f"{rule_code}:{target_key}",
+        "findingType": "RuleFinding",
+        "ruleCode": rule_code,
+        "ruleName": rule["name"],
+        "ruleDomain": rule.get("domain"),
+        "ruleVersion": rule.get("version"),
+        "severity": rule["severity"],
+        "targetObject": target_key,
+        "targetType": target["objectType"],
+        "relatedObjects": related or [],
+        "condition": rule.get("condition"),
+        "evidenceFields": rule.get("evidenceFields", []),
+        "evidence": evidence,
+        "recommendation": rule.get("recommendation"),
+        "status": "open",
+        "detectedAt": datetime.now().isoformat(timespec="seconds"),
+    }
+
+
+def run_q_cert_expired(rule: dict[str, Any], objects: list[dict[str, Any]], _idx: dict[str, dict[str, Any]], as_of: date) -> list[dict[str, Any]]:
+    findings = []
+    for supplier in objects:
+        if supplier["objectType"] != "Supplier":
+            continue
+        cert = supplier["properties"].get("certification")
+        expire = parse_date(supplier["properties"].get("certExpireDate"))
+        if cert != "cert_none" and expire and expire < as_of:
+            findings.append(make_finding(rule, supplier, {
+                "certification": cert,
+                "certExpireDate": expire.isoformat(),
+                "asOf": as_of.isoformat(),
+            }))
+    return findings
+
+
+def run_r001(rule: dict[str, Any], objects: list[dict[str, Any]], idx: dict[str, dict[str, Any]], as_of: date) -> list[dict[str, Any]]:
+    findings = []
+    for order in objects:
+        if order["objectType"] != "PurchaseOrder":
+            continue
+        material = idx.get(order["relations"].get("material", ""))
+        supplier = idx.get(order["relations"].get("supplier", ""))
+        if not material or not supplier or material["properties"].get("category") != "cat_a":
+            continue
+
+        rating = supplier["properties"].get("rating")
+        cert = supplier["properties"].get("certification")
+        expire = parse_date(supplier["properties"].get("certExpireDate"))
+        reasons = []
+        if rating == "rating_c":
+            reasons.append("供应商评级为 C")
+        if not has_iso9001(cert):
+            reasons.append("供应商缺少有效 ISO9001 认证")
+        if expire and expire < as_of:
+            reasons.append("供应商认证已过期")
+        if reasons:
+            findings.append(make_finding(rule, order, {
+                "orderId": order["properties"].get("orderId"),
+                "material": material["objectKey"],
+                "materialCategory": material["properties"].get("category"),
+                "supplier": supplier["objectKey"],
+                "supplierRating": rating,
+                "supplierCertification": cert,
+                "supplierCertExpireDate": expire.isoformat() if expire else None,
+                "asOf": as_of.isoformat(),
+                "reasons": reasons,
+            }, [material["objectKey"], supplier["objectKey"]]))
+    return findings
+
+
+def run_r002(rule: dict[str, Any], objects: list[dict[str, Any]], _idx: dict[str, dict[str, Any]], _as_of: date) -> list[dict[str, Any]]:
+    findings = []
+    for qc in objects:
+        if qc["objectType"] != "QCReport":
+            continue
+        qc_date = parse_date(qc["properties"].get("qcDate"))
+        delivery_date = parse_date(qc["properties"].get("deliveryDate"))
+        if qc_date and delivery_date and qc_date > delivery_date:
+            findings.append(make_finding(rule, qc, {
+                "qcId": qc["properties"].get("qcId"),
+                "qcDate": qc_date.isoformat(),
+                "deliveryDate": delivery_date.isoformat(),
+                "delivery": qc["relations"].get("delivery"),
+            }, [qc["relations"].get("delivery")]))
+    return findings
+
+
+def run_r005(rule: dict[str, Any], objects: list[dict[str, Any]], _idx: dict[str, dict[str, Any]], _as_of: date) -> list[dict[str, Any]]:
+    findings = []
+    for delivery in objects:
+        if delivery["objectType"] != "Delivery":
+            continue
+        delivered = delivery["properties"].get("quantityDelivered")
+        ordered = delivery["properties"].get("quantityOrdered")
+        shortage = delivery["properties"].get("shortage")
+        shortage_by_amount = ordered and delivered is not None and delivered < ordered * 0.95
+        if shortage or shortage_by_amount:
+            shortage_rate = None
+            if ordered:
+                shortage_rate = round(1 - (delivered / ordered), 4)
+            findings.append(make_finding(rule, delivery, {
+                "deliveryId": delivery["properties"].get("deliveryId"),
+                "quantityDelivered": delivered,
+                "quantityOrdered": ordered,
+                "shortage": shortage,
+                "shortageRate": shortage_rate,
+            }, [delivery["relations"].get("order"), delivery["relations"].get("supplier"), delivery["relations"].get("material")]))
+    return findings
+
+
+def run_r006(rule: dict[str, Any], objects: list[dict[str, Any]], _idx: dict[str, dict[str, Any]], _as_of: date) -> list[dict[str, Any]]:
+    findings = []
+    for material in objects:
+        if material["objectType"] != "Material":
+            continue
+        if material["properties"].get("category") == "cat_a" and not material["relations"].get("backupSupplier"):
+            findings.append(make_finding(rule, material, {
+                "materialId": material["properties"].get("materialId"),
+                "category": material["properties"].get("category"),
+                "backupSupplier": material["relations"].get("backupSupplier"),
+            }, [material["relations"].get("primarySupplier")]))
+    return findings
+
+
+def run_r008(rule: dict[str, Any], objects: list[dict[str, Any]], idx: dict[str, dict[str, Any]], _as_of: date) -> list[dict[str, Any]]:
+    findings = []
+    for order in objects:
+        if order["objectType"] != "PurchaseOrder" or order["properties"].get("status") != "status_settled":
+            continue
+        delivery_keys = order["relations"].get("deliveries") or []
+        qc_decisions = []
+        passed = False
+        related = []
+        for delivery_key in delivery_keys:
+            delivery = idx.get(delivery_key)
+            if not delivery:
+                continue
+            related.append(delivery_key)
+            qc_key = delivery["relations"].get("qcReport")
+            if not qc_key:
+                qc_decisions.append({"delivery": delivery_key, "qcReport": None, "decision": None})
+                continue
+            qc = idx.get(qc_key)
+            related.append(qc_key)
+            decision = qc["properties"].get("decision") if qc else None
+            qc_decisions.append({"delivery": delivery_key, "qcReport": qc_key, "decision": decision})
+            if decision == "qc_pass":
+                passed = True
+        if not passed:
+            findings.append(make_finding(rule, order, {
+                "orderId": order["properties"].get("orderId"),
+                "status": order["properties"].get("status"),
+                "deliveries": delivery_keys,
+                "qcDecisions": qc_decisions,
+            }, related))
+    return findings
+
+
+RUNNERS: dict[str, Callable[[dict[str, Any], list[dict[str, Any]], dict[str, dict[str, Any]], date], list[dict[str, Any]]]] = {
+    "Q_CERT_EXPIRED": run_q_cert_expired,
+    "R001": run_r001,
+    "R002": run_r002,
+    "R005": run_r005,
+    "R006": run_r006,
+    "R008": run_r008,
+}
+
+
+def write_report(path: Path, findings: list[dict[str, Any]]) -> None:
+    by_rule = Counter(finding["ruleCode"] for finding in findings)
+    by_severity = Counter(finding["severity"] for finding in findings)
+    lines = [
+        "# 规则命中报告",
+        "",
+        f"- 命中总数：{len(findings)}",
+        "",
+        "## 按规则统计",
+        "",
+    ]
+    for rule, count in sorted(by_rule.items()):
+        lines.append(f"- `{rule}`：{count}")
+    lines.extend(["", "## 按严重等级统计", ""])
+    for severity, count in sorted(by_severity.items()):
+        lines.append(f"- `{severity}`：{count}")
+    lines.extend(["", "## 示例命中", ""])
+    for finding in findings[:30]:
+        lines.append(f"- `{finding['ruleCode']}` `{finding['targetObject']}`：{finding['ruleName']}，建议：{finding['recommendation']}")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run decision rules against Foundry v2 objects.")
+    parser.add_argument("--mapping", default=str(DEFAULT_MAPPING))
+    parser.add_argument("--rules", default=str(DEFAULT_RULES))
+    parser.add_argument("--as-of", default=date.today().isoformat())
+    args = parser.parse_args()
+
+    mapping = load_yaml(Path(args.mapping))
+    rules_config = load_yaml(Path(args.rules))
+    as_of = date.fromisoformat(args.as_of)
+
+    db = connect_mongo(mapping)
+    objects = list(db[mapping["mongodb"]["collections"]["objects"]].find({}, {"_id": 0}))
+    idx = object_index(objects)
+    rules = rule_by_code(rules_config)
+
+    findings: list[dict[str, Any]] = []
+    for code, runner in RUNNERS.items():
+        if code in rules:
+            findings.extend(runner(rules[code], objects, idx, as_of))
+
+    findings.sort(key=lambda f: (f["ruleCode"], f["targetObject"]))
+
+    col = db["rule_findings"]
+    col.delete_many({})
+    if findings:
+        col.insert_many(findings)
+    col.create_index("findingKey", unique=True)
+    col.create_index("ruleCode")
+    col.create_index("targetObject")
+    col.create_index("severity")
+
+    DEFAULT_DOCS.mkdir(parents=True, exist_ok=True)
+    DEFAULT_OUTPUT.mkdir(parents=True, exist_ok=True)
+    write_report(DEFAULT_DOCS / "rule_findings_report.md", findings)
+    (DEFAULT_OUTPUT / "rule_findings_summary.json").write_text(json.dumps({
+        "findingCount": len(findings),
+        "byRule": dict(Counter(f["ruleCode"] for f in findings)),
+        "bySeverity": dict(Counter(f["severity"] for f in findings)),
+        "generatedAt": datetime.now().isoformat(timespec="seconds"),
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(json.dumps({
+        "ruleFindingCount": len(findings),
+        "byRule": dict(Counter(f["ruleCode"] for f in findings)),
+        "collection": "foundry_v2.rule_findings",
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

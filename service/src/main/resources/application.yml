@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+semantic:
+  ontologyPath: "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/ontology/business-mock-ontology-v2.owl"
+  instancesPath: "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/business-instances.ttl"
+  namespace: "http://www.semanticweb.org/business-mock/ontology#"
+
+model:
+  settingPath: "${MODEL_SETTING_PATH:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/model_setting.json}"
+
+bailian:
+  baseUrl: "${BAILIAN_BASE_URL:https://coding.dashscope.aliyuncs.com/v1}"
+  apiKey: "${DASHSCOPE_API_KEY:${BAILIAN_API_KEY:}}"
+  model: "${BAILIAN_MODEL:qwen3.6-plus}"
+  temperature: 0.1
+
+volcengine:
+  baseUrl: "${VOLCENGINE_BASE_URL:${ARK_BASE_URL:https://ark.cn-beijing.volces.com/api/coding/v3}}"
+  apiKey: "${VOLCENGINE_API_KEY:${ARK_API_KEY:}}"
+  model: "${VOLCENGINE_MODEL:${ARK_MODEL:ark-code-latest}}"
+  temperature: 0.1

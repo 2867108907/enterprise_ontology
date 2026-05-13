@@ -1,0 +1,484 @@
+@prefix bm: <http://www.semanticweb.org/business-mock/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://www.semanticweb.org/business-mock/ontology> a owl:Ontology ;
+    rdfs:label "采购供应链本体 v2"@zh ;
+    rdfs:comment "基于 Foundry 对象层的企业本体论语义检索模型"@zh .
+
+bm:affectsObject a owl:ObjectProperty ;
+    rdfs:label "影响对象"@zh ;
+    rdfs:domain bm:RuleFinding .
+
+bm:approval_auto a bm:ApprovalLevel,
+        owl:NamedIndividual ;
+    rdfs:label "自动审批"@zh .
+
+bm:approval_director a bm:ApprovalLevel,
+        owl:NamedIndividual ;
+    rdfs:label "总监审批"@zh .
+
+bm:approval_manager a bm:ApprovalLevel,
+        owl:NamedIndividual ;
+    rdfs:label "部门经理审批"@zh .
+
+bm:belongsToDelivery a owl:ObjectProperty ;
+    rdfs:label "belongsToDelivery"@zh ;
+    rdfs:domain bm:QCReport ;
+    rdfs:range bm:Delivery .
+
+bm:belongsToOrder a owl:ObjectProperty ;
+    rdfs:label "belongsToOrder"@zh ;
+    rdfs:domain bm:Approval,
+        bm:Delivery,
+        bm:QCReport ;
+    rdfs:range bm:PurchaseOrder .
+
+bm:cat_a a bm:MaterialCategory,
+        owl:NamedIndividual ;
+    rdfs:label "A类"@zh .
+
+bm:cat_b a bm:MaterialCategory,
+        owl:NamedIndividual ;
+    rdfs:label "B类"@zh .
+
+bm:cat_c a bm:MaterialCategory,
+        owl:NamedIndividual ;
+    rdfs:label "C类"@zh .
+
+bm:cert_iso14001 a bm:Certification,
+        owl:NamedIndividual ;
+    rdfs:label "ISO14001"@zh .
+
+bm:cert_iso9001 a bm:Certification,
+        owl:NamedIndividual ;
+    rdfs:label "ISO9001"@zh .
+
+bm:cert_iso9001_iso14001 a bm:Certification,
+        owl:NamedIndividual ;
+    rdfs:label "ISO9001+ISO14001"@zh .
+
+bm:cert_none a bm:Certification,
+        owl:NamedIndividual ;
+    rdfs:label "无认证"@zh .
+
+bm:hasActualDate a owl:DatatypeProperty ;
+    rdfs:label "hasActualDate"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range xsd:date .
+
+bm:hasApproval a owl:ObjectProperty ;
+    rdfs:label "hasApproval"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range bm:Approval .
+
+bm:hasApprovalDate a owl:DatatypeProperty ;
+    rdfs:label "hasApprovalDate"@zh ;
+    rdfs:domain bm:Approval ;
+    rdfs:range xsd:date .
+
+bm:hasApprovalId a owl:DatatypeProperty ;
+    rdfs:label "hasApprovalId"@zh ;
+    rdfs:domain bm:Approval ;
+    rdfs:range xsd:string .
+
+bm:hasApprovalLevel a owl:ObjectProperty ;
+    rdfs:label "hasApprovalLevel"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range bm:ApprovalLevel .
+
+bm:hasApproverName a owl:DatatypeProperty ;
+    rdfs:label "hasApproverName"@zh ;
+    rdfs:domain bm:Approval ;
+    rdfs:range xsd:string .
+
+bm:hasApproverRole a owl:DatatypeProperty ;
+    rdfs:label "hasApproverRole"@zh ;
+    rdfs:domain bm:Approval ;
+    rdfs:range xsd:string .
+
+bm:hasBackupSupplier a owl:ObjectProperty ;
+    rdfs:label "hasBackupSupplier"@zh ;
+    rdfs:domain bm:Material ;
+    rdfs:range bm:Supplier .
+
+bm:hasBatchNo a owl:DatatypeProperty ;
+    rdfs:label "hasBatchNo"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range xsd:string .
+
+bm:hasBuyer a owl:DatatypeProperty ;
+    rdfs:label "hasBuyer"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:string .
+
+bm:hasCategory a owl:ObjectProperty ;
+    rdfs:label "hasCategory"@zh ;
+    rdfs:domain bm:Material ;
+    rdfs:range bm:MaterialCategory .
+
+bm:hasCertExpireDate a owl:DatatypeProperty ;
+    rdfs:label "hasCertExpireDate"@zh ;
+    rdfs:domain bm:Supplier ;
+    rdfs:range xsd:date .
+
+bm:hasCertification a owl:ObjectProperty ;
+    rdfs:label "hasCertification"@zh ;
+    rdfs:domain bm:Supplier ;
+    rdfs:range bm:Certification .
+
+bm:hasComment a owl:DatatypeProperty ;
+    rdfs:label "hasComment"@zh ;
+    rdfs:domain bm:Approval ;
+    rdfs:range xsd:string .
+
+bm:hasCondition a owl:DatatypeProperty ;
+    rdfs:label "触发条件"@zh ;
+    rdfs:domain bm:RuleFinding ;
+    rdfs:range xsd:string .
+
+bm:hasContact a owl:DatatypeProperty ;
+    rdfs:label "hasContact"@zh ;
+    rdfs:domain bm:Supplier ;
+    rdfs:range xsd:string .
+
+bm:hasCooperationYears a owl:DatatypeProperty ;
+    rdfs:label "hasCooperationYears"@zh ;
+    rdfs:domain bm:Supplier ;
+    rdfs:range xsd:integer .
+
+bm:hasDelivery a owl:ObjectProperty ;
+    rdfs:label "hasDelivery"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range bm:Delivery .
+
+bm:hasDeliveryDate a owl:DatatypeProperty ;
+    rdfs:label "hasDeliveryDate"@zh ;
+    rdfs:domain bm:QCReport ;
+    rdfs:range xsd:date .
+
+bm:hasDeliveryId a owl:DatatypeProperty ;
+    rdfs:label "hasDeliveryId"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range xsd:string .
+
+bm:hasDeliveryPromisedDate a owl:DatatypeProperty ;
+    rdfs:label "hasDeliveryPromisedDate"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range xsd:date .
+
+bm:hasDetectedAt a owl:DatatypeProperty ;
+    rdfs:label "发现时间"@zh ;
+    rdfs:domain bm:RuleFinding ;
+    rdfs:range xsd:dateTime .
+
+bm:hasEvidence a owl:DatatypeProperty ;
+    rdfs:label "规则证据 JSON"@zh ;
+    rdfs:domain bm:RuleFinding ;
+    rdfs:range xsd:string .
+
+bm:hasEvidenceField a owl:DatatypeProperty ;
+    rdfs:label "证据字段"@zh ;
+    rdfs:domain bm:RuleFinding ;
+    rdfs:range xsd:string .
+
+bm:hasFindingStatus a owl:DatatypeProperty ;
+    rdfs:label "命中状态"@zh ;
+    rdfs:domain bm:RuleFinding ;
+    rdfs:range xsd:string .
+
+bm:hasIndustry a owl:DatatypeProperty ;
+    rdfs:label "hasIndustry"@zh ;
+    rdfs:domain bm:Supplier ;
+    rdfs:range xsd:string .
+
+bm:hasInspector a owl:DatatypeProperty ;
+    rdfs:label "hasInspector"@zh ;
+    rdfs:domain bm:QCReport ;
+    rdfs:range xsd:string .
+
+bm:hasIsOverdue a owl:DatatypeProperty ;
+    rdfs:label "hasIsOverdue"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range xsd:boolean .
+
+bm:hasMaterial a owl:ObjectProperty ;
+    rdfs:label "hasMaterial"@zh ;
+    rdfs:domain bm:Delivery,
+        bm:PurchaseOrder,
+        bm:QCReport ;
+    rdfs:range bm:Material .
+
+bm:hasMaterialId a owl:DatatypeProperty ;
+    rdfs:label "hasMaterialId"@zh ;
+    rdfs:domain bm:Material ;
+    rdfs:range xsd:string .
+
+bm:hasMaterialName a owl:DatatypeProperty ;
+    rdfs:label "hasMaterialName"@zh ;
+    rdfs:domain bm:Material ;
+    rdfs:range xsd:string .
+
+bm:hasMaterialUnitPrice a owl:DatatypeProperty ;
+    rdfs:label "hasMaterialUnitPrice"@zh ;
+    rdfs:domain bm:Material ;
+    rdfs:range xsd:decimal .
+
+bm:hasOrderDate a owl:DatatypeProperty ;
+    rdfs:label "hasOrderDate"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:date .
+
+bm:hasOrderId a owl:DatatypeProperty ;
+    rdfs:label "hasOrderId"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:string .
+
+bm:hasPassRate a owl:DatatypeProperty ;
+    rdfs:label "hasPassRate"@zh ;
+    rdfs:domain bm:QCReport ;
+    rdfs:range xsd:decimal .
+
+bm:hasPrimarySupplier a owl:ObjectProperty ;
+    rdfs:label "hasPrimarySupplier"@zh ;
+    rdfs:domain bm:Material ;
+    rdfs:range bm:Supplier .
+
+bm:hasPromisedDate a owl:DatatypeProperty ;
+    rdfs:label "hasPromisedDate"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:date .
+
+bm:hasQCDate a owl:DatatypeProperty ;
+    rdfs:label "hasQCDate"@zh ;
+    rdfs:domain bm:QCReport ;
+    rdfs:range xsd:date .
+
+bm:hasQCDecision a owl:ObjectProperty ;
+    rdfs:label "hasQCDecision"@zh ;
+    rdfs:domain bm:QCReport ;
+    rdfs:range bm:QCDecision .
+
+bm:hasQCId a owl:DatatypeProperty ;
+    rdfs:label "hasQCId"@zh ;
+    rdfs:domain bm:QCReport ;
+    rdfs:range xsd:string .
+
+bm:hasQCReport a owl:ObjectProperty ;
+    rdfs:label "hasQCReport"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range bm:QCReport .
+
+bm:hasQuantity a owl:DatatypeProperty ;
+    rdfs:label "hasQuantity"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:integer .
+
+bm:hasQuantityDelivered a owl:DatatypeProperty ;
+    rdfs:label "hasQuantityDelivered"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range xsd:integer .
+
+bm:hasQuantityOrdered a owl:DatatypeProperty ;
+    rdfs:label "hasQuantityOrdered"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range xsd:integer .
+
+bm:hasRating a owl:ObjectProperty ;
+    rdfs:label "hasRating"@zh ;
+    rdfs:domain bm:Supplier ;
+    rdfs:range bm:SupplierRating .
+
+bm:hasRecommendation a owl:DatatypeProperty ;
+    rdfs:label "建议动作"@zh ;
+    rdfs:domain bm:RuleFinding ;
+    rdfs:range xsd:string .
+
+bm:hasResult a owl:ObjectProperty ;
+    rdfs:label "hasResult"@zh ;
+    rdfs:domain bm:Approval ;
+    rdfs:range bm:ApprovalResult .
+
+bm:hasRuleCode a owl:DatatypeProperty ;
+    rdfs:label "规则编号"@zh ;
+    rdfs:domain bm:Rule ;
+    rdfs:range xsd:string .
+
+bm:hasRuleDomain a owl:DatatypeProperty ;
+    rdfs:label "规则领域"@zh ;
+    rdfs:domain bm:Rule ;
+    rdfs:range xsd:string .
+
+bm:hasRuleName a owl:DatatypeProperty ;
+    rdfs:label "规则名称"@zh ;
+    rdfs:domain bm:Rule ;
+    rdfs:range xsd:string .
+
+bm:hasRuleVersion a owl:DatatypeProperty ;
+    rdfs:label "规则版本"@zh ;
+    rdfs:domain bm:Rule ;
+    rdfs:range xsd:string .
+
+bm:hasSafeStock a owl:DatatypeProperty ;
+    rdfs:label "hasSafeStock"@zh ;
+    rdfs:domain bm:Material ;
+    rdfs:range xsd:integer .
+
+bm:hasSeverity a owl:DatatypeProperty ;
+    rdfs:label "严重等级"@zh ;
+    rdfs:domain bm:RuleFinding ;
+    rdfs:range xsd:string .
+
+bm:hasShortage a owl:DatatypeProperty ;
+    rdfs:label "hasShortage"@zh ;
+    rdfs:domain bm:Delivery ;
+    rdfs:range xsd:boolean .
+
+bm:hasStatus a owl:ObjectProperty ;
+    rdfs:label "hasStatus"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range bm:OrderStatus .
+
+bm:hasSupplier a owl:ObjectProperty ;
+    rdfs:label "hasSupplier"@zh ;
+    rdfs:domain bm:Delivery,
+        bm:PurchaseOrder,
+        bm:QCReport ;
+    rdfs:range bm:Supplier .
+
+bm:hasSupplierId a owl:DatatypeProperty ;
+    rdfs:label "hasSupplierId"@zh ;
+    rdfs:domain bm:Supplier ;
+    rdfs:range xsd:string .
+
+bm:hasSupplierName a owl:DatatypeProperty ;
+    rdfs:label "hasSupplierName"@zh ;
+    rdfs:domain bm:Supplier ;
+    rdfs:range xsd:string .
+
+bm:hasTotalAmount a owl:DatatypeProperty ;
+    rdfs:label "hasTotalAmount"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:decimal .
+
+bm:hasUnit a owl:DatatypeProperty ;
+    rdfs:label "hasUnit"@zh ;
+    rdfs:domain bm:Material ;
+    rdfs:range xsd:string .
+
+bm:hasUnitPrice a owl:DatatypeProperty ;
+    rdfs:label "hasUnitPrice"@zh ;
+    rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:decimal .
+
+bm:qc_conditional a bm:QCDecision,
+        owl:NamedIndividual ;
+    rdfs:label "让步接收"@zh .
+
+bm:qc_pass a bm:QCDecision,
+        owl:NamedIndividual ;
+    rdfs:label "通过"@zh .
+
+bm:qc_return a bm:QCDecision,
+        owl:NamedIndividual ;
+    rdfs:label "退货"@zh .
+
+bm:rating_a a bm:SupplierRating,
+        owl:NamedIndividual ;
+    rdfs:label "A"@zh .
+
+bm:rating_b a bm:SupplierRating,
+        owl:NamedIndividual ;
+    rdfs:label "B"@zh .
+
+bm:rating_c a bm:SupplierRating,
+        owl:NamedIndividual ;
+    rdfs:label "C"@zh .
+
+bm:relatedObject a owl:ObjectProperty ;
+    rdfs:label "相关对象"@zh ;
+    rdfs:domain bm:RuleFinding .
+
+bm:result_approved a bm:ApprovalResult,
+        owl:NamedIndividual ;
+    rdfs:label "通过"@zh .
+
+bm:result_rejected a bm:ApprovalResult,
+        owl:NamedIndividual ;
+    rdfs:label "驳回"@zh .
+
+bm:result_returned a bm:ApprovalResult,
+        owl:NamedIndividual ;
+    rdfs:label "退回修改"@zh .
+
+bm:status_delivered a bm:OrderStatus,
+        owl:NamedIndividual ;
+    rdfs:label "已交付"@zh .
+
+bm:status_overdue a bm:OrderStatus,
+        owl:NamedIndividual ;
+    rdfs:label "超期"@zh .
+
+bm:status_pending a bm:OrderStatus,
+        owl:NamedIndividual ;
+    rdfs:label "待交付"@zh .
+
+bm:status_qc a bm:OrderStatus,
+        owl:NamedIndividual ;
+    rdfs:label "质检中"@zh .
+
+bm:status_settled a bm:OrderStatus,
+        owl:NamedIndividual ;
+    rdfs:label "已结算"@zh .
+
+bm:triggeredRule a owl:ObjectProperty ;
+    rdfs:label "命中的规则"@zh ;
+    rdfs:domain bm:RuleFinding ;
+    rdfs:range bm:Rule .
+
+bm:ApprovalLevel a owl:Class ;
+    rdfs:label "ApprovalLevel"@zh .
+
+bm:ApprovalResult a owl:Class ;
+    rdfs:label "ApprovalResult"@zh .
+
+bm:MaterialCategory a owl:Class ;
+    rdfs:label "MaterialCategory"@zh .
+
+bm:QCDecision a owl:Class ;
+    rdfs:label "QCDecision"@zh .
+
+bm:SupplierRating a owl:Class ;
+    rdfs:label "SupplierRating"@zh .
+
+bm:Certification a owl:Class ;
+    rdfs:label "Certification"@zh .
+
+bm:Rule a owl:Class ;
+    rdfs:label "规则"@zh .
+
+bm:OrderStatus a owl:Class ;
+    rdfs:label "OrderStatus"@zh .
+
+bm:Approval a owl:Class ;
+    rdfs:label "审批记录"@zh .
+
+bm:Material a owl:Class ;
+    rdfs:label "物料"@zh .
+
+bm:RuleFinding a owl:Class ;
+    rdfs:label "规则命中"@zh .
+
+bm:QCReport a owl:Class ;
+    rdfs:label "质检报告"@zh .
+
+bm:Supplier a owl:Class ;
+    rdfs:label "供应商"@zh .
+
+bm:Delivery a owl:Class ;
+    rdfs:label "交付记录"@zh .
+
+bm:PurchaseOrder a owl:Class ;
+    rdfs:label "采购订单"@zh .
+
