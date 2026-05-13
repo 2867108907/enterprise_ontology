@@ -32,7 +32,7 @@ public class AuditLogService {
     public synchronized Map<String, Object> record(String action, String targetType, String targetId, Object payload) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("timestamp", OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-        row.put("actor", "local-admin");
+        row.put("actor", "mvp-admin");
         row.put("action", action);
         row.put("targetType", targetType);
         row.put("targetId", targetId);

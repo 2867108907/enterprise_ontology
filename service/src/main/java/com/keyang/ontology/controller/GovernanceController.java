@@ -50,8 +50,8 @@ public class GovernanceController {
         return governanceService.auditLog(limit);
     }
 
-    @GetMapping("/local-operations")
-    public Map<String, Object> localOperations() {
+    @GetMapping({"/runtime-operations", "/local-operations"})
+    public Map<String, Object> runtimeOperations() {
         return governanceService.localOperations();
     }
 

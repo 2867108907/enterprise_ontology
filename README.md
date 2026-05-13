@@ -20,17 +20,17 @@ enterprise_ontology/
   config/
     ontology_mapping.yaml        # MySQL -> Foundry -> Ontology/RDF 映射配置
     decision_models.yaml         # 可配置规则/决策模型
-    model_setting.json           # 模型提供方、baseUrl、模型名和默认模型
+    model_setting.json           # 模型服务地址、模型名和默认模型
     sample_queries.sparql        # 示例 SPARQL 查询
   docs/
     configuration.md             # 配置说明与协作者启动指南
-    operation_manual.md          # 操作日志与复跑手册
+    operation_manual.md          # 操作手册与复跑指南
     quality_report.md            # Foundry 质量报告
     rdf_validation_report.md     # RDF/SPARQL 校验报告
     rule_findings_report.md      # 规则命中报告
     unmapped_fields_report.md    # 未映射字段报告
   logs/
-    2026-05-11-execution-log.md  # 本次执行日志
+    2026-05-11-execution-log.md  # 示例执行摘要
   ontology/
     business-mock-ontology-v2.owl
     business-mock-ontology-v2.ttl
@@ -125,7 +125,7 @@ MongoDB
 Python 3
 ```
 
-说明：GitHub 仓库包含源码、配置模板、本体文件和样例 RDF 数据。Maven、Python 虚拟环境、构建产物和运行日志由协作者在本机准备或生成；可使用系统 Maven，或自行下载 Maven 到本地 `tools/` 目录。
+说明：GitHub 仓库包含源码、配置模板、本体文件和样例 RDF 数据。Maven、Python 虚拟环境、构建产物和运行日志由协作者在运行环境中准备或生成；可使用系统 Maven，或自行下载 Maven 到 `tools/` 目录。
 
 Python 依赖位于：
 
@@ -140,14 +140,14 @@ GitHub 上已上传的核心内容：
 ```text
 config/ontology_mapping.yaml     # MySQL/MongoDB、本体类、字段、关系、枚举映射
 config/decision_models.yaml      # 规则/决策模型
-config/model_setting.json        # 模型服务地址、默认模型和本地 API Key 配置项
+config/model_setting.json        # 模型服务地址、默认模型和运行环境 API Key 配置项
 config/sample_queries.sparql     # 示例 SPARQL
 service/src/main/resources/application.yml
-.env.example                     # 本地环境变量模板
+.env.example                     # 运行环境变量模板
 docs/configuration.md            # 完整配置说明
 ```
 
-需要协作者本地配置或生成的内容：
+需要协作者在运行环境中配置或生成的内容：
 
 ```text
 .env
@@ -164,7 +164,7 @@ logs/service.pid
 cp .env.example .env
 ```
 
-`.env` 用来填写本机模型 API Key、可选路径覆盖和本地运行参数。更完整的配置说明见 `docs/configuration.md`。
+`.env` 用来填写模型 API Key、可选路径覆盖和运行参数。更完整的配置说明见 `docs/configuration.md`。
 
 ## 复跑数据链路
 
@@ -218,11 +218,11 @@ cd ..
 ```bash
 cp .env.example .env
 # 编辑 .env 后再启动；也可以直接 export：
-export DASHSCOPE_API_KEY="你的百炼API Key"
+export DASHSCOPE_API_KEY="<百炼 API Key>"
 export BAILIAN_BASE_URL="https://coding.dashscope.aliyuncs.com/v1"
 export BAILIAN_MODEL="qwen3.6-plus"
 
-export VOLCENGINE_API_KEY="你的火山引擎API Key"
+export VOLCENGINE_API_KEY="<火山引擎 API Key>"
 export VOLCENGINE_BASE_URL="https://ark.cn-beijing.volces.com/api/coding/v3"
 export VOLCENGINE_MODEL="ark-code-latest"
 
@@ -235,7 +235,7 @@ export VOLCENGINE_MODEL="ark-code-latest"
 config/model_setting.json
 ```
 
-该文件给出模型服务的默认访问地址、默认模型和温度参数。实际可调用的模型、API Key、必要的 baseUrl 调整，需要协作者按自己的百炼或火山引擎账号在本地 `.env` 或运行环境中配置。
+该文件给出模型服务的默认访问地址、默认模型和温度参数。实际可调用的模型、API Key、必要的 baseUrl 调整，需要协作者按自己的百炼或火山引擎账号在 `.env` 或运行环境中配置。
 
 当前模型配置接口：
 

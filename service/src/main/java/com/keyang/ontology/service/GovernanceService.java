@@ -207,7 +207,7 @@ public class GovernanceService {
         row.put("owner", stringValue(payload.get("owner")));
         row.put("closeReason", stringValue(payload.get("closeReason")));
         row.put("updatedAt", OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-        row.put("updatedBy", "local-admin");
+        row.put("updatedBy", "mvp-admin");
         all.put(findingId, row);
         writeJson(findingStatusPath, all);
         auditLogService.record("update_finding_status", "RuleFinding", findingId, row);
@@ -233,7 +233,7 @@ public class GovernanceService {
                 "当前存在 " + counts.getOrDefault("settlementRisks", 0) + " 条 R008 结算风险。");
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put("mode", "local-mvp");
+        response.put("mode", "mvp-runtime");
         response.put("lastRefresh", system.getOrDefault("lastRefresh", "-"));
         response.put("refreshPolicy", "手动复跑数据链路，后续再接入企业调度系统。");
         response.put("commands", List.of(
@@ -250,9 +250,9 @@ public class GovernanceService {
         Map<String, Object> release = new LinkedHashMap<>();
         release.put("id", "REL-" + DateTimeFormatter.ofPattern("yyyyMMddHHmmss").format(OffsetDateTime.now()));
         release.put("createdAt", OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-        release.put("actor", "local-admin");
+        release.put("actor", "mvp-admin");
         release.put("status", "Draft");
-        release.put("note", stringValue(payload.getOrDefault("note", "本地 MVP 发布快照")));
+        release.put("note", stringValue(payload.getOrDefault("note", "MVP 发布快照")));
         release.put("dashboard", dashboardService.summary().get("counts"));
         release.put("graph", ontologyGraph());
         releases.add(0, release);

@@ -2855,7 +2855,7 @@
 
       <div class="sidebar-footer">
         <div>RDF4J + Foundry v2</div>
-        <div>本地 MVP 模式</div>
+        <div>MVP 运行模式</div>
       </div>
     </aside>
 
@@ -2902,7 +2902,7 @@
 
             <section class="surface">
               <div class="surface-head">
-                <div class="surface-title"><h3>本地运行状态</h3><span>刷新计划、告警摘要和治理流程</span></div>
+                <div class="surface-title"><h3>运行状态</h3><span>刷新计划、告警摘要和治理流程</span></div>
                 <button class="primary" id="overviewReleaseButton">生成快照</button>
               </div>
               <div class="surface-body audit-list" id="overviewOperationStatus">
@@ -2993,7 +2993,7 @@
               <div id="enumsView" class="admin-view">
                 <section class="surface">
                   <div class="surface-head">
-                    <div class="surface-title"><h3>枚举治理</h3><span>点击枚举可编辑本地配置</span></div>
+                    <div class="surface-title"><h3>枚举治理</h3><span>点击枚举可编辑配置</span></div>
                   </div>
                   <div class="surface-body enum-grid" id="enumGrid">
                     <div class="empty">加载中...</div>
@@ -3017,7 +3017,7 @@
               <div id="findingsView" class="admin-view">
                 <section class="surface">
                   <div class="surface-head">
-                    <div class="surface-title"><h3>RuleFinding 处置队列</h3><span>本地状态覆盖 RDF 默认 open</span></div>
+                    <div class="surface-title"><h3>RuleFinding 处置队列</h3><span>处置状态覆盖 RDF 默认 open</span></div>
                     <div class="actions">
                       <select id="findingSeverityFilter"><option value="">全部严重等级</option><option value="blocking">blocking</option><option value="warning">warning</option></select>
                       <select id="findingStatusFilter"><option value="">全部处置状态</option><option value="open">待处理</option><option value="in_progress">处理中</option><option value="closed">已关闭</option></select>
@@ -3032,11 +3032,11 @@
               <div id="operationsView" class="admin-view">
                 <section class="surface">
                   <div class="surface-head">
-                    <div class="surface-title"><h3>本地治理流程</h3><span>审计、快照、刷新计划和告警摘要</span></div>
-                    <button id="createRelease" class="primary">生成本地发布快照</button>
+                    <div class="surface-title"><h3>治理流程</h3><span>审计、快照、刷新计划和告警摘要</span></div>
+                    <button id="createRelease" class="primary">生成发布快照</button>
                   </div>
                   <div class="surface-body data-list">
-                    <div id="operationStatus" class="audit-list"><div class="empty">加载本地刷新计划与监控告警...</div></div>
+                    <div id="operationStatus" class="audit-list"><div class="empty">加载刷新计划与监控告警...</div></div>
                     <div class="balanced-grid">
                       <div><strong>发布快照</strong><div id="releaseList" class="audit-list offset-small"><div class="empty">暂无发布快照。</div></div></div>
                       <div><strong>审计日志</strong><div id="auditList" class="audit-list offset-small"><div class="empty">暂无审计日志。</div></div></div>
@@ -3523,7 +3523,7 @@ LIMIT 50`
       document.getElementById('adminSaveState').textContent = '可编辑';
       document.getElementById('adminDetail').innerHTML = `
         <div class="data-list">
-          <div class="data-row"><div><strong>${escapeHtml(name)}</strong><span>本地以 JSON 编辑枚举中文标签到 RDF 个体编码的映射。</span></div><span class="badge info">Enum</span></div>
+          <div class="data-row"><div><strong>${escapeHtml(name)}</strong><span>以 JSON 编辑枚举中文标签到 RDF 个体编码的映射。</span></div><span class="badge info">Enum</span></div>
           ${renderMiniTable(['业务标签', 'RDF 个体'], Object.entries(values))}
           <label>枚举映射 JSON<textarea id="enumValuesJson">${escapeHtml(JSON.stringify(values, null, 2))}</textarea></label>
           <button id="saveEnum" class="primary">保存枚举</button>
@@ -3895,7 +3895,7 @@ LIMIT 50`
     async function loadGovernanceOperations() {
       try {
         const [operationResponse, releaseResponse, auditResponse] = await Promise.all([
-          fetch('/api/governance/local-operations'),
+          fetch('/api/governance/runtime-operations'),
           fetch('/api/governance/releases'),
           fetch('/api/governance/audit-log?limit=12')
         ]);
@@ -3915,9 +3915,9 @@ LIMIT 50`
       const alerts = operations.alerts || [];
       const commands = operations.commands || [];
       const html = `
-        <div class="audit-row"><strong>本地刷新计划 · ${escapeHtml(operations.mode || 'local-mvp')}</strong><span>${escapeHtml(operations.refreshPolicy || '')}</span><span>最近刷新：${escapeHtml(operations.lastRefresh || '-')}</span></div>
+        <div class="audit-row"><strong>刷新计划 · ${escapeHtml(operations.mode || 'mvp-runtime')}</strong><span>${escapeHtml(operations.refreshPolicy || '')}</span><span>最近刷新：${escapeHtml(operations.lastRefresh || '-')}</span></div>
         ${alerts.map(alert => `<div class="audit-row"><strong>${escapeHtml(alert.title)} <span class="badge ${alert.active ? 'warn' : 'ok'}">${escapeHtml(alert.level)}</span></strong><span>${escapeHtml(alert.message)}</span></div>`).join('')}
-        <details><summary>本地复跑命令</summary><pre>${escapeHtml(commands.join('\n'))}</pre></details>
+        <details><summary>复跑命令</summary><pre>${escapeHtml(commands.join('\n'))}</pre></details>
       `;
       document.getElementById('operationStatus').innerHTML = html;
       document.getElementById('overviewOperationStatus').innerHTML = html;
@@ -3943,7 +3943,7 @@ LIMIT 50`
       const response = await fetch('/api/governance/releases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ note: '本地 MVP 发布快照' })
+        body: JSON.stringify({ note: 'MVP 发布快照' })
       });
       const text = await response.text();
       if (!response.ok) {

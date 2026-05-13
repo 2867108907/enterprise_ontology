@@ -1,9 +1,9 @@
 [ {
   "id" : "REL-20260511171237",
   "createdAt" : "2026-05-11T17:12:37.419913+08:00",
-  "actor" : "local-admin",
+  "actor" : "mvp-admin",
   "status" : "Draft",
-  "note" : "本地 MVP 发布快照",
+  "note" : "MVP 发布快照",
   "dashboard" : {
     "foundryObjects" : 2795,
     "rdfTriples" : 35886,
@@ -149,9 +149,9 @@
 }, {
   "id" : "REL-20260511170933",
   "createdAt" : "2026-05-11T17:09:33.541068+08:00",
-  "actor" : "local-admin",
+  "actor" : "mvp-admin",
   "status" : "Draft",
-  "note" : "本地 MVP 验证快照",
+  "note" : "MVP 验证快照",
   "dashboard" : {
     "foundryObjects" : 2795,
     "rdfTriples" : 35886,
