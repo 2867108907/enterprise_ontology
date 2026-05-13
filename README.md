@@ -125,7 +125,7 @@ MongoDB
 Python 3
 ```
 
-说明：本机下载的 Maven、Python 虚拟环境、构建产物和运行日志不提交到 GitHub。协作者可使用系统 Maven，或自行下载 Maven 到本地 `tools/` 目录。
+说明：GitHub 仓库包含源码、配置模板、本体文件和样例 RDF 数据。Maven、Python 虚拟环境、构建产物和运行日志由协作者在本机准备或生成；可使用系统 Maven，或自行下载 Maven 到本地 `tools/` 目录。
 
 Python 依赖位于：
 
@@ -135,19 +135,19 @@ requirements.txt
 
 ## 配置说明
 
-已提交的核心配置：
+GitHub 上已上传的核心内容：
 
 ```text
 config/ontology_mapping.yaml     # MySQL/MongoDB、本体类、字段、关系、枚举映射
 config/decision_models.yaml      # 规则/决策模型
-config/model_setting.json        # 模型 provider、baseUrl、模型名、API Key 环境变量名
+config/model_setting.json        # 模型服务地址、默认模型和本地 API Key 配置项
 config/sample_queries.sparql     # 示例 SPARQL
 service/src/main/resources/application.yml
 .env.example                     # 本地环境变量模板
 docs/configuration.md            # 完整配置说明
 ```
 
-不提交真实密钥和本地运行产物：
+需要协作者本地配置或生成的内容：
 
 ```text
 .env
@@ -164,7 +164,7 @@ logs/service.pid
 cp .env.example .env
 ```
 
-`.env` 里填写模型 API Key 或本机路径覆盖；真实 API Key 不写入 Git。更完整的配置说明见 `docs/configuration.md`。
+`.env` 用来填写本机模型 API Key、可选路径覆盖和本地运行参数。更完整的配置说明见 `docs/configuration.md`。
 
 ## 复跑数据链路
 
@@ -235,7 +235,7 @@ export VOLCENGINE_MODEL="ark-code-latest"
 config/model_setting.json
 ```
 
-该文件保存模型提供方、baseUrl、模型名、默认 provider、temperature 和 API Key 环境变量名。真实 API Key 仍通过环境变量注入，不写入配置文件。
+该文件给出模型服务的默认访问地址、默认模型和温度参数。实际可调用的模型、API Key、必要的 baseUrl 调整，需要协作者按自己的百炼或火山引擎账号在本地 `.env` 或运行环境中配置。
 
 当前模型配置接口：
 

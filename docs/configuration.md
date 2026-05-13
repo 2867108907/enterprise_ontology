@@ -1,8 +1,8 @@
 # 配置说明
 
-这份说明用于帮助协作者 clone 仓库后理解哪些配置已经提交、哪些配置需要本地填写，以及如何启动服务。
+这份说明用于帮助协作者 clone 仓库后理解 GitHub 上上传了哪些项目内容、各配置文件的作用、哪些参数需要本地填写，以及如何启动服务。
 
-## 已提交的配置文件
+## 已上传的配置文件
 
 ```text
 config/ontology_mapping.yaml
@@ -16,9 +16,9 @@ service/src/main/resources/application.yml
 .env.example
 ```
 
-这些文件覆盖了本体映射、规则模型、模型提供方、SPARQL 示例、治理状态、审计日志和 Spring Boot 服务默认配置。真实密钥不应提交到仓库。
+这些文件覆盖了本体映射、规则模型、模型服务默认项、SPARQL 示例、治理状态、审计日志和 Spring Boot 服务默认配置。模型 API Key、数据库密码和个人路径需要协作者在本地环境中自行配置。
 
-## 不提交的本地文件
+## 本地配置和运行产物
 
 ```text
 .env
@@ -29,7 +29,7 @@ logs/service.log
 logs/service.pid
 ```
 
-`.env` 用于保存本机密钥和路径覆盖；`.env.example` 是模板。`service/target/`、`.venv/`、`tools/` 和运行日志都是可重建产物或本地运行状态。
+`.env` 用于保存本机密钥和路径覆盖；`.env.example` 是模板。`service/target/`、`.venv/`、`tools/` 和运行日志都是协作者本机生成或维护的运行产物。
 
 ## 服务配置
 
@@ -67,13 +67,13 @@ java -jar service/target/semantic-search-service-0.1.0.jar
 
 ## 模型配置
 
-模型提供方配置在：
+模型服务配置在：
 
 ```text
 config/model_setting.json
 ```
 
-该文件只保存 provider、baseUrl、model、temperature 和 API Key 环境变量名，不保存真实 API Key。
+该文件给出默认模型服务地址、默认模型和温度参数。实际可调用的模型、API Key、必要的 baseUrl 调整，需要协作者按自己的百炼或火山引擎账号在本地 `.env` 或运行环境中配置。
 
 本地 `.env` 可以设置：
 
@@ -119,11 +119,11 @@ mongodb:
 .venv/bin/python scripts/rule_engine.py --mapping path/to/local_mapping.yaml --rules config/decision_models.yaml --as-of 2026-05-11
 ```
 
-不要把真实数据库密码提交到仓库。
+数据库账号、密码和连接地址需要按本机环境自行配置。
 
 ## 构建与启动
 
-需要 Java 17 和 Maven 3.9+。仓库不提交本机下载的 Maven；如果没有系统 Maven，可以自行安装 Maven，或下载到本地 `tools/` 目录。
+需要 Java 17 和 Maven 3.9+。如果没有系统 Maven，可以自行安装 Maven，或下载到本地 `tools/` 目录。
 
 ```bash
 cd enterprise_ontology
