@@ -188,10 +188,6 @@ export DASHSCOPE_API_KEY="你的百炼API Key"
 export BAILIAN_BASE_URL="https://coding.dashscope.aliyuncs.com/v1"
 export BAILIAN_MODEL="qwen3.6-plus"
 
-export VOLCENGINE_API_KEY="你的火山引擎API Key"
-export VOLCENGINE_BASE_URL="https://ark.cn-beijing.volces.com/api/coding/v3"
-export VOLCENGINE_MODEL="ark-code-latest"
-
 java -jar target/semantic-search-service-0.1.0.jar
 ```
 
@@ -213,10 +209,8 @@ curl -s http://localhost:8080/api/model-settings
 
 ```text
 百炼：DASHSCOPE_API_KEY / BAILIAN_API_KEY 二选一即可。
-火山：VOLCENGINE_API_KEY / ARK_API_KEY 二选一即可。
 模型 ID 请以对应控制台里可调用的实际模型 ID 为准。
 Coding Plan 默认 baseUrl 为 https://coding.dashscope.aliyuncs.com/v1
-火山 Ark Coding 默认 baseUrl 为 https://ark.cn-beijing.volces.com/api/coding/v3
 ```
 
 健康检查：
@@ -237,14 +231,14 @@ curl -s http://localhost:8080/api/health
 http://localhost:8080/
 ```
 
-说明：`/api/health` 是后端健康检查接口，只返回 JSON；真正的页面入口是根路径 `/`。页面里包含“自然语言问答”“SPARQL 调试”和“规则/风险”入口。自然语言问答区支持切换“百炼 Qwen3.6 Plus”和“火山引擎 Ark Code Latest”。
+说明：`/api/health` 是后端健康检查接口，只返回 JSON；真正的页面入口是根路径 `/`。页面里包含“自然语言问答”“SPARQL 调试”和“规则/风险”入口。自然语言问答区固定使用“百炼 Qwen3.6 Plus”。
 
 自然语言问答接口：
 
 ```bash
 curl -s -X POST http://localhost:8080/api/ask \
   -H 'Content-Type: application/json' \
-  -d '{"question":"哪些订单超期交付？列出订单号、供应商、物料、承诺日期和实际日期。","provider":"volcengine","limit":20}'
+  -d '{"question":"哪些订单超期交付？列出订单号、供应商、物料、承诺日期和实际日期。","provider":"bailian","limit":20}'
 ```
 
 本体 schema 接口：

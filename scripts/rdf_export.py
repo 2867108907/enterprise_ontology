@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import date
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -58,12 +59,20 @@ def literal(value: Any, prop_type: str) -> Literal:
     if prop_type == "integer":
         return Literal(int(value), datatype=XSD.integer)
     if prop_type == "decimal":
-        return Literal(float(value), datatype=XSD.decimal)
+        return Literal(decimal_to_string(value), datatype=XSD.decimal)
     if prop_type == "boolean":
         return Literal(bool(value), datatype=XSD.boolean)
     if prop_type == "date":
         return Literal(str(value), datatype=XSD.date)
     return Literal(str(value), datatype=XSD_TYPE.get(prop_type, XSD.string))
+
+
+def decimal_to_string(value: Any) -> str:
+    try:
+        decimal = value if isinstance(value, Decimal) else Decimal(str(value))
+        return format(decimal, "f")
+    except (InvalidOperation, TypeError, ValueError):
+        return str(value)
 
 
 def build_property_specs(config: dict[str, Any]) -> dict[str, dict[str, dict[str, Any]]]:
@@ -84,8 +93,8 @@ def fetch_objects(db, collection_name: str) -> list[dict[str, Any]]:
     return list(db[collection_name].find({}, {"_id": 0}).sort([("objectType", 1), ("objectId", 1)]))
 
 
-def fetch_rule_findings(db) -> list[dict[str, Any]]:
-    return list(db["rule_findings"].find({}, {"_id": 0}).sort([("ruleCode", 1), ("targetObject", 1)]))
+def fetch_rule_findings(db, collection_name: str) -> list[dict[str, Any]]:
+    return list(db[collection_name].find({}, {"_id": 0}).sort([("ruleCode", 1), ("targetObject", 1)]))
 
 
 def build_graph(config: dict[str, Any], objects: list[dict[str, Any]], rule_findings: list[dict[str, Any]]) -> Graph:
@@ -230,7 +239,7 @@ def main() -> int:
     config = load_config(Path(args.config))
     db = connect_mongo(config["mongodb"])
     objects = fetch_objects(db, config["mongodb"]["collections"]["objects"])
-    rule_findings = fetch_rule_findings(db)
+    rule_findings = fetch_rule_findings(db, config["mongodb"].get("collections", {}).get("rule_findings", "rule_findings"))
     graph = build_graph(config, objects, rule_findings)
 
     ttl_path = Path(args.ttl)

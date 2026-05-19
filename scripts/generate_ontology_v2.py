@@ -62,6 +62,17 @@ def add_label(graph: Graph, subject: URIRef, label: str) -> None:
     graph.add((subject, RDFS.label, Literal(label, lang="zh")))
 
 
+def class_name_from_token(value: str) -> str:
+    parts = [part for part in str(value).replace("-", "_").split("_") if part]
+    if not parts:
+        return "ValueSet"
+    return "".join(part[:1].upper() + part[1:] for part in parts)
+
+
+def enum_class_name(enum_name: str) -> str:
+    return ENUM_CLASS_NAMES.get(enum_name, class_name_from_token(enum_name))
+
+
 def build_graph(config: dict[str, Any]) -> Graph:
     namespace = config["namespace"]
     bm = Namespace(namespace)
@@ -92,10 +103,9 @@ def build_graph(config: dict[str, Any]) -> Graph:
         add_label(graph, cls, label)
 
     for enum_name, enum_values in config["enums"].items():
-        enum_class_name = ENUM_CLASS_NAMES[enum_name]
-        enum_class = iri(bm, enum_class_name)
+        enum_class = iri(bm, enum_class_name(enum_name))
         graph.add((enum_class, RDF.type, OWL.Class))
-        add_label(graph, enum_class, enum_class_name)
+        add_label(graph, enum_class, enum_class_name(enum_name))
         for raw_label, code in enum_values.items():
             individual = iri(bm, code)
             graph.add((individual, RDF.type, OWL.NamedIndividual))
@@ -111,7 +121,7 @@ def build_graph(config: dict[str, Any]) -> Graph:
             rdf_property = prop_config["rdf_property"]
             prop_type = prop_config["type"]
             if prop_type == "enum":
-                enum_range = ENUM_PROPERTY_RANGES[rdf_property]
+                enum_range = ENUM_PROPERTY_RANGES.get(rdf_property, enum_class_name(prop_config.get("enum", rdf_property)))
                 object_props.setdefault(rdf_property, (set(), set()))
                 object_props[rdf_property][0].add(domain)
                 object_props[rdf_property][1].add(enum_range)

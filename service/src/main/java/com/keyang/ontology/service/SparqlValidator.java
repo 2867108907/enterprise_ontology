@@ -43,6 +43,10 @@ public class SparqlValidator {
         validateBmTerms(query);
     }
 
+    public synchronized void clearCache() {
+        allowedBmTerms = null;
+    }
+
     private void validatePrefixes(String query) {
         Pattern prefixPattern = Pattern.compile("(?im)^\\s*prefix\\s+([a-zA-Z][\\w-]*):");
         var matcher = prefixPattern.matcher(query);

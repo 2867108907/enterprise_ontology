@@ -36,15 +36,10 @@ public class CodingModelClient {
             @Value("${bailian.baseUrl}") String bailianBaseUrl,
             @Value("${bailian.apiKey:}") String bailianApiKey,
             @Value("${bailian.model}") String bailianModel,
-            @Value("${bailian.temperature}") double bailianTemperature,
-            @Value("${volcengine.baseUrl}") String volcengineBaseUrl,
-            @Value("${volcengine.apiKey:}") String volcengineApiKey,
-            @Value("${volcengine.model}") String volcengineModel,
-            @Value("${volcengine.temperature}") double volcengineTemperature) {
+            @Value("${bailian.temperature}") double bailianTemperature) {
         this.objectMapper = objectMapper;
         Map<String, ModelConfig> fallback = new LinkedHashMap<>();
         fallback.put("bailian", new ModelConfig("bailian", "百炼 Qwen3.6 Plus", bailianBaseUrl, bailianApiKey, bailianModel, bailianTemperature));
-        fallback.put("volcengine", new ModelConfig("volcengine", "火山 Ark Code Latest", volcengineBaseUrl, volcengineApiKey, volcengineModel, volcengineTemperature));
         ModelSettings settings = loadModelSettings(modelSettingPath, environment, fallback);
         this.configs = settings.configs();
         this.defaultProvider = settings.defaultProvider();
@@ -127,7 +122,6 @@ public class CodingModelClient {
                 ? defaultProvider
                 : provider.trim().toLowerCase(Locale.ROOT);
         ModelConfig config = switch (normalized) {
-            case "volcengine", "volc", "ark", "huoshan" -> configs.get("volcengine");
             case "bailian", "dashscope", "qwen" -> configs.get("bailian");
             default -> configs.get(normalized);
         };

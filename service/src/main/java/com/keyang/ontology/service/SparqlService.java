@@ -3,8 +3,9 @@ package com.keyang.ontology.service;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.keyang.ontology.dto.SparqlResponse;
 import org.eclipse.rdf4j.model.Value;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 public class SparqlService {
     private static final int DEFAULT_LIMIT = 100;
     private static final int MAX_LIMIT = 500;
+    private static final Pattern TRAILING_LIMIT = Pattern.compile("(?is)\\blimit\\s+(\\d+)\\s*$");
 
     private final Repository repository;
     private final SparqlValidator sparqlValidator;
@@ -37,7 +39,7 @@ public class SparqlService {
                 List<String> variables = result.getBindingNames();
                 List<Map<String, String>> rows = new ArrayList<>();
 
-                while (result.hasNext()) {
+                while (result.hasNext() && rows.size() < limit) {
                     var bindingSet = result.next();
                     Map<String, String> row = new LinkedHashMap<>();
                     for (String variable : variables) {
@@ -60,10 +62,20 @@ public class SparqlService {
     }
 
     private String ensureLimit(String query, int limit) {
-        String normalized = query.toLowerCase(Locale.ROOT);
-        if (normalized.matches("(?s).*\\blimit\\s+\\d+\\s*$")) {
-            return query;
+        Matcher matcher = TRAILING_LIMIT.matcher(query);
+        if (matcher.find()) {
+            int existingLimit = parseLimit(matcher.group(1), limit);
+            int enforcedLimit = Math.min(existingLimit, limit);
+            return query.substring(0, matcher.start()).stripTrailing() + "\nLIMIT " + enforcedLimit;
         }
         return query + "\nLIMIT " + limit;
+    }
+
+    private int parseLimit(String value, int fallback) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException exc) {
+            return fallback;
+        }
     }
 }

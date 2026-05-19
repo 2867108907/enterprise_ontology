@@ -21,8 +21,8 @@ public class AdminConfigService {
     private final Yaml yaml;
 
     public AdminConfigService(
-            @Value("${admin.ontologyMappingPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/ontology_mapping.yaml}") String ontologyMappingPath,
-            @Value("${admin.decisionModelsPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/decision_models.yaml}") String decisionModelsPath) {
+            @Value("${admin.ontologyMappingPath}") String ontologyMappingPath,
+            @Value("${admin.decisionModelsPath}") String decisionModelsPath) {
         this.ontologyMappingPath = Path.of(ontologyMappingPath);
         this.decisionModelsPath = Path.of(decisionModelsPath);
         DumperOptions options = new DumperOptions();
@@ -72,7 +72,7 @@ public class AdminConfigService {
         Map<String, Object> enums = enumMap(root);
         Object values = payload.getOrDefault("values", payload);
         if (!(values instanceof Map<?, ?> map)) {
-            throw new IllegalArgumentException("枚举值必须是对象映射。");
+            throw new IllegalArgumentException("业务字典值必须是对象映射。");
         }
         Map<String, Object> next = new LinkedHashMap<>();
         for (var entry : map.entrySet()) {
@@ -108,6 +108,7 @@ public class AdminConfigService {
         copyIfPresent(updates, rule, "version");
         copyIfPresent(updates, rule, "condition");
         copyIfPresent(updates, rule, "recommendation");
+        copyRawIfPresent(updates, rule, "conditionModel");
         if (updates.containsKey("evidenceFields")) {
             Object value = updates.get("evidenceFields");
             if (value instanceof List<?> list) {
@@ -142,6 +143,9 @@ public class AdminConfigService {
         rule.put("status", stringValue(payload.getOrDefault("status", "Draft")));
         rule.put("version", stringValue(payload.getOrDefault("version", "v1.0")));
         rule.put("condition", stringValue(payload.getOrDefault("condition", "")));
+        if (payload.containsKey("conditionModel")) {
+            rule.put("conditionModel", payload.get("conditionModel"));
+        }
         rule.put("evidenceFields", evidenceFields(payload.get("evidenceFields")));
         rule.put("recommendation", stringValue(payload.getOrDefault("recommendation", "")));
         rules.add(rule);
@@ -255,6 +259,12 @@ public class AdminConfigService {
             result.put(String.valueOf(entry.getKey()), entry.getValue());
         }
         target.put(key, result);
+    }
+
+    private void copyRawIfPresent(Map<String, Object> source, Map<String, Object> target, String key) {
+        if (source.containsKey(key)) {
+            target.put(key, source.get(key));
+        }
     }
 
     private List<String> parseLines(String value) {

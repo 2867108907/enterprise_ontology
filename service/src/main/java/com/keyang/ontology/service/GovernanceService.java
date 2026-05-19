@@ -37,8 +37,8 @@ public class GovernanceService {
             AuditLogService auditLogService,
             DashboardService dashboardService,
             ObjectMapper objectMapper,
-            @Value("${governance.findingStatusPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/rule_finding_status.json}") String findingStatusPath,
-            @Value("${governance.releasesPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/governance_releases.json}") String releasesPath) {
+            @Value("${governance.findingStatusPath}") String findingStatusPath,
+            @Value("${governance.releasesPath}") String releasesPath) {
         this.repository = repository;
         this.adminConfigService = adminConfigService;
         this.auditLogService = auditLogService;
@@ -226,7 +226,7 @@ public class GovernanceService {
         Map<String, Object> system = mapValue(dashboard.get("system"));
         List<Map<String, Object>> alerts = new ArrayList<>();
         addAlert(alerts, "blocking-risk", "Blocking 风险待处理", intValue(counts.get("blockingFindings")) > 0,
-                "当前存在 " + counts.getOrDefault("blockingFindings", 0) + " 条 blocking RuleFinding。");
+                "当前存在 " + counts.getOrDefault("blockingFindings", 0) + " 条 blocking 风险发现。");
         addAlert(alerts, "overdue-delivery", "超期交付需要跟进", intValue(counts.get("overdueDeliveries")) > 0,
                 "当前存在 " + counts.getOrDefault("overdueDeliveries", 0) + " 条超期交付记录。");
         addAlert(alerts, "settlement-risk", "结算前置异常", intValue(counts.get("settlementRisks")) > 0,

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>企业本体论智能治理工作台</title>
+  <title>企业对象语义平台</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231663d8'/%3E%3Cpath d='M16 6l8 4.6v9.2L16 26l-8-6.2v-9.2L16 6z' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -189,6 +189,9 @@
       background: #fff;
       padding: 12px;
       box-shadow: var(--shadow);
+      position: relative;
+      z-index: 10;
+      overflow: visible;
     }
 
     .domain-label {
@@ -198,17 +201,156 @@
       font-weight: 700;
     }
 
-    .domain-current {
-      display: flex;
-      justify-content: space-between;
+    .domain-switcher-wrap {
+      position: relative;
+    }
+
+    .domain-switcher {
+      width: 100%;
+      min-height: 54px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      text-align: left;
       border-radius: 7px;
-      background: var(--panel-blue);
-      border: 1px solid #d3e7ff;
-      padding: 9px 10px;
-      color: #18466f;
-      font-weight: 800;
+      border-color: #cfe0f4;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      padding: 10px 11px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.74);
+    }
+
+    .domain-switcher:hover,
+    .domain-switcher[aria-expanded="true"] {
+      border-color: var(--brand);
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(22, 99, 216, 0.08);
+    }
+
+    .domain-switcher-main {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .domain-switcher-main strong {
+      color: var(--text-strong);
+      font-size: 15px;
+      line-height: 1.2;
+      font-weight: 780;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .domain-switcher-main span {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.2;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .domain-switcher-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .domain-switcher-action::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid currentColor;
+      transition: transform 160ms ease;
+    }
+
+    .domain-switcher[aria-expanded="true"] .domain-switcher-action::after {
+      transform: rotate(180deg);
+    }
+
+    .workspace-picker {
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 0;
+      right: 0;
+      display: none;
+      gap: 5px;
+      padding: 6px;
+      border-color: var(--line);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 16px 34px rgba(25, 40, 58, 0.14);
+      z-index: 40;
+    }
+
+    .workspace-picker.open {
+      display: grid;
+    }
+
+    .workspace-option {
+      width: 100%;
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      text-align: left;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      padding: 8px 9px;
+    }
+
+    .workspace-option:hover {
+      border-color: transparent;
+      background: #f4f8fd;
+      box-shadow: none;
+    }
+
+    .workspace-option.active {
+      border-color: #d7e5f6;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .workspace-option-copy {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .workspace-option-copy strong,
+    .workspace-option-copy span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .workspace-option-copy strong {
+      color: var(--text-strong);
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .workspace-option-copy span,
+    .workspace-option-note {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .workspace-option-note {
+      padding: 6px 9px 4px;
     }
 
     .nav {
@@ -588,6 +730,28 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline-head {
+      min-height: auto;
+      padding: 0;
+      border-bottom: 0;
+      background: transparent;
+    }
+
+    .surface-head .actions {
+      align-items: center;
+    }
+
+    .surface-head .actions .search-input {
+      min-width: min(320px, 100%);
     }
 
     .split-row {
@@ -1344,7 +1508,7 @@
       box-shadow: none;
     }
 
-    .domain-current {
+    .domain-switcher {
       border-color: rgba(45, 212, 191, 0.2);
       background: rgba(15, 118, 110, 0.18);
       color: #dffdfa;
@@ -2141,7 +2305,7 @@
       box-shadow: none;
     }
 
-    .domain-current {
+    .domain-switcher {
       border-color: #cbe9e4;
       background: #effbf8;
       color: #0f4d49;
@@ -2416,10 +2580,10 @@
       box-shadow: none;
     }
 
-    .domain-current {
-      border-color: #d2e3fc;
-      background: var(--brand-soft);
-      color: var(--brand);
+    .domain-switcher {
+      border-color: #d8e4f2;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      color: var(--text);
     }
 
     .nav-group {
@@ -2805,6 +2969,265 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Modeling workbench simplification pass */
+    #overviewWorkspace {
+      gap: 18px;
+    }
+
+    .workbench-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .workbench-main,
+    .workbench-flow,
+    .domain-switchboard,
+    .builder-surface,
+    .metric-surface {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .workbench-main {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .workbench-title {
+      display: grid;
+      gap: 6px;
+    }
+
+    .workbench-title h2 {
+      color: var(--text-strong);
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 780;
+    }
+
+    .workbench-title span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .state-tile {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdff;
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+      align-content: space-between;
+    }
+
+    .state-tile strong {
+      color: var(--text-strong);
+      font-size: 16px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .state-tile span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .state-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .workbench-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .workbench-flow {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .step-grid {
+      display: grid;
+      gap: 9px;
+    }
+
+    .flow-step {
+      width: 100%;
+      min-height: 66px;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .flow-step.done {
+      border-color: #bbf7d0;
+      background: #fbfffd;
+    }
+
+    .flow-step.current {
+      border-color: #bfd7f8;
+      background: #f8fbff;
+    }
+
+    .step-index {
+      width: 28px;
+      height: 28px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .flow-step.done .step-index {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .step-copy {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .step-copy strong {
+      color: var(--text-strong);
+      line-height: 1.3;
+    }
+
+    .step-copy span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .builder-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.82fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .builder-column {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .workbench-drawer {
+      box-shadow: none;
+    }
+
+    .workbench-drawer summary {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text-strong);
+      font-weight: 760;
+      background: #fbfdff;
+    }
+
+    .drawer-body {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .drawer-body .balanced-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .draft-assets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .draft-asset {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .draft-asset > strong {
+      color: var(--text-strong);
+      font-size: 13px;
+    }
+
+    .compact-metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .compact-metrics .metric {
+      min-height: 96px;
+    }
+
+    @media (max-width: 1200px) {
+      .workbench-hero,
+      .builder-layout,
+      .draft-assets-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .state-grid,
+      .drawer-body .balanced-grid,
+      .compact-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-step {
+        grid-template-columns: 32px minmax(0, 1fr);
+      }
+
+      .flow-step > .badge {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2813,63 +3236,73 @@
       <div class="brand">
         <div class="brand-mark">KY</div>
         <div class="brand-title">
-          <h1>Ontology</h1>
-          <span>企业本体论工作台</span>
+          <h1>Object Platform</h1>
+          <span>多业务对象语义工作台</span>
         </div>
       </div>
 
       <div class="domain-card">
-        <div class="domain-label">当前本体</div>
-        <div class="domain-current"><span>采购供应链</span><span>v2</span></div>
+        <div class="domain-label">当前业务域</div>
+        <div class="domain-switcher-wrap" id="domainSwitcherWrap">
+          <button class="domain-switcher" id="domainSwitcher" type="button" aria-expanded="false" aria-controls="workspacePicker">
+            <span class="domain-switcher-main">
+              <strong id="currentWorkspaceName">加载中</strong>
+              <span id="currentWorkspaceVersion">-</span>
+            </span>
+            <span class="domain-switcher-action">切换</span>
+          </button>
+          <div class="workspace-picker" id="workspacePicker" role="listbox" aria-label="切换业务域"></div>
+        </div>
       </div>
 
       <nav class="nav" aria-label="工作区导航">
         <div class="nav-group">
           <div class="nav-group-title">工作台</div>
-          <button class="nav-item active" data-workspace-tab="overview"><span>态势总览</span><span class="nav-count" id="navRiskCount">-</span></button>
+          <button class="nav-item active" data-workspace-tab="overview"><span>建模工作台</span><span class="nav-count" id="navRiskCount">-</span></button>
           <button class="nav-item" data-workspace-tab="ask"><span>语义问答</span><span class="nav-count">Ask</span></button>
         </div>
         <div class="nav-group">
-          <div class="nav-group-title">本体库</div>
+          <div class="nav-group-title">模型设计</div>
+          <button class="nav-item" data-workspace-tab="datasource"><span>数据源接入</span><span class="nav-count" id="navDataSourceCount">-</span></button>
           <div class="nav-stack">
             <button class="nav-item" data-workspace-tab="governance" data-nav-toggle="governanceMenu" aria-expanded="false">
-              <span>本体治理</span>
+              <span>对象模型</span>
               <span class="nav-right"><span class="nav-count" id="navObjectCount">-</span><span class="nav-chevron">⌄</span></span>
             </button>
             <div class="nav-submenu" id="governanceMenu">
-              <button class="admin-link nav-subitem active" data-admin-view="ontology"><span>本体资产</span><span class="nav-count" id="objectCount">-</span></button>
+              <button class="admin-link nav-subitem active" data-admin-view="ontology"><span>对象模型</span><span class="nav-count" id="objectCount">-</span></button>
               <button class="admin-link nav-subitem" data-admin-view="graph"><span>对象关系网络</span><span class="nav-count" id="graphCount">-</span></button>
-              <button class="admin-link nav-subitem" data-admin-view="enums"><span>枚举治理</span><span class="nav-count" id="enumCount">-</span></button>
+              <button class="admin-link nav-subitem" data-admin-view="enums"><span>业务字典</span><span class="nav-count" id="enumCount">-</span></button>
               <button class="admin-link nav-subitem" data-admin-view="rules"><span>业务规则</span><span class="nav-count" id="ruleCount">-</span></button>
-              <button class="admin-link nav-subitem" data-admin-view="findings"><span>RuleFinding</span><span class="nav-count">命中</span></button>
-              <button class="admin-link nav-subitem" data-admin-view="operations"><span>审计 / 发布</span><span class="nav-count">MVP</span></button>
+              <button class="admin-link nav-subitem" data-admin-view="findings"><span>风险发现</span><span class="nav-count">命中</span></button>
+              <button class="admin-link nav-subitem" data-admin-view="operations"><span>审计 / 发布</span><span class="nav-count">Run</span></button>
             </div>
           </div>
           <button class="nav-item" data-workspace-tab="rules"><span>规则风险</span><span class="nav-count" id="navRuleCount">-</span></button>
         </div>
         <div class="nav-group">
-          <div class="nav-group-title">工程工具</div>
-          <button class="nav-item" data-workspace-tab="lab"><span>SPARQL 实验室</span><span class="nav-count">SQL</span></button>
+          <div class="nav-group-title">高级工具</div>
+          <button class="nav-item" data-workspace-tab="lab"><span>图谱查询</span><span class="nav-count">SPARQL</span></button>
         </div>
       </nav>
 
       <div class="sidebar-footer">
-        <div>RDF4J + Foundry v2</div>
-        <div>本地 MVP 模式</div>
+        <div>RDF4J + 对象语义平台</div>
+        <div>多业务模板模式</div>
       </div>
     </aside>
 
     <div class="content">
       <header class="topbar">
         <div class="page-heading">
-          <div class="breadcrumb" id="breadcrumb">本体库 / 态势总览</div>
+          <div class="breadcrumb" id="breadcrumb">工作台 / 建模工作台</div>
           <div class="page-title">
-            <h2 id="pageTitle">企业本体论智能治理工作台</h2>
-            <span class="badge info" id="pageBadge">Ontology v2</span>
+            <h2 id="pageTitle">本体模型工作台</h2>
+            <span class="badge info" id="pageBadge">Workbench</span>
           </div>
         </div>
         <div class="top-actions">
-          <input class="search" id="globalSearch" placeholder="搜索本体类、规则、风险命中..." />
+          <input class="search" id="globalSearch" placeholder="搜索对象模型、业务规则、风险发现..." />
           <span class="status-pill"><span id="dot" class="status-dot"></span><span id="statusText">检查服务中...</span></span>
           <span class="status-pill">业务日 <strong>2026-05-11</strong></span>
           <span class="status-pill" id="modelState">模型配置加载中</span>
@@ -2878,39 +3311,171 @@
 
       <main>
         <section id="overviewWorkspace" class="workspace active">
-          <section class="metrics" id="metricGrid" aria-label="业务态势指标">
-            <div class="metric risk"><div class="metric-label">Blocking 风险</div><div id="metricBlockingFindings" class="metric-value">-</div><div class="metric-foot">需立即处理</div></div>
-            <div class="metric warn"><div class="metric-label">RuleFinding</div><div id="metricRuleFindings" class="metric-value">-</div><div class="metric-foot">规则命中事实</div></div>
-            <div class="metric"><div class="metric-label">采购订单</div><div id="metricPurchaseOrders" class="metric-value">-</div><div class="metric-foot">PurchaseOrder</div></div>
-            <div class="metric"><div class="metric-label">供应商</div><div id="metricSuppliers" class="metric-value">-</div><div class="metric-foot">Supplier</div></div>
-            <div class="metric"><div class="metric-label">Foundry 对象</div><div id="metricFoundryObjects" class="metric-value">-</div><div class="metric-foot">对象层治理规模</div></div>
-            <div class="metric"><div class="metric-label">RDF 三元组</div><div id="metricRdfTriples" class="metric-value">-</div><div class="metric-foot">实例图谱</div></div>
-            <div class="metric warn"><div class="metric-label">超期交付</div><div id="metricOverdueDeliveries" class="metric-value">-</div><div class="metric-foot">Delivery overdue</div></div>
-            <div class="metric risk"><div class="metric-label">结算前置异常</div><div id="metricSettlementRisks" class="metric-value">-</div><div class="metric-foot">R008</div></div>
+          <section class="workbench-hero">
+            <div class="workbench-main">
+              <div class="workbench-title">
+                <span class="eyebrow">Ontology Workbench</span>
+                <h2>本体模型工作台</h2>
+                <span id="workbenchMeta">业务域、数据源、对象模型和图谱发布状态分开呈现。</span>
+              </div>
+              <div class="state-grid">
+                <div class="state-tile">
+                  <div class="state-head"><span class="state-label">当前选择</span><span class="badge info" id="editingWorkspaceBadge">Draft</span></div>
+                  <strong id="editingWorkspaceName">加载中</strong>
+                  <span id="editingWorkspaceMeta">-</span>
+                </div>
+                <div class="state-tile">
+                  <div class="state-head"><span class="state-label">当前运行</span><span class="badge ok" id="runtimeWorkspaceBadge">Runtime</span></div>
+                  <strong id="runtimeWorkspaceName">加载中</strong>
+                  <span id="runtimeWorkspaceMeta">-</span>
+                </div>
+                <div class="state-tile">
+                  <div class="state-head"><span class="state-label">数据源</span><span class="badge info" id="dataSourceSummaryBadge">Source</span></div>
+                  <strong id="dataSourceSummaryName">未加载</strong>
+                  <span id="dataSourceSummaryMeta">-</span>
+                </div>
+                <div class="state-tile">
+                  <div class="state-head"><span class="state-label">发布状态</span><span class="badge warn" id="publishSummaryBadge">Publish</span></div>
+                  <strong id="publishSummaryStatus">待发布</strong>
+                  <span id="publishSummaryMeta">-</span>
+                </div>
+              </div>
+              <div class="workbench-actions">
+                <button id="primaryNextStepButton" class="primary" data-workspace-shortcut="datasource">下一步：数据源接入</button>
+                <button data-workspace-shortcut="governance" data-workspace-admin="ontology">对象模型</button>
+                <button data-workspace-shortcut="rules">规则风险</button>
+                <button data-workspace-shortcut="lab">图谱查询</button>
+              </div>
+            </div>
+            <aside class="workbench-flow">
+              <div class="surface-title"><h3>建模流程</h3><span id="modelingProgressMeta">等待工作空间加载</span></div>
+              <div class="step-grid" id="modelingStepGrid">
+                <div class="empty">正在加载建模步骤。</div>
+              </div>
+            </aside>
+          </section>
+        </section>
+
+        <section id="datasourceWorkspace" class="workspace">
+          <section class="surface">
+            <div class="surface-head">
+              <div class="surface-title"><h3>业务域与数据结构</h3><span id="builderMeta">新建业务域、选择草稿并录入源数据样例</span></div>
+              <span class="badge info" id="builderState">Draft</span>
+            </div>
+            <div class="surface-body builder-layout">
+              <div class="builder-column">
+                <div class="surface-head inline-head">
+                  <div class="surface-title"><h3>业务域</h3><span id="workspaceMeta">从后端工作空间 API 读取多业务入口</span></div>
+                  <span class="badge info" id="workspaceMode">multi-business</span>
+                </div>
+                <div class="compact-grid" id="workspaceCatalog">
+                  <div class="empty">正在加载业务域模板。</div>
+                </div>
+              </div>
+              <div class="builder-column">
+                <details class="workbench-drawer" open>
+                  <summary>新建业务域</summary>
+                  <div class="drawer-body">
+                    <label>业务域名称<input id="newWorkspaceName" placeholder="例如：MES 集成系统" /></label>
+                    <label>业务域 ID<input id="newWorkspaceId" placeholder="mes_integration" /></label>
+                    <label>从模板复制<select id="newWorkspaceTemplate"></select></label>
+                    <label>说明<textarea id="newWorkspaceDescription" class="textarea-plain" placeholder="这个业务域要解决什么问题"></textarea></label>
+                    <button id="createWorkspaceButton" class="primary">创建业务域</button>
+                  </div>
+                </details>
+                <details class="workbench-drawer">
+                  <summary>数据结构样例</summary>
+                  <div class="drawer-body">
+                    <label>数据集名称<input id="datasetName" placeholder="raw_work_orders" /></label>
+                    <label>数据类型<select id="datasetSourceType"><option value="json">JSON 样例</option><option value="csv">CSV/表头</option><option value="table">源表字段</option></select></label>
+                    <label>样例或字段<textarea id="datasetSample" placeholder='{"work_order_no":"WO001","line_code":"L01","status":"RUNNING"}'></textarea></label>
+                    <button id="saveDatasetButton" class="primary">保存数据集</button>
+                    <div class="draft-asset">
+                      <strong>当前业务域数据集</strong>
+                      <div id="datasetCatalog" class="compact-grid"><div class="empty">暂无数据集。</div></div>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
           </section>
 
-          <div class="balanced-grid overview-panels">
+          <div class="two-one-grid">
             <section class="surface">
               <div class="surface-head">
-                <div class="surface-title"><h3>优先风险</h3><span>RuleFinding 风险命中按业务优先级展示</span></div>
-                <span class="badge danger" id="overviewBlockingBadge">- Blocking</span>
+                <div class="surface-title"><h3>数据源接入</h3><span>配置只读源系统，测试连接并探查源表</span></div>
+                <span class="badge info" id="dataSourceMode">local-control-plane</span>
               </div>
-              <div class="surface-body data-list" id="overviewRiskList">
-                <div class="empty">加载中...</div>
+              <div class="surface-body data-list">
+                <div class="balanced-grid">
+                  <label>数据源 ID<input id="dataSourceId" placeholder="business_mock_mysql" /></label>
+                  <label>显示名称<input id="dataSourceName" placeholder="business_mock MySQL" /></label>
+                </div>
+                <div class="balanced-grid">
+                  <label>类型<select id="dataSourceType"><option value="mysql">MySQL</option></select></label>
+                  <label>工作空间<input id="dataSourceWorkspaceId" placeholder="procurement_supply_chain" /></label>
+                </div>
+                <div class="balanced-grid">
+                  <label>主机<input id="dataSourceHost" placeholder="localhost" /></label>
+                  <label>端口<input id="dataSourcePort" type="number" placeholder="3306" /></label>
+                </div>
+                <div class="balanced-grid">
+                  <label>数据库<input id="dataSourceDatabase" placeholder="business_mock" /></label>
+                  <label>用户<input id="dataSourceUser" placeholder="root" /></label>
+                </div>
+                <label>密码<input id="dataSourcePassword" type="password" autocomplete="new-password" placeholder="留空则沿用已保存密码" /></label>
+                <label>JDBC URL<input id="dataSourceJdbcUrl" placeholder="可选，留空自动按 host/port/database 生成" /></label>
+                <label>说明<textarea id="dataSourceDescription" class="textarea-plain" placeholder="这个数据源对应哪个业务系统、是否只读、用于哪个发布流程"></textarea></label>
+                <div class="action-row">
+                  <button id="saveDataSourceButton" class="primary">保存数据源</button>
+                  <button id="testDataSourceButton">测试连接</button>
+                  <button id="loadTablesButton">读取源表</button>
+                </div>
+                <div id="dataSourceTestState" class="empty">数据源加载后可以测试连接。</div>
               </div>
             </section>
 
             <section class="surface">
               <div class="surface-head">
-                <div class="surface-title"><h3>本地运行状态</h3><span>刷新计划、告警摘要和治理流程</span></div>
-                <button class="primary" id="overviewReleaseButton">生成快照</button>
+                <div class="surface-title"><h3>已配置数据源</h3><span id="dataSourceMeta">从后端控制面读取</span></div>
+                <span class="badge info" id="dataSourceCount">-</span>
               </div>
-              <div class="surface-body audit-list" id="overviewOperationStatus">
-                <div class="empty">加载中...</div>
+              <div class="surface-body data-list" id="dataSourceList">
+                <div class="empty">正在加载数据源。</div>
               </div>
             </section>
           </div>
 
+          <div class="two-one-grid">
+            <section class="surface">
+              <div class="surface-head">
+                <div class="surface-title"><h3>源表列表</h3><span>选择源表后查看字段结构和样例数据</span></div>
+                <span class="badge info" id="sourceTableCount">-</span>
+              </div>
+              <div class="surface-body data-list" id="sourceTables">
+                <div class="empty">点击“读取源表”后展示。</div>
+              </div>
+            </section>
+
+            <section class="surface">
+              <div class="surface-head">
+                <div class="surface-title"><h3 id="selectedSourceTableTitle">源表详情</h3><span id="selectedSourceTableMeta">尚未选择源表</span></div>
+                <div class="action-row">
+                  <button id="profileTableButton">字段画像</button>
+                  <button id="generateObjectFromTableButton" class="primary">生成对象模型</button>
+                  <button id="reloadTableSampleButton">刷新样例</button>
+                </div>
+              </div>
+              <div class="surface-body data-list">
+                <strong>字段结构</strong>
+                <div id="sourceSchema"><div class="empty">选择源表后展示字段。</div></div>
+                <strong>字段画像</strong>
+                <div id="sourceProfile"><div class="empty">点击“字段画像”后展示主键、枚举和空值率建议。</div></div>
+                <strong>样例数据</strong>
+                <div id="sourceSample"><div class="empty">选择源表后展示样例。</div></div>
+              </div>
+            </section>
+          </div>
         </section>
 
         <section id="askWorkspace" class="workspace">
@@ -2921,12 +3486,11 @@
                 <span class="badge info">Explainable AI</span>
               </div>
               <div class="surface-body data-list">
-                <label>模型提供方
-                  <select id="provider">
-                    <option value="volcengine">火山引擎 Ark Code Latest</option>
-                    <option value="bailian">百炼 Qwen3.6 Plus</option>
-                  </select>
-                </label>
+                <input type="hidden" id="provider" value="bailian" />
+                <div class="data-row">
+                  <div><strong>百炼 Qwen3.6 Plus</strong><span>语义问答固定使用百炼模型。</span></div>
+                  <span class="badge info">Bailian</span>
+                </div>
                 <label>业务问题
                   <textarea id="question" class="textarea-plain">哪些订单超期交付？列出订单号、供应商、物料、承诺日期和实际日期。</textarea>
                 </label>
@@ -2961,10 +3525,10 @@
         </section>
 
         <section id="governanceWorkspace" class="workspace">
-          <div class="workspace-tabs" id="governanceTabs" aria-label="本体治理视图切换">
-            <button class="workspace-tab active" data-admin-view="ontology">本体资产 / 采购订单</button>
+          <div class="workspace-tabs" id="governanceTabs" aria-label="对象模型治理视图切换">
+            <button class="workspace-tab active" data-admin-view="ontology">对象模型</button>
             <button class="workspace-tab" data-admin-view="graph">对象关系网络</button>
-            <button class="workspace-tab" data-admin-view="enums">枚举治理</button>
+            <button class="workspace-tab" data-admin-view="enums">业务字典</button>
           </div>
 
           <div class="governance-content-grid">
@@ -2972,8 +3536,11 @@
               <div id="ontologyView" class="admin-view active">
                 <section class="surface">
                   <div class="surface-head">
-                    <div class="surface-title"><h3>本体资产</h3><span id="ontologyMeta">加载中...</span></div>
-                    <input id="objectSearch" class="search-input" placeholder="搜索类、表、属性或关系" />
+                    <div class="surface-title"><h3>对象模型</h3><span id="ontologyMeta">加载中...</span></div>
+                    <div class="actions">
+                      <input id="objectSearch" class="search-input" placeholder="搜索类、表、属性或关系" />
+                      <button id="newObjectModel" class="primary">新增对象</button>
+                    </div>
                   </div>
                   <div class="surface-body object-grid" id="objectGrid"></div>
                 </section>
@@ -2993,7 +3560,8 @@
               <div id="enumsView" class="admin-view">
                 <section class="surface">
                   <div class="surface-head">
-                    <div class="surface-title"><h3>枚举治理</h3><span>点击枚举可编辑本地配置</span></div>
+                    <div class="surface-title"><h3>业务字典</h3><span>点击字典可编辑本地配置</span></div>
+                    <button id="newValueSet" class="primary">新增字典</button>
                   </div>
                   <div class="surface-body enum-grid" id="enumGrid">
                     <div class="empty">加载中...</div>
@@ -3004,7 +3572,7 @@
               <div id="rulesView" class="admin-view">
                 <section class="surface">
                   <div class="surface-head">
-                    <div class="surface-title"><h3>业务规则 / 推理规则</h3><span>规则定义保存到 decision_models.yaml</span></div>
+                    <div class="surface-title"><h3>业务规则 / 推理规则</h3><span>规则定义保存到 decision_models.yaml，结构化条件可被通用执行器解释</span></div>
                     <button id="newRule" class="primary">新增规则</button>
                   </div>
                   <div class="surface-body">
@@ -3017,7 +3585,16 @@
               <div id="findingsView" class="admin-view">
                 <section class="surface">
                   <div class="surface-head">
-                    <div class="surface-title"><h3>RuleFinding 处置队列</h3><span>本地状态覆盖 RDF 默认 open</span></div>
+                    <div class="surface-title"><h3>优先风险</h3><span>当前业务域的规则预览或运行图谱命中</span></div>
+                    <span class="badge danger" id="overviewBlockingBadge">- Blocking</span>
+                  </div>
+                  <div class="surface-body data-list" id="overviewRiskList">
+                    <div class="empty">加载中...</div>
+                  </div>
+                </section>
+                <section class="surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>风险发现处置队列</h3><span>本地状态覆盖 RDF 默认 open</span></div>
                     <div class="actions">
                       <select id="findingSeverityFilter"><option value="">全部严重等级</option><option value="blocking">blocking</option><option value="warning">warning</option></select>
                       <select id="findingStatusFilter"><option value="">全部处置状态</option><option value="open">待处理</option><option value="in_progress">处理中</option><option value="closed">已关闭</option></select>
@@ -3030,6 +3607,38 @@
               </div>
 
               <div id="operationsView" class="admin-view">
+                <section class="surface metric-surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>运行指标</h3><span>当前运行图谱或当前草稿的关键数量</span></div>
+                    <span class="badge info">Runtime</span>
+                  </div>
+                  <div class="surface-body">
+                    <section class="metrics compact-metrics" id="metricGrid" aria-label="业务态势指标">
+                      <div class="metric risk"><div class="metric-label">Blocking 风险</div><div id="metricBlockingFindings" class="metric-value">-</div><div class="metric-foot">需立即处理</div></div>
+                      <div class="metric warn"><div class="metric-label">风险发现</div><div id="metricRuleFindings" class="metric-value">-</div><div class="metric-foot">规则命中事实</div></div>
+                      <div class="metric"><div class="metric-label">业务对象</div><div id="metricFoundryObjects" class="metric-value">-</div><div class="metric-foot">对象层治理规模</div></div>
+                      <div class="metric"><div class="metric-label">RDF 三元组</div><div id="metricRdfTriples" class="metric-value">-</div><div class="metric-foot">实例图谱</div></div>
+                    </section>
+                  </div>
+                </section>
+
+                <section class="surface">
+                  <div class="surface-head">
+                    <div class="surface-title"><h3>发布并刷新图谱</h3><span>校验草稿、预览产物并刷新 RDF4J 运行图谱</span></div>
+                    <span class="badge info" id="publishState">未发布</span>
+                  </div>
+                  <div class="surface-body data-list">
+                    <div class="action-row">
+                      <button id="validateDraftButton">校验 Draft</button>
+                      <button id="previewDraftButton">预览发布</button>
+                      <button id="publishDraftButton" class="primary">发布并刷新图谱</button>
+                    </div>
+                    <div id="draftValidationResult"><div class="empty">创建草稿业务域并配置对象后，可以在这里校验字段映射。</div></div>
+                    <div id="draftPreviewResult"><div class="empty">预览会展示预计对象数、字段映射和将生成的版本化产物。</div></div>
+                    <div id="publishRunList" class="audit-list"><div class="empty">暂无发布运行。</div></div>
+                  </div>
+                </section>
+
                 <section class="surface">
                   <div class="surface-head">
                     <div class="surface-title"><h3>本地治理流程</h3><span>审计、快照、刷新计划和告警摘要</span></div>
@@ -3078,7 +3687,7 @@
           </div>
 
           <section class="surface">
-            <div class="surface-head"><div class="surface-title"><h3>处置队列</h3><span>最近 RuleFinding</span></div></div>
+            <div class="surface-head"><div class="surface-title"><h3>处置队列</h3><span>最近风险发现</span></div></div>
             <div id="ruleFindingBoard" class="surface-body finding-list">
               <div class="empty">加载中...</div>
             </div>
@@ -3088,7 +3697,7 @@
         <section id="labWorkspace" class="workspace">
           <div class="two-one-grid">
             <section class="surface">
-              <div class="surface-head"><div class="surface-title"><h3>查询编辑器</h3><span>确定性 SELECT 查询</span></div><span id="rowCount" class="meta">未执行</span></div>
+              <div class="surface-head"><div class="surface-title"><h3>图谱查询编辑器</h3><span>确定性 SELECT 查询</span></div><span id="rowCount" class="meta">未执行</span></div>
               <div class="surface-body data-list">
                 <textarea id="query"></textarea>
                 <div class="actions"><button id="clear">清空结果</button><button id="run" class="primary">执行查询</button></div>
@@ -3262,6 +3871,15 @@ LIMIT 50`
 
     queryEl.value = queries.orders;
 
+    const platformState = {
+      mode: 'multi_business_platform',
+      activeWorkspaceId: null,
+      selectedWorkspaceId: null,
+      workspaces: [],
+      publishRuns: [],
+      workspaceSwitcherOpen: false
+    };
+
     const adminState = {
       ontology: null,
       decisionModels: null,
@@ -3279,12 +3897,23 @@ LIMIT 50`
       audit: []
     };
 
+    const dataSourceState = {
+      catalog: null,
+      selectedId: null,
+      selectedTable: null,
+      tables: [],
+      schema: null,
+      profile: null,
+      sample: null
+    };
+
     const pageMeta = {
-      overview: ['本体库 / 态势总览', '企业本体论智能治理工作台', 'Ontology v2'],
+      overview: ['工作台 / 建模工作台', '本体模型工作台', 'Workbench'],
+      datasource: ['模型设计 / 数据源接入', '数据源接入', 'Source'],
       ask: ['智能查询 / 语义问答', '语义问答', 'Ask'],
-      governance: ['本体库 / 资产治理', '本体治理', 'Ontology v2'],
-      rules: ['逻辑源 / 规则风险', '规则风险', 'RuleFinding'],
-      lab: ['工程工具 / SPARQL', 'SPARQL 实验室', 'RDF4J']
+      governance: ['模型设计 / 对象模型', '对象模型治理', 'Workspace'],
+      rules: ['规则模型 / 风险发现', '规则风险', 'Finding'],
+      lab: ['高级工具 / 图谱查询', '图谱查询', 'RDF4J']
     };
 
     function switchWorkspace(view) {
@@ -3308,6 +3937,1351 @@ LIMIT 50`
       trigger.setAttribute('aria-expanded', String(open));
     }
 
+    async function loadWorkspaces() {
+      try {
+        const response = await fetch('/api/workspaces');
+        if (!response.ok) throw new Error(await response.text());
+        const data = await response.json();
+        platformState.mode = data.mode || 'multi_business_platform';
+        platformState.activeWorkspaceId = data.activeWorkspaceId;
+        platformState.selectedWorkspaceId = platformState.selectedWorkspaceId || data.activeWorkspaceId;
+        platformState.workspaces = Array.isArray(data.workspaces) ? data.workspaces : [];
+        renderWorkspaceCatalog();
+        loadPublishRuns();
+      } catch (error) {
+        document.getElementById('workspacePicker').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+        document.getElementById('workspaceCatalog').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function setText(id, value) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = value;
+    }
+
+    function setBadge(id, label, tone = 'info') {
+      const node = document.getElementById(id);
+      if (!node) return;
+      node.textContent = label;
+      node.className = `badge ${tone}`;
+    }
+
+    function workspaceStatusTone(workspace) {
+      if (workspaceIsRuntime(workspace)) return 'ok';
+      if (workspaceIsEditable(workspace)) return 'warn';
+      return 'info';
+    }
+
+    function updateWorkbenchSummary() {
+      const workspace = selectedWorkspace();
+      const runtime = platformState.workspaces.find(item => item.id === platformState.activeWorkspaceId);
+      const source = selectedDataSource();
+      const runs = platformState.publishRuns || [];
+      const latestRun = runs[0] || null;
+      const editable = workspaceIsEditable(workspace);
+      const objectCount = workspace?.objectTypeCount ?? (workspace?.modelObjects || []).length ?? 0;
+      const ruleCount = workspace?.ruleCount ?? (workspace?.ruleBlueprints || []).length ?? 0;
+      const valueSetCount = workspace?.valueSetCount ?? (workspace?.valueSets || []).length ?? 0;
+
+      setText('editingWorkspaceName', workspace?.displayName || '-');
+      setText('editingWorkspaceMeta', `${workspaceChipLabel(workspace)} · ${objectCount} 对象 · ${ruleCount} 规则 · ${valueSetCount} 字典`);
+      setBadge('editingWorkspaceBadge', workspaceChipLabel(workspace), workspaceStatusTone(workspace));
+
+      setText('runtimeWorkspaceName', runtime?.displayName || '-');
+      setText('runtimeWorkspaceMeta', runtime?.lastPublishRunId ? `${runtime.version || '已发布'} · ${runtime.lastPublishRunId}` : (runtime?.version || runtime?.status || '-'));
+      setBadge('runtimeWorkspaceBadge', runtime ? '运行中' : '未运行', runtime ? 'ok' : 'warn');
+
+      setText('dataSourceSummaryName', source?.displayName || source?.id || '未配置数据源');
+      setText('dataSourceSummaryMeta', source ? `${source.type || 'mysql'} · ${source.host || '-'}:${source.port || '-'} / ${source.database || '-'}` : '请在数据源接入页保存本地 MySQL 连接');
+      setBadge('dataSourceSummaryBadge', source ? (source.status || 'Source') : '待配置', source ? 'info' : 'warn');
+
+      const publishLabel = workspaceIsRuntime(workspace)
+        ? '运行图谱'
+        : (editable ? '草稿待发布' : '模板只读');
+      const publishMeta = latestRun
+        ? `${latestRun.runId || '-'} · ${latestRun.status || '-'}`
+        : (workspace?.lastPublishRunId || workspace?.nextStep || '暂无发布运行');
+      setText('publishSummaryStatus', publishLabel);
+      setText('publishSummaryMeta', publishMeta);
+      setBadge('publishSummaryBadge', workspaceIsRuntime(workspace) ? 'Active' : (editable ? 'Draft' : 'Template'), workspaceIsRuntime(workspace) ? 'ok' : (editable ? 'warn' : 'info'));
+
+      renderModelingSteps(workspace);
+    }
+
+    function renderModelingSteps(workspace = selectedWorkspace()) {
+      const target = document.getElementById('modelingStepGrid');
+      if (!target) return;
+      const source = selectedDataSource();
+      const objects = workspace?.modelObjects || [];
+      const relations = objects.reduce((count, object) => count + (object.relations || []).length, 0);
+      const valueSets = workspace?.valueSets || [];
+      const rules = workspace?.ruleBlueprints || [];
+      const isRuntime = workspaceIsRuntime(workspace);
+      const editable = workspaceIsEditable(workspace);
+      const steps = [
+        { title: '业务域', meta: workspace?.displayName || '未选择', done: Boolean(workspace), tab: 'overview' },
+        { title: '数据源', meta: source ? `${source.displayName || source.id}` : '待接入', done: Boolean(source), tab: 'datasource' },
+        { title: '对象模型', meta: `${objects.length} 个对象类型`, done: objects.length > 0, tab: 'governance', admin: 'ontology' },
+        { title: '关系模型', meta: `${relations} 条对象关系`, done: relations > 0, tab: 'governance', admin: 'graph' },
+        { title: '字典规则', meta: `${valueSets.length} 字典 / ${rules.length} 规则`, done: valueSets.length > 0 || rules.length > 0, tab: 'governance', admin: 'rules' },
+        { title: '发布刷新', meta: isRuntime ? '已成为运行图谱' : (editable ? '草稿待发布' : '模板不可发布'), done: isRuntime || Boolean(workspace?.lastPublishRunId), tab: 'governance', admin: 'operations' }
+      ];
+      const doneCount = steps.filter(step => step.done).length;
+      setText('modelingProgressMeta', `${doneCount}/${steps.length} 已完成 · ${workspace?.displayName || '-'}`);
+      const nextStep = steps.find(step => !step.done) || { title: '图谱查询', tab: 'lab' };
+      const nextButton = document.getElementById('primaryNextStepButton');
+      if (nextButton) {
+        nextButton.textContent = `下一步：${nextStep.title}`;
+        nextButton.dataset.workspaceShortcut = nextStep.tab;
+        nextButton.dataset.workspaceAdmin = nextStep.admin || '';
+      }
+      target.innerHTML = steps.map((step, index) => `
+        <button class="flow-step ${step.done ? 'done' : 'current'}" data-step-tab="${escapeHtml(step.tab)}" ${step.admin ? `data-step-admin="${escapeHtml(step.admin)}"` : ''}>
+          <span class="step-index">${index + 1}</span>
+          <span class="step-copy"><strong>${escapeHtml(step.title)}</strong><span>${escapeHtml(step.meta)}</span></span>
+          <span class="badge ${step.done ? 'ok' : 'warn'}">${step.done ? '完成' : '待处理'}</span>
+        </button>
+      `).join('');
+      target.querySelectorAll('[data-step-tab]').forEach(button => {
+        button.addEventListener('click', () => {
+          switchWorkspace(button.dataset.stepTab);
+          if (button.dataset.stepAdmin) {
+            setNavMenu('governanceMenu', true);
+            switchAdminView(button.dataset.stepAdmin);
+          }
+        });
+      });
+    }
+
+    function renderWorkspaceSwitcher(active = selectedWorkspace()) {
+      applyWorkspace(active);
+      const workspacePicker = document.getElementById('workspacePicker');
+      const domainSwitcher = document.getElementById('domainSwitcher');
+      if (domainSwitcher) {
+        domainSwitcher.setAttribute('aria-expanded', String(platformState.workspaceSwitcherOpen));
+      }
+      if (!workspacePicker) return;
+      workspacePicker.classList.toggle('open', platformState.workspaceSwitcherOpen);
+      const pickerItems = platformState.workspaces.map(workspace => {
+        const meta = [
+          workspace.version || workspace.status || '-',
+          `${workspace.objectTypeCount || 0} 对象`,
+          `${workspace.ruleCount || 0} 规则`
+        ].join(' · ');
+        const activeOption = workspace.id === platformState.selectedWorkspaceId;
+        return `
+          <button type="button" class="workspace-option ${activeOption ? 'active' : ''}" data-business-workspace="${escapeHtml(workspace.id)}" role="option" aria-selected="${activeOption}" title="${escapeHtml(workspace.nextStep || '')}">
+            <span class="workspace-option-copy">
+              <strong>${escapeHtml(workspace.displayName)}</strong>
+              <span>${escapeHtml(meta)}</span>
+            </span>
+            <span class="badge ${workspaceStatusTone(workspace)}">${escapeHtml(workspaceChipLabel(workspace))}</span>
+          </button>
+        `;
+      }).join('');
+      const singleWorkspaceNote = platformState.workspaces.length === 1
+        ? '<div class="workspace-option-note">新建业务域后在此切换。</div>'
+        : '';
+      workspacePicker.innerHTML = pickerItems || '<div class="workspace-option-note">暂无业务域。</div>';
+      workspacePicker.insertAdjacentHTML('beforeend', singleWorkspaceNote);
+      workspacePicker.querySelectorAll('[data-business-workspace]').forEach(button => {
+        button.addEventListener('click', () => selectBusinessWorkspace(button.dataset.businessWorkspace));
+      });
+    }
+
+    function renderWorkspaceCatalog() {
+      const active = selectedWorkspace();
+      const runtime = platformState.workspaces.find(workspace => workspace.id === platformState.activeWorkspaceId);
+      renderWorkspaceSwitcher(active);
+      document.getElementById('workspaceMode').textContent = platformState.mode || 'multi-business';
+      document.getElementById('workspaceMeta').textContent = `${platformState.workspaces.length} 个业务域 / 当前运行：${runtime?.displayName || '-'}`;
+      document.getElementById('workspaceCatalog').innerHTML = platformState.workspaces.map(workspace => `
+        <div class="item-card ${workspace.id === platformState.selectedWorkspaceId ? 'active' : ''}" data-business-workspace="${escapeHtml(workspace.id)}">
+          <strong>${escapeHtml(workspace.displayName)}</strong>
+          <span>${escapeHtml(workspace.status || '-')} · ${escapeHtml(workspace.objectTypeCount || 0)} 个对象类型 · ${escapeHtml(workspace.ruleCount || 0)} 条规则/规则样例</span>
+          <span>${escapeHtml(workspace.description || '')}</span>
+          ${workspaceIsEditable(workspace) ? `<div class="action-row"><button data-reset-workspace="${escapeHtml(workspace.id)}">清空模型</button>${workspaceCanDelete(workspace) ? `<button data-delete-workspace="${escapeHtml(workspace.id)}">删除草稿</button>` : ''}</div>` : ''}
+        </div>
+      `).join('') || '<div class="empty">暂无业务域。</div>';
+      document.querySelectorAll('#workspaceCatalog [data-business-workspace]').forEach(button => {
+        button.addEventListener('click', () => selectBusinessWorkspace(button.dataset.businessWorkspace));
+      });
+      document.querySelectorAll('[data-delete-workspace]').forEach(button => {
+        button.addEventListener('click', event => {
+          event.stopPropagation();
+          deleteWorkspace(button.dataset.deleteWorkspace);
+        });
+      });
+      document.querySelectorAll('[data-reset-workspace]').forEach(button => {
+        button.addEventListener('click', event => {
+          event.stopPropagation();
+          resetWorkspaceDraft(button.dataset.resetWorkspace);
+        });
+      });
+      renderBuilderForms();
+      renderSelectedWorkspaceDashboard();
+      if (dataSourceState.catalog) renderDataSourceConsole();
+      updateWorkbenchSummary();
+    }
+
+    async function loadDataSources() {
+      try {
+        const response = await fetch('/api/data-sources');
+        if (!response.ok) throw new Error(await response.text());
+        const data = await response.json();
+        dataSourceState.catalog = data;
+        const sources = Array.isArray(data.dataSources) ? data.dataSources : [];
+        dataSourceState.selectedId = dataSourceState.selectedId || data.defaultDataSourceId || sources[0]?.id || null;
+        renderDataSourceConsole();
+      } catch (error) {
+        document.getElementById('dataSourceList').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+        document.getElementById('dataSourceTestState').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function renderDataSourceConsole() {
+      const sources = workspaceDataSources();
+      const selected = selectedDataSource();
+      document.getElementById('dataSourceMode').textContent = dataSourceState.catalog?.mode || 'local-control-plane';
+      document.getElementById('dataSourceCount').textContent = `${sources.length} 个`;
+      document.getElementById('navDataSourceCount').textContent = sources.length || '-';
+      document.getElementById('dataSourceMeta').textContent = selected
+        ? `当前：${selected.displayName || selected.id} / ${selected.database || '-'}`
+        : `${selectedWorkspace()?.displayName || '当前业务域'} 尚未绑定数据源`;
+      document.getElementById('dataSourceList').innerHTML = sources.map(source => `
+        <button class="item-card ${source.id === dataSourceState.selectedId ? 'active' : ''}" data-source-id="${escapeHtml(source.id)}">
+          <strong>${escapeHtml(source.displayName || source.id)}</strong>
+          <span>${escapeHtml(source.type || 'mysql')} · ${escapeHtml(source.host || '-')}:${escapeHtml(source.port || '-')} / ${escapeHtml(source.database || '-')}</span>
+          <span>${escapeHtml(source.passwordConfigured ? '已配置密码' : '未配置密码')} · ${escapeHtml(source.status || '-')}</span>
+        </button>
+      `).join('') || '<div class="empty">当前业务域尚未绑定数据源。保存一个 MySQL 连接后开始探查源表。</div>';
+      document.querySelectorAll('[data-source-id]').forEach(button => {
+        button.addEventListener('click', () => selectDataSource(button.dataset.sourceId));
+      });
+      fillDataSourceForm(selected);
+      updateWorkbenchSummary();
+    }
+
+    function workspaceDataSources() {
+      const workspaceId = selectedWorkspace()?.id || platformState.selectedWorkspaceId || platformState.activeWorkspaceId || '';
+      const sources = dataSourceState.catalog?.dataSources || [];
+      return sources.filter(source => !workspaceId || String(source.workspaceId || '') === workspaceId);
+    }
+
+    function selectedDataSource() {
+      const sources = workspaceDataSources();
+      return sources.find(source => source.id === dataSourceState.selectedId) || sources[0] || null;
+    }
+
+    function fillDataSourceForm(source) {
+      if (!source) {
+        document.getElementById('dataSourceId').value = '';
+        document.getElementById('dataSourceName').value = '';
+        document.getElementById('dataSourceHost').value = 'localhost';
+        document.getElementById('dataSourcePort').value = '3306';
+        document.getElementById('dataSourceDatabase').value = '';
+        document.getElementById('dataSourceUser').value = 'root';
+        document.getElementById('dataSourcePassword').value = '';
+        document.getElementById('dataSourceJdbcUrl').value = '';
+        document.getElementById('dataSourceWorkspaceId').value = selectedWorkspace()?.id || platformState.activeWorkspaceId || 'procurement_supply_chain';
+        document.getElementById('dataSourceDescription').value = '';
+        return;
+      }
+      document.getElementById('dataSourceId').value = source.id || '';
+      document.getElementById('dataSourceName').value = source.displayName || '';
+      document.getElementById('dataSourceType').value = source.type || 'mysql';
+      document.getElementById('dataSourceHost').value = source.host || 'localhost';
+      document.getElementById('dataSourcePort').value = source.port || 3306;
+      document.getElementById('dataSourceDatabase').value = source.database || '';
+      document.getElementById('dataSourceUser').value = source.user || 'root';
+      document.getElementById('dataSourcePassword').value = '';
+      document.getElementById('dataSourceJdbcUrl').value = source.jdbcUrlConfigured ? '已保存自定义 JDBC URL，留空沿用' : '';
+      document.getElementById('dataSourceWorkspaceId').value = source.workspaceId || platformState.activeWorkspaceId || '';
+      document.getElementById('dataSourceDescription').value = source.description || '';
+    }
+
+    function selectDataSource(id) {
+      dataSourceState.selectedId = id;
+      dataSourceState.selectedTable = null;
+      dataSourceState.tables = [];
+      dataSourceState.schema = null;
+      dataSourceState.profile = null;
+      dataSourceState.sample = null;
+      renderDataSourceConsole();
+      document.getElementById('sourceTables').innerHTML = '<div class="empty">点击“读取源表”后展示。</div>';
+      document.getElementById('sourceSchema').innerHTML = '<div class="empty">选择源表后展示字段。</div>';
+      document.getElementById('sourceProfile').innerHTML = '<div class="empty">点击“字段画像”后展示主键、枚举和空值率建议。</div>';
+      document.getElementById('sourceSample').innerHTML = '<div class="empty">选择源表后展示样例。</div>';
+      document.getElementById('sourceTableCount').textContent = '-';
+      document.getElementById('selectedSourceTableTitle').textContent = '源表详情';
+      document.getElementById('selectedSourceTableMeta').textContent = '尚未选择源表';
+    }
+
+    function collectDataSourcePayload() {
+      const payload = {
+        id: document.getElementById('dataSourceId').value.trim(),
+        displayName: document.getElementById('dataSourceName').value.trim(),
+        type: document.getElementById('dataSourceType').value,
+        host: document.getElementById('dataSourceHost').value.trim(),
+        port: Number(document.getElementById('dataSourcePort').value || 3306),
+        database: document.getElementById('dataSourceDatabase').value.trim(),
+        user: document.getElementById('dataSourceUser').value.trim(),
+        workspaceId: document.getElementById('dataSourceWorkspaceId').value.trim(),
+        description: document.getElementById('dataSourceDescription').value.trim()
+      };
+      const password = document.getElementById('dataSourcePassword').value;
+      const jdbcUrl = document.getElementById('dataSourceJdbcUrl').value.trim();
+      if (password) payload.password = password;
+      if (jdbcUrl && !jdbcUrl.startsWith('已保存')) payload.jdbcUrl = jdbcUrl;
+      return payload;
+    }
+
+    async function saveDataSourceFromForm() {
+      const target = document.getElementById('dataSourceTestState');
+      target.textContent = '正在保存数据源...';
+      try {
+        const response = await fetch('/api/data-sources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(collectDataSourcePayload())
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        const source = JSON.parse(text);
+        dataSourceState.selectedId = source.id;
+        target.innerHTML = `<div class="data-row"><div><strong>保存成功</strong><span>${escapeHtml(source.displayName || source.id)} 已写入本地控制面配置。</span></div><span class="badge ok">Saved</span></div>`;
+        await loadDataSources();
+      } catch (error) {
+        target.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    async function testSelectedDataSource() {
+      const source = selectedDataSource();
+      if (!source) return;
+      const target = document.getElementById('dataSourceTestState');
+      target.textContent = '正在测试连接...';
+      try {
+        const response = await fetch(`/api/data-sources/${encodeURIComponent(source.id)}/test`, { method: 'POST' });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        const data = JSON.parse(text);
+        const ok = data.status === 'ok';
+        target.innerHTML = `
+          <div class="data-row">
+            <div><strong>${escapeHtml(ok ? '连接成功' : '连接失败')}</strong><span>${escapeHtml(data.message || '')} ${escapeHtml(data.databaseProduct || '')} ${escapeHtml(data.databaseVersion || '')}</span></div>
+            <span class="badge ${ok ? 'ok' : 'danger'}">${escapeHtml(data.latencyMs ?? '-')}ms</span>
+          </div>`;
+      } catch (error) {
+        target.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    async function loadSourceTables() {
+      const source = selectedDataSource();
+      if (!source) return;
+      document.getElementById('sourceTables').innerHTML = '<div class="empty">正在读取源表...</div>';
+      try {
+        const response = await fetch(`/api/data-sources/${encodeURIComponent(source.id)}/tables`);
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        const data = JSON.parse(text);
+        dataSourceState.tables = Array.isArray(data.tables) ? data.tables : [];
+        renderSourceTables();
+      } catch (error) {
+        document.getElementById('sourceTables').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function renderSourceTables() {
+      const tables = dataSourceState.tables || [];
+      document.getElementById('sourceTableCount').textContent = tables.length || '-';
+      document.getElementById('sourceTables').innerHTML = tables.map(table => `
+        <button class="data-row ${table.name === dataSourceState.selectedTable ? 'active' : ''}" data-source-table="${escapeHtml(table.name)}">
+          <div><strong>${escapeHtml(table.name)}</strong><span>${escapeHtml(table.type || 'TABLE')} · 估算 ${escapeHtml(table.estimatedRows ?? '-')} 行 ${table.comment ? '· ' + escapeHtml(table.comment) : ''}</span></div>
+          <span class="badge info">Schema</span>
+        </button>
+      `).join('') || '<div class="empty">该数据源没有可读取的源表。</div>';
+      document.querySelectorAll('[data-source-table]').forEach(button => {
+        button.addEventListener('click', () => selectSourceTable(button.dataset.sourceTable));
+      });
+    }
+
+    async function selectSourceTable(table) {
+      dataSourceState.selectedTable = table;
+      dataSourceState.profile = null;
+      renderSourceTables();
+      document.getElementById('selectedSourceTableTitle').textContent = table;
+      document.getElementById('selectedSourceTableMeta').textContent = '正在读取字段结构和样例数据...';
+      document.getElementById('sourceProfile').innerHTML = '<div class="empty">点击“字段画像”后展示主键、枚举和空值率建议。</div>';
+      await Promise.all([loadTableSchema(table), loadTableSample(table)]);
+    }
+
+    async function loadTableSchema(table = dataSourceState.selectedTable) {
+      const source = selectedDataSource();
+      if (!source || !table) return;
+      document.getElementById('sourceSchema').innerHTML = '<div class="empty">正在读取字段...</div>';
+      try {
+        const response = await fetch(`/api/data-sources/${encodeURIComponent(source.id)}/tables/${encodeURIComponent(table)}/schema`);
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        dataSourceState.schema = JSON.parse(text);
+        renderSourceSchema();
+      } catch (error) {
+        document.getElementById('sourceSchema').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    async function loadTableSample(table = dataSourceState.selectedTable) {
+      const source = selectedDataSource();
+      if (!source || !table) return;
+      document.getElementById('sourceSample').innerHTML = '<div class="empty">正在读取样例...</div>';
+      try {
+        const response = await fetch(`/api/data-sources/${encodeURIComponent(source.id)}/tables/${encodeURIComponent(table)}/sample?limit=20`);
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        dataSourceState.sample = JSON.parse(text);
+        renderSourceSample();
+      } catch (error) {
+        document.getElementById('sourceSample').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    async function loadTableProfile(table = dataSourceState.selectedTable) {
+      const source = selectedDataSource();
+      if (!source || !table) {
+        alert('请先选择数据源和源表。');
+        return;
+      }
+      document.getElementById('sourceProfile').innerHTML = '<div class="empty">正在计算字段画像...</div>';
+      try {
+        const response = await fetch(`/api/data-sources/${encodeURIComponent(source.id)}/tables/${encodeURIComponent(table)}/profile`);
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        dataSourceState.profile = JSON.parse(text);
+        renderSourceProfile();
+      } catch (error) {
+        document.getElementById('sourceProfile').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function renderSourceProfile() {
+      const profile = dataSourceState.profile;
+      const columns = profile?.columns || [];
+      const rows = columns.map(column => ({
+        字段: column.name,
+        空值率: `${Math.round(Number(column.nullRate || 0) * 10000) / 100}%`,
+        唯一值: column.distinctCount ?? '-',
+        主键候选: column.primaryKeyCandidate ? '是' : '',
+        枚举候选: column.enumCandidate ? '是' : '',
+        热门值: (column.topValues || []).map(item => `${item.value}(${item.hits})`).join('、')
+      }));
+      document.getElementById('sourceProfile').innerHTML = `
+        <div class="data-list">
+          <div class="data-row">
+            <div><strong>${escapeHtml(profile?.table || dataSourceState.selectedTable || '-')} 字段画像</strong><span>${escapeHtml(profile?.rowCount ?? 0)} 行，主键候选：${escapeHtml((profile?.primaryKeyCandidates || []).join('、') || '-')}。</span></div>
+            <span class="badge info">Profile</span>
+          </div>
+          ${renderObjectRows(rows, '暂无字段画像。')}
+        </div>
+      `;
+    }
+
+    async function generateObjectFromSelectedTable() {
+      const workspace = selectedWorkspace();
+      const source = selectedDataSource();
+      const table = dataSourceState.selectedTable;
+      if (!workspaceIsEditable(workspace)) {
+        alert('请先创建或选择一个可编辑草稿业务域。');
+        return;
+      }
+      if (!source || !table) {
+        alert('请先选择数据源和源表。');
+        return;
+      }
+      const profilePk = (dataSourceState.profile?.primaryKeyCandidates || [])[0] || '';
+      const schemaPk = (dataSourceState.schema?.columns || []).find(column => column.key === 'PRI')?.name || '';
+      const payload = {
+        dataSourceId: source.id,
+        table,
+        primaryKey: profilePk || schemaPk
+      };
+      document.getElementById('sourceProfile').innerHTML = '<div class="empty">正在生成对象模型草稿...</div>';
+      try {
+        const data = await postJson(`/api/workspaces/${encodeURIComponent(workspace.id)}/objects/from-table`, payload);
+        const generated = (data.modelObjects || []).find(object => object.source === table) || (data.modelObjects || []).at(-1);
+        if (generated?.id) adminState.selectedObject = generated.id;
+        await loadWorkspaces();
+        switchWorkspace('governance');
+        switchAdminView('ontology');
+        if (generated?.id) showTemplateObjectDetail(generated.id);
+        setText('builderState', `Generated ${generated?.id || 'object'}`);
+      } catch (error) {
+        document.getElementById('sourceProfile').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function renderSourceSchema() {
+      const schema = dataSourceState.schema;
+      const columns = schema?.columns || [];
+      document.getElementById('selectedSourceTableMeta').textContent = `${columns.length} 个字段 / ${dataSourceState.sample?.rowCount ?? '-'} 行样例`;
+      document.getElementById('sourceSchema').innerHTML = renderObjectRows(columns.map(column => ({
+        字段: column.name,
+        类型: column.columnType || column.dataType,
+        可空: column.nullable ? '是' : '否',
+        键: column.key || '',
+        建议语义: column.suggestedSemanticType || ''
+      })), '暂无字段结构。');
+      const objectSourceInput = document.getElementById('objectModelSource');
+      const objectPropertiesInput = document.getElementById('objectModelProperties');
+      if (workspaceIsEditable() && dataSourceState.selectedTable && objectSourceInput && objectPropertiesInput) {
+        if (!objectSourceInput.value.trim()) {
+          objectSourceInput.value = dataSourceState.selectedTable;
+        }
+        if (!objectPropertiesInput.value.trim()) {
+          objectPropertiesInput.value = columns
+            .slice(0, 6)
+            .map(column => `${camelName(column.name)}:${column.name}:${propertyTypeFromColumn(column)}`)
+            .join('\n');
+        }
+        renderObjectModelDraftPreview();
+      }
+    }
+
+    function camelName(value) {
+      return String(value || '').toLowerCase().replace(/_([a-z0-9])/g, (_, char) => char.toUpperCase());
+    }
+
+    function propertyTypeFromColumn(column) {
+      const dataType = String(column?.dataType || '').toLowerCase();
+      if (dataType.includes('date') || dataType.includes('time')) return 'date';
+      if (dataType.includes('int')) return 'integer';
+      if (dataType.includes('decimal') || dataType.includes('double') || dataType.includes('float')) return 'decimal';
+      if (dataType.includes('bool')) return 'boolean';
+      return 'string';
+    }
+
+    function parseFieldMappingLine(line) {
+      const text = String(line || '').trim();
+      if (!text) return null;
+      const [left, right = ''] = text.includes('=') ? text.split('=', 2) : [text, ''];
+      const parts = (right ? `${left}:${right}` : text).split(':').map(item => item.trim());
+      return {
+        property: parts[0] || '',
+        column: parts[1] || parts[0] || '',
+        type: parts[2] || 'auto',
+        enumName: parts[3] || ''
+      };
+    }
+
+    function parseRelationMappingLine(line) {
+      const text = String(line || '').trim();
+      if (!text) return null;
+      const [name, rest = ''] = text.split('=', 2);
+      const [column = '', target = ''] = rest.split('->', 2);
+      return {
+        relation: name.trim(),
+        column: column.trim(),
+        target: target.trim(),
+        valid: Boolean(name && column && target)
+      };
+    }
+
+    function objectPropertiesFromForm() {
+      const input = document.getElementById('objectModelProperties');
+      if (!input) return [];
+      return splitLines(input.value)
+        .map(parseFieldMappingLine)
+        .filter(Boolean);
+    }
+
+    function objectRelationsFromForm() {
+      const input = document.getElementById('objectModelRelations');
+      if (!input) return [];
+      return splitLines(input.value)
+        .map(parseRelationMappingLine)
+        .filter(Boolean);
+    }
+
+    function renderObjectModelDraftPreview() {
+      const fieldPreview = document.getElementById('objectFieldPreview');
+      const relationPreview = document.getElementById('objectRelationPreview');
+      if (!fieldPreview || !relationPreview) return;
+      const fieldRows = objectPropertiesFromForm().map(row => ({
+        属性: row.property,
+        源字段: row.column,
+        类型: row.type,
+        字典: row.enumName || '-'
+      }));
+      const relationRows = objectRelationsFromForm().map(row => ({
+        关系: row.relation,
+        外键字段: row.column || '-',
+        目标对象: row.target || '-',
+        状态: row.valid ? '可解析' : '缺少 column->TargetObject'
+      }));
+      fieldPreview.innerHTML = renderObjectRows(fieldRows, '字段映射会在这里解析成对象属性。');
+      relationPreview.innerHTML = renderObjectRows(relationRows, '关系映射会在这里解析成对象关系。');
+    }
+
+    function fillObjectFieldsFromCurrentSchema() {
+      const columns = dataSourceState.schema?.columns || [];
+      const sourceInput = document.getElementById('objectModelSource');
+      const propertiesInput = document.getElementById('objectModelProperties');
+      if (!sourceInput || !propertiesInput) {
+        alert('请先打开“对象模型”模块中的对象配置表单。');
+        return;
+      }
+      if (!columns.length) {
+        alert('请先在“数据源接入”中选择一张源表。');
+        return;
+      }
+      if (dataSourceState.selectedTable) {
+        sourceInput.value = dataSourceState.selectedTable;
+      }
+      propertiesInput.value = columns
+        .map(column => `${camelName(column.name)}:${column.name}:${propertyTypeFromColumn(column)}`)
+        .join('\n');
+      renderObjectModelDraftPreview();
+      document.getElementById('builderState').textContent = `${columns.length} fields loaded`;
+    }
+
+    function clearObjectModelForm() {
+      ['objectModelId', 'objectModelName', 'objectModelSource', 'objectModelPrimaryKey', 'objectModelProperties', 'objectModelRelations'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) input.value = '';
+      });
+      renderObjectModelDraftPreview();
+    }
+
+    function renderSourceSample() {
+      const rows = dataSourceState.sample?.rows || [];
+      document.getElementById('selectedSourceTableMeta').textContent = `${dataSourceState.schema?.columnCount ?? '-'} 个字段 / ${rows.length} 行样例`;
+      document.getElementById('sourceSample').innerHTML = renderObjectRows(rows, '暂无样例数据。');
+    }
+
+    function renderObjectRows(rows, emptyText) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return `<div class="empty">${escapeHtml(emptyText)}</div>`;
+      }
+      const headers = Object.keys(rows[0]);
+      return renderMiniTable(headers, rows.map(row => headers.map(header => row[header])));
+    }
+
+    function workspaceChipLabel(workspace) {
+      if (workspaceIsRuntime(workspace)) return '运行中';
+      if (workspace?.runtimeStatus === 'published_current' || workspace?.status === '已发布运行域') return '已发布';
+      if (workspace?.templateRole === 'custom_workspace') return '草稿';
+      return '模板';
+    }
+
+    function workspaceCanDelete(workspace) {
+      return Boolean(
+        workspace?.templateRole === 'custom_workspace'
+        && workspace?.runtimeStatus === 'draft_model'
+        && workspace.id !== platformState.activeWorkspaceId
+      );
+    }
+
+    function renderBuilderForms() {
+      const workspace = selectedWorkspace();
+      const templates = platformState.workspaces.filter(item => item.templateRole !== 'custom_workspace');
+      const editable = Boolean(workspace?.editable && workspace.templateRole === 'custom_workspace');
+      document.getElementById('newWorkspaceTemplate').innerHTML = [
+        '<option value="">空白业务域</option>',
+        ...templates.map(item => `<option value="${escapeHtml(item.id)}" ${workspace?.id === item.id ? 'selected' : ''}>${escapeHtml(item.displayName)}</option>`)
+      ].join('');
+      document.getElementById('builderMeta').textContent = workspace
+        ? `当前选择：${workspace.displayName} / ${editable ? (workspaceIsRuntime(workspace) ? '运行域可继续迭代' : '可编辑草稿') : (workspaceIsRuntime(workspace) ? '运行域配置在治理页编辑' : '模板只读')}`
+        : '新建业务域、录入数据结构、创建对象模型';
+      document.getElementById('builderState').textContent = workspaceIsRuntime(workspace) ? 'Runtime' : (editable ? 'Editable' : 'Copy first');
+      ['saveDatasetButton', 'saveObjectModelButton', 'saveValueSetButton', 'newObjectModel', 'newValueSet', 'validateDraftButton', 'previewDraftButton', 'publishDraftButton'].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.disabled = !editable;
+      });
+      if (!editable) {
+        const datasetName = document.getElementById('datasetName');
+        const objectModelId = document.getElementById('objectModelId');
+        if (datasetName) datasetName.placeholder = '先创建或复制一个业务域';
+        if (objectModelId) objectModelId.placeholder = '先创建或复制一个业务域';
+      }
+      renderObjectModelDraftPreview();
+      renderWorkspaceDraftCatalogs(workspace);
+      updateWorkbenchSummary();
+    }
+
+    function renderWorkspaceDraftCatalogs(workspace = selectedWorkspace()) {
+      const editable = workspaceIsEditable(workspace);
+      const datasets = workspace?.datasets || [];
+      const datasetCatalog = document.getElementById('datasetCatalog');
+      if (datasetCatalog) {
+        datasetCatalog.innerHTML = datasets.length
+          ? datasets.map(dataset => `
+          <button class="item-card" data-builder-dataset="${escapeHtml(dataset.id)}">
+            <strong>${escapeHtml(dataset.name || dataset.id)}</strong>
+            <span>${escapeHtml(dataset.sourceType || 'sample')} · ${escapeHtml(dataset.fieldCount || 0)} 个字段</span>
+          </button>
+          `).join('')
+          : `<div class="empty">${editable ? '保存数据样例后会在这里出现。' : '复制为草稿业务域后可录入数据。'}</div>`;
+      }
+      document.querySelectorAll('[data-builder-dataset]').forEach(button => {
+        button.addEventListener('click', () => loadDatasetIntoBuilder(button.dataset.builderDataset));
+      });
+    }
+
+    function publishPayload() {
+      return {
+        dataSourceId: selectedDataSource()?.id || '',
+        asOf: new Date().toISOString().slice(0, 10)
+      };
+    }
+
+    async function validateDraft() {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) return;
+      const target = document.getElementById('draftValidationResult');
+      document.getElementById('publishState').textContent = '校验中...';
+      target.innerHTML = '<div class="empty">正在校验源表、主键、字段映射和对象模型...</div>';
+      try {
+        const data = await postJson(`/api/workspaces/${encodeURIComponent(workspace.id)}/draft/validate`, publishPayload());
+        renderDraftValidation(data);
+        document.getElementById('publishState').textContent = data.valid ? '校验通过' : '校验失败';
+      } catch (error) {
+        target.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+        document.getElementById('publishState').textContent = '校验失败';
+      }
+    }
+
+    async function previewDraft() {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) return;
+      const target = document.getElementById('draftPreviewResult');
+      document.getElementById('publishState').textContent = '预览中...';
+      target.innerHTML = '<div class="empty">正在生成发布预览...</div>';
+      try {
+        const data = await postJson(`/api/workspaces/${encodeURIComponent(workspace.id)}/draft/preview`, publishPayload());
+        renderDraftPreview(data);
+        document.getElementById('publishState').textContent = data.valid ? '可发布' : '需修正';
+      } catch (error) {
+        target.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+        document.getElementById('publishState').textContent = '预览失败';
+      }
+    }
+
+    async function publishDraft() {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) return;
+      const target = document.getElementById('draftPreviewResult');
+      document.getElementById('publishState').textContent = '发布中...';
+      document.getElementById('publishDraftButton').disabled = true;
+      target.innerHTML = '<div class="empty">正在运行 ETL、规则、本体生成、RDF 导出并刷新 RDF4J...</div>';
+      try {
+        const data = await postJson(`/api/workspaces/${encodeURIComponent(workspace.id)}/publish`, publishPayload());
+        document.getElementById('publishState').textContent = '发布成功';
+        renderPublishedRun(data);
+        platformState.selectedWorkspaceId = data.workspace?.id || workspace.id;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        await loadPublishRuns();
+        await checkHealth();
+      } catch (error) {
+        target.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+        document.getElementById('publishState').textContent = '发布失败';
+      } finally {
+        document.getElementById('publishDraftButton').disabled = !workspaceIsEditable(selectedWorkspace());
+      }
+    }
+
+    async function loadPublishRuns() {
+      const workspace = selectedWorkspace();
+      if (!workspace) return;
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace.id)}/publish-runs`);
+        if (!response.ok) throw new Error(await response.text());
+        platformState.publishRuns = await response.json();
+        renderPublishRuns();
+        renderSelectedWorkspaceDashboard();
+      } catch (error) {
+        document.getElementById('publishRunList').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    async function postJson(url, payload) {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {})
+      });
+      const text = await response.text();
+      if (!response.ok) {
+        let message = text;
+        try { message = JSON.parse(text).error || text; } catch (_) {}
+        throw new Error(message);
+      }
+      return text ? JSON.parse(text) : {};
+    }
+
+    function renderDraftValidation(data) {
+      const messages = [
+        ...(data.errors || []).map(message => ['danger', message]),
+        ...(data.warnings || []).map(message => ['warn', message])
+      ];
+      const messageHtml = messages.length
+        ? messages.map(([tone, message]) => `<div class="data-row"><div><strong>${tone === 'danger' ? '阻断' : '警告'}</strong><span>${escapeHtml(message)}</span></div><span class="badge ${tone}">${tone}</span></div>`).join('')
+        : '<div class="data-row"><div><strong>校验通过</strong><span>草稿可以进入发布预览。</span></div><span class="badge ok">valid</span></div>';
+      const objectRows = (data.objects || []).map(row => ({
+        对象: row.objectType,
+        源表: row.table,
+        主键: row.primaryKey,
+        字段: row.mappedFields,
+        关系: row.relations,
+        估算行数: row.estimatedRows
+      }));
+      document.getElementById('draftValidationResult').innerHTML = `
+        <div class="data-list">
+          ${messageHtml}
+          ${renderObjectRows(objectRows, '还没有可校验的对象模型。')}
+        </div>
+      `;
+    }
+
+    function renderDraftPreview(data) {
+      const objectRows = (data.objects || []).map(row => ({
+        对象: row.objectType,
+        源表: row.table,
+        主键: row.primaryKey,
+        字段映射: row.mappedFields,
+        预计对象: row.estimatedRows
+      }));
+      const generated = (data.willGenerate || []).map(item => `<span class="badge info">${escapeHtml(item)}</span>`).join('');
+      document.getElementById('draftPreviewResult').innerHTML = `
+        <div class="data-list">
+          <div class="data-row"><div><strong>${data.valid ? '预览可发布' : '预览有阻断项'}</strong><span>${escapeHtml(data.objectCount || 0)} 个对象类型，${escapeHtml(data.valueSetCount || 0)} 个业务字典。</span></div><span class="badge ${data.valid ? 'ok' : 'danger'}">${data.valid ? 'ready' : 'blocked'}</span></div>
+          <div class="action-row">${generated}</div>
+          ${renderObjectRows(objectRows, '还没有对象可发布。')}
+        </div>
+      `;
+    }
+
+    function renderPublishedRun(run) {
+      const artifacts = Object.entries(run.artifacts || {}).map(([name, path]) => [name, path]);
+      document.getElementById('draftPreviewResult').innerHTML = `
+        <div class="data-list">
+          <div class="data-row"><div><strong>${escapeHtml(run.runId)} 发布成功</strong><span>${escapeHtml(run.workspace?.displayName || run.workspaceId)} 已成为当前运行业务域，RDF4J 图谱版本 ${escapeHtml(run.graph?.versionId || run.runId)}。</span></div><span class="badge ok">active</span></div>
+          ${renderMiniTable(['产物', '路径'], artifacts)}
+        </div>
+      `;
+    }
+
+    function renderPublishRuns() {
+      const runs = platformState.publishRuns || [];
+      const target = document.getElementById('publishRunList');
+      if (!target) return;
+      target.innerHTML = runs.length
+        ? runs.slice(0, 5).map(run => `
+          <div class="audit-row">
+            <strong>${escapeHtml(run.runId)} · ${escapeHtml(run.status)}</strong>
+            <span>${escapeHtml(run.createdAt || '')}</span>
+            <span>${escapeHtml(run.runDir || '')}</span>
+          </div>
+        `).join('')
+        : '<div class="empty">暂无发布运行。</div>';
+      updateWorkbenchSummary();
+    }
+
+    function applyWorkspace(workspace) {
+      if (!workspace) return;
+      document.getElementById('currentWorkspaceName').textContent = workspace.displayName || '-';
+      document.getElementById('currentWorkspaceVersion').textContent = `${workspaceChipLabel(workspace)} · ${workspace.version || workspace.status || '-'}`;
+      document.getElementById('pageBadge').textContent = workspaceIsRuntime(workspace)
+        ? (workspace.version || 'Object Model')
+        : (workspaceIsEditable(workspace) ? 'Draft' : 'Template');
+    }
+
+    function selectedWorkspace() {
+      return platformState.workspaces.find(workspace => workspace.id === platformState.selectedWorkspaceId)
+        || platformState.workspaces.find(workspace => workspace.id === platformState.activeWorkspaceId)
+        || platformState.workspaces[0]
+        || null;
+    }
+
+    function workspaceIsRuntime(workspace = selectedWorkspace()) {
+      return Boolean(workspace?.canOpen && workspace.id === platformState.activeWorkspaceId);
+    }
+
+    function workspaceIsEditable(workspace = selectedWorkspace()) {
+      return Boolean(workspace?.editable && workspace.templateRole === 'custom_workspace');
+    }
+
+    function selectBusinessWorkspace(workspaceId) {
+      platformState.selectedWorkspaceId = workspaceId || platformState.activeWorkspaceId;
+      platformState.workspaceSwitcherOpen = false;
+      dataSourceState.selectedId = null;
+      dataSourceState.selectedTable = null;
+      dataSourceState.tables = [];
+      dataSourceState.schema = null;
+      dataSourceState.profile = null;
+      dataSourceState.sample = null;
+      adminState.selectedObject = null;
+      adminState.selectedRule = null;
+      adminState.selectedEnum = null;
+      renderWorkspaceCatalog();
+      if (dataSourceState.catalog) renderDataSourceConsole();
+      renderSelectedWorkspaceViews();
+      loadPublishRuns();
+      switchWorkspace('overview');
+    }
+
+    function renderSelectedWorkspaceDashboard() {
+      const workspace = selectedWorkspace();
+      if (!workspace) return;
+      if (workspaceIsRuntime(workspace) && workspace.id !== 'procurement_supply_chain') {
+        renderPublishedWorkspaceDashboard(workspace);
+      } else if (workspaceIsRuntime(workspace) && governanceState.dashboard) {
+        renderRuntimeDashboard(governanceState.dashboard);
+      } else {
+        renderTemplateDashboard(workspace);
+      }
+    }
+
+    function metricCard(metric) {
+      return `
+        <div class="metric ${escapeHtml(metric.tone || '')}">
+          <div class="metric-label">${escapeHtml(metric.label)}</div>
+          <div class="metric-value">${formatNumber(metric.value ?? '-')}</div>
+          <div class="metric-foot">${escapeHtml(metric.foot || '')}</div>
+        </div>
+      `;
+    }
+
+    function renderMetricGrid(metrics) {
+      document.getElementById('metricGrid').innerHTML = metrics.map(metricCard).join('');
+    }
+
+    function renderTemplateDashboard(workspace) {
+      renderMetricGrid([
+        { label: '发布状态', value: workspace.editable ? '草稿' : '模板', foot: workspace.status || '待启用', tone: 'warn' },
+        { label: '对象类型', value: workspace.objectTypeCount || 0, foot: '蓝图对象模型', tone: 'normal' },
+        { label: '规则样例', value: workspace.ruleCount || 0, foot: '待结构化发布', tone: 'normal' },
+        { label: '业务字典', value: workspace.valueSetCount || 0, foot: '待配置标准值', tone: 'normal' },
+        { label: '数据集', value: (workspace.datasets || []).length || 0, foot: 'Source Input', tone: 'warn' },
+        { label: '业务对象', value: '-', foot: '发布后生成', tone: 'normal' },
+        { label: '风险发现', value: '-', foot: '规则执行后生成', tone: 'normal' },
+        { label: '语义图谱', value: '-', foot: '发布后刷新', tone: 'normal' }
+      ]);
+      document.getElementById('overviewBlockingBadge').textContent = '模板待发布';
+      document.getElementById('navRiskCount').textContent = '-';
+      document.getElementById('navObjectCount').textContent = workspace.objectTypeCount || '-';
+      document.getElementById('navRuleCount').textContent = workspace.ruleCount || '-';
+      renderTemplateRisks(workspace);
+      renderRuleDistribution(Object.fromEntries((workspace.ruleBlueprints || []).map(rule => [rule.code, 0])));
+    }
+
+    function renderPublishedWorkspaceDashboard(workspace) {
+      const lastRun = (platformState.publishRuns || []).find(run => run.runId === workspace.lastPublishRunId)
+        || (platformState.publishRuns || [])[0]
+        || {};
+      const objectCount = lastRun.steps?.[0]?.output ? safeJson(lastRun.steps[0].output)?.objectCount : null;
+      const tripleCount = lastRun.steps?.[3]?.output ? safeJson(lastRun.steps[3].output)?.instanceTriples : null;
+      renderMetricGrid([
+        { label: '发布状态', value: '运行中', foot: workspace.version || workspace.lastPublishRunId || 'published', tone: 'normal' },
+        { label: '对象类型', value: workspace.objectTypeCount || 0, foot: '已发布对象模型', tone: 'normal' },
+        { label: '业务对象', value: objectCount ?? '-', foot: 'Mongo Foundry 对象', tone: 'normal' },
+        { label: 'RDF 三元组', value: tripleCount ?? '-', foot: '当前语义图谱', tone: 'normal' },
+        { label: '规则模型', value: workspace.ruleCount || 0, foot: '结构化规则', tone: 'warn' },
+        { label: '业务字典', value: workspace.valueSetCount || 0, foot: '标准值集', tone: 'normal' },
+        { label: '最近发布', value: workspace.lastPublishRunId || '-', foot: workspace.lastAsOf ? `业务日 ${workspace.lastAsOf}` : 'Publish Run', tone: 'normal' },
+        { label: '风险发现', value: '-', foot: '按发布规则生成', tone: 'warn' }
+      ]);
+      document.getElementById('overviewBlockingBadge').textContent = '自定义运行域';
+      document.getElementById('navRiskCount').textContent = '-';
+      document.getElementById('navObjectCount').textContent = workspace.objectTypeCount || '-';
+      document.getElementById('navRuleCount').textContent = workspace.ruleCount || '-';
+      renderTemplateRisks(workspace);
+      renderRuleDistribution(Object.fromEntries((workspace.ruleBlueprints || []).map(rule => [rule.code, 0])));
+    }
+
+    function safeJson(text) {
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function renderTemplateRisks(workspace) {
+      const rules = workspace.ruleBlueprints || [];
+      const editable = workspaceIsEditable(workspace);
+      document.getElementById('overviewRiskList').innerHTML = rules.length
+        ? rules.map(rule => `
+          <div class="data-row">
+            <div><strong>${escapeHtml(rule.code)} ${escapeHtml(rule.name)}</strong><span>${editable ? '草稿规则已保存到当前业务域，后续发布后可执行。' : '模板规则样例，复制工作空间并配置 conditionModel 后可执行。'}</span></div>
+            <span class="badge info">${escapeHtml(rule.status || (editable ? 'Draft' : 'template'))}</span>
+          </div>
+        `).join('')
+        : '<div class="empty">该模板还没有规则样例。</div>';
+    }
+
+    function renderSelectedWorkspaceViews() {
+      renderOntologyObjects();
+      renderEnumGrid();
+      renderRules();
+      renderRuleDistribution(governanceState.dashboard?.findingsByRule || {});
+      if (governanceState.graph) renderOntologyGraph(governanceState.graph);
+      if (!workspaceIsRuntime()) renderTemplateFindingNotice();
+    }
+
+    async function createWorkspaceFromForm() {
+      const payload = {
+        id: document.getElementById('newWorkspaceId').value.trim(),
+        displayName: document.getElementById('newWorkspaceName').value.trim(),
+        templateId: document.getElementById('newWorkspaceTemplate').value,
+        description: document.getElementById('newWorkspaceDescription').value.trim()
+      };
+      if (!payload.displayName) {
+        alert('请输入业务域名称。');
+        return;
+      }
+      document.getElementById('builderState').textContent = 'Creating...';
+      try {
+        const response = await fetch('/api/workspaces', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        const workspace = JSON.parse(text);
+        platformState.selectedWorkspaceId = workspace.id;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        document.getElementById('builderState').textContent = 'Created';
+      } catch (error) {
+        document.getElementById('builderState').textContent = 'Failed';
+        alert(error.message);
+      }
+    }
+
+    async function deleteWorkspace(workspaceId) {
+      const workspace = platformState.workspaces.find(item => item.id === workspaceId);
+      if (!workspaceCanDelete(workspace)) {
+        alert('只能删除尚未发布的草稿业务域。');
+        return;
+      }
+      const confirmation = prompt(`删除草稿业务域「${workspace.displayName || workspace.id}」会移除建模台里的对象、字典和规则草稿。\n请输入业务域 ID 确认删除：${workspace.id}`);
+      if (confirmation !== workspace.id) {
+        if (confirmation !== null) alert('业务域 ID 输入不匹配，已取消删除。');
+        return;
+      }
+      document.getElementById('builderState').textContent = 'Deleting workspace...';
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}?confirm=${encodeURIComponent(confirmation)}`, { method: 'DELETE' });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        if (platformState.selectedWorkspaceId === workspaceId) {
+          platformState.selectedWorkspaceId = platformState.activeWorkspaceId;
+        }
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        document.getElementById('builderState').textContent = 'Workspace deleted';
+      } catch (error) {
+        document.getElementById('builderState').textContent = 'Delete failed';
+        alert(error.message);
+      }
+    }
+
+    async function resetWorkspaceDraft(workspaceId) {
+      const workspace = platformState.workspaces.find(item => item.id === workspaceId);
+      if (!workspaceIsEditable(workspace)) {
+        alert('只能清空可编辑草稿业务域。');
+        return;
+      }
+      const confirmed = confirm(`清空「${workspace.displayName || workspace.id}」的对象、数据集、业务字典和规则草稿？数据源连接会保留。`);
+      if (!confirmed) return;
+      setText('builderState', 'Resetting draft...');
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/draft/reset`, { method: 'POST' });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.selectedObject = null;
+        adminState.selectedRule = null;
+        adminState.selectedEnum = null;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        setText('builderState', 'Draft reset');
+      } catch (error) {
+        setText('builderState', 'Reset failed');
+        alert(error.message);
+      }
+    }
+
+    async function saveDatasetFromForm() {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) {
+        alert('请先创建或复制一个可编辑业务域。');
+        return;
+      }
+      const payload = {
+        name: document.getElementById('datasetName').value.trim(),
+        sourceType: document.getElementById('datasetSourceType').value,
+        sampleText: document.getElementById('datasetSample').value
+      };
+      if (!payload.name) {
+        alert('请输入数据集名称。');
+        return;
+      }
+      document.getElementById('builderState').textContent = 'Saving dataset...';
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace.id)}/datasets`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        document.getElementById('builderState').textContent = 'Dataset saved';
+      } catch (error) {
+        document.getElementById('builderState').textContent = 'Failed';
+        alert(error.message);
+      }
+    }
+
+    async function saveObjectModelFromForm() {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) {
+        alert('请先创建或复制一个可编辑业务域。');
+        return;
+      }
+      const objectIdInput = document.getElementById('objectModelId');
+      if (!objectIdInput) {
+        alert('请先打开对象模型配置表单。');
+        return;
+      }
+      const objectId = objectIdInput.value.trim();
+      if (!objectId) {
+        alert('请输入对象类型 ID。');
+        return;
+      }
+      const payload = {
+        id: objectId,
+        displayName: document.getElementById('objectModelName').value.trim() || objectId,
+        source: document.getElementById('objectModelSource').value.trim(),
+        primaryKey: document.getElementById('objectModelPrimaryKey')?.value.trim() || '',
+        properties: splitLines(document.getElementById('objectModelProperties').value),
+        relations: splitLines(document.getElementById('objectModelRelations').value)
+      };
+      setText('builderState', 'Saving object...');
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace.id)}/objects/${encodeURIComponent(objectId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.selectedObject = objectId;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        showTemplateObjectDetail(objectId);
+        setText('builderState', 'Object saved');
+      } catch (error) {
+        setText('builderState', 'Failed');
+        alert(error.message);
+      }
+    }
+
+    async function deleteObjectModelFromForm() {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) {
+        alert('请先选择一个可编辑草稿业务域。');
+        return;
+      }
+      const objectId = document.getElementById('objectModelId')?.value.trim();
+      if (!objectId) {
+        alert('请先打开要删除的对象类型。');
+        return;
+      }
+      const confirmed = confirm(`删除对象类型「${objectId}」及指向它的关系？`);
+      if (!confirmed) return;
+      setText('adminSaveState', '删除中...');
+      setText('builderState', 'Deleting object...');
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace.id)}/objects/${encodeURIComponent(objectId)}`, {
+          method: 'DELETE'
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.selectedObject = null;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        setText('adminSaveState', '已删除');
+        setText('builderState', 'Object deleted');
+      } catch (error) {
+        setText('adminSaveState', '删除失败');
+        setText('builderState', 'Delete failed');
+        alert(error.message);
+      }
+    }
+
+    async function saveValueSetFromForm() {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) {
+        alert('请先创建或复制一个可编辑业务域。');
+        return;
+      }
+      const idInput = document.getElementById('valueSetId');
+      const nameInput = document.getElementById('valueSetName');
+      const valuesInput = document.getElementById('valueSetValues');
+      if (!idInput || !nameInput || !valuesInput) {
+        alert('请先打开业务字典配置表单。');
+        return;
+      }
+      const id = idInput.value.trim();
+      const name = nameInput.value.trim();
+      if (!id && !name) {
+        alert('请输入业务字典名称或 ID。');
+        return;
+      }
+      const payload = {
+        id,
+        name: name || id,
+        values: parseValueSetValues(valuesInput.value)
+      };
+      setText('builderState', 'Saving value set...');
+      try {
+        const response = await fetch(id
+          ? `/api/workspaces/${encodeURIComponent(workspace.id)}/value-sets/${encodeURIComponent(id)}`
+          : `/api/workspaces/${encodeURIComponent(workspace.id)}/value-sets`, {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        const updatedWorkspace = JSON.parse(text);
+        const savedValueSets = updatedWorkspace.valueSets || [];
+        let savedId = id;
+        if (!id && savedValueSets.length) {
+          savedId = savedValueSets[savedValueSets.length - 1].id || '';
+          idInput.value = savedId;
+        }
+        adminState.selectedEnum = savedId || adminState.selectedEnum;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        if (savedId) showWorkspaceValueSetDetail(savedId);
+        setText('builderState', 'Value set saved');
+      } catch (error) {
+        setText('builderState', 'Failed');
+        alert(error.message);
+      }
+    }
+
+    async function deleteValueSetFromForm() {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) {
+        alert('请先选择一个可编辑草稿业务域。');
+        return;
+      }
+      const id = document.getElementById('valueSetId')?.value.trim();
+      if (!id) {
+        alert('请先打开要删除的业务字典。');
+        return;
+      }
+      const confirmed = confirm(`删除业务字典「${id}」？`);
+      if (!confirmed) return;
+      document.getElementById('adminSaveState').textContent = '删除中...';
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace.id)}/value-sets/${encodeURIComponent(id)}`, {
+          method: 'DELETE'
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.selectedEnum = null;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        document.getElementById('adminSaveState').textContent = '已删除';
+      } catch (error) {
+        document.getElementById('adminSaveState').textContent = '删除失败';
+        alert(error.message);
+      }
+    }
+
+    function splitLines(value) {
+      return String(value || '').split(/\r?\n|,/).map(item => item.trim()).filter(Boolean);
+    }
+
+    function parseValueSetValues(value) {
+      const text = String(value || '').trim();
+      if (!text) return {};
+      if (text.startsWith('{')) {
+        return JSON.parse(text);
+      }
+      return text.split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .reduce((result, line) => {
+          const parts = line.split(/\s*(?:=|:|,|\t)\s*/);
+          if (parts[0] && parts[1]) result[parts[0]] = parts.slice(1).join('_');
+          return result;
+        }, {});
+    }
+
+    function valueSetLines(values) {
+      return Object.entries(values || {}).map(([label, code]) => `${label}=${code}`).join('\n');
+    }
+
+    function conditionModelFromValues(field, op, value, logic = 'all') {
+      const group = logic === 'any' ? 'any' : 'all';
+      if (!field) return { [group]: [] };
+      const leaf = { field, op };
+      if (!['empty', 'present'].includes(op)) {
+        leaf.value = typedConditionValue(value);
+      }
+      return { [group]: [leaf] };
+    }
+
+    function typedConditionValue(value) {
+      if (value === '') return '';
+      const number = Number(value);
+      return Number.isFinite(number) && /^-?\d+(\.\d+)?$/.test(value) ? number : value;
+    }
+
+    function firstConditionLeaf(rule) {
+      const model = rule?.conditionModel || {};
+      const rows = Array.isArray(model.all) ? model.all : (Array.isArray(model.any) ? model.any : []);
+      return rows.find(item => item && item.field) || {};
+    }
+
+    function firstConditionLogic(rule) {
+      return Array.isArray(rule?.conditionModel?.any) ? 'any' : 'all';
+    }
+
+    function loadDatasetIntoBuilder(datasetId) {
+      const dataset = (selectedWorkspace()?.datasets || []).find(item => item.id === datasetId);
+      if (!dataset) return;
+      document.getElementById('datasetName').value = dataset.name || dataset.id || '';
+      document.getElementById('datasetSourceType').value = dataset.sourceType || 'json';
+      document.getElementById('datasetSample').value = dataset.sampleText || '';
+      const objectSourceInput = document.getElementById('objectModelSource');
+      const objectPropertiesInput = document.getElementById('objectModelProperties');
+      if (objectSourceInput) objectSourceInput.value = dataset.name || dataset.id || '';
+      const fields = (dataset.fields || []).map(field => field.name).filter(Boolean);
+      if (fields.length && objectPropertiesInput && !objectPropertiesInput.value.trim()) {
+        objectPropertiesInput.value = fields.join('\n');
+      }
+      renderObjectModelDraftPreview();
+      setText('builderState', `${fields.length} fields loaded`);
+    }
+
+    function renderTemplateFindingNotice() {
+      const target = document.getElementById('findingList');
+      const board = document.getElementById('ruleFindingBoard');
+      const html = '<div class="empty">当前业务域还没有发布运行。完成数据集、对象模型、规则配置并发布后，会在这里生成风险发现。</div>';
+      if (target) target.innerHTML = html;
+      if (board) board.innerHTML = html;
+    }
+
     async function checkHealth() {
       try {
         const response = await fetch('/api/health');
@@ -3327,14 +5301,9 @@ LIMIT 50`
         if (!response.ok) return;
         const data = await response.json();
         if (!Array.isArray(data.providers) || data.providers.length === 0) return;
-        providerEl.innerHTML = data.providers
-          .map(provider => {
-            const selected = provider.provider === data.defaultProvider ? ' selected' : '';
-            const label = `${provider.displayName || provider.provider} / ${provider.model || ''}`;
-            return `<option value="${escapeHtml(provider.provider)}"${selected}>${escapeHtml(label)}</option>`;
-          })
-          .join('');
-        document.getElementById('modelState').textContent = `${data.providers.length} 个模型提供方`;
+        const provider = data.providers.find(item => item.provider === 'bailian') || data.providers[0];
+        providerEl.value = 'bailian';
+        document.getElementById('modelState').textContent = `${provider.displayName || '百炼'} / ${provider.model || ''}`;
       } catch (_) {
         document.getElementById('modelState').textContent = '模型配置未加载';
       }
@@ -3352,20 +5321,25 @@ LIMIT 50`
     }
 
     function renderDashboardSummary(data) {
+      if (data.workspace && !platformState.activeWorkspaceId) {
+        platformState.activeWorkspaceId = data.workspace.id || platformState.activeWorkspaceId;
+        platformState.selectedWorkspaceId = platformState.selectedWorkspaceId || platformState.activeWorkspaceId;
+      }
+      renderSelectedWorkspaceDashboard();
+    }
+
+    function renderRuntimeDashboard(data) {
       const counts = data.counts || {};
-      const idMap = {
-        foundryObjects: 'metricFoundryObjects',
-        rdfTriples: 'metricRdfTriples',
-        purchaseOrders: 'metricPurchaseOrders',
-        suppliers: 'metricSuppliers',
-        ruleFindings: 'metricRuleFindings',
-        blockingFindings: 'metricBlockingFindings',
-        overdueDeliveries: 'metricOverdueDeliveries',
-        settlementRisks: 'metricSettlementRisks'
-      };
-      Object.entries(idMap).forEach(([key, id]) => {
-        document.getElementById(id).textContent = formatNumber(counts[key] ?? 0);
-      });
+      renderMetricGrid(data.metrics || [
+        { label: 'Blocking 风险', value: counts.blockingFindings || 0, foot: '需立即处理', tone: 'risk' },
+        { label: '风险发现', value: counts.ruleFindings || 0, foot: '规则命中事实', tone: 'warn' },
+        { label: '采购订单', value: counts.purchaseOrders || 0, foot: 'PurchaseOrder', tone: 'normal' },
+        { label: '供应商', value: counts.suppliers || 0, foot: 'Supplier', tone: 'normal' },
+        { label: '业务对象', value: counts.foundryObjects || 0, foot: '对象层治理规模', tone: 'normal' },
+        { label: 'RDF 三元组', value: counts.rdfTriples || 0, foot: '实例图谱', tone: 'normal' },
+        { label: '超期交付', value: counts.overdueDeliveries || 0, foot: 'Delivery overdue', tone: 'warn' },
+        { label: '结算前置异常', value: counts.settlementRisks || 0, foot: 'R008', tone: 'risk' }
+      ]);
       document.getElementById('overviewBlockingBadge').textContent = `${formatNumber(counts.blockingFindings ?? 0)} Blocking`;
       document.getElementById('navRiskCount').textContent = counts.blockingFindings ?? '-';
       document.getElementById('navObjectCount').textContent = counts.ontologyClasses ?? '-';
@@ -3390,6 +5364,14 @@ LIMIT 50`
     }
 
     function renderRuleDistribution(byRule) {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsRuntime(workspace)) {
+        const rules = workspace?.ruleBlueprints || [];
+        document.getElementById('ruleDistribution').innerHTML = rules.length
+          ? rules.map(rule => `<div class="item-card"><strong>模板</strong><span>${escapeHtml(rule.code)} ${escapeHtml(rule.name)}</span></div>`).join('')
+          : '<div class="item-card"><strong>0</strong><span>暂无规则样例</span></div>';
+        return;
+      }
       const entries = Object.entries(byRule);
       document.getElementById('ruleDistribution').innerHTML = entries.length
         ? entries.map(([code, value]) => `<div class="item-card"><strong>${formatNumber(value)}</strong><span>${escapeHtml(ruleDisplayName(code))}</span></div>`).join('')
@@ -3397,6 +5379,8 @@ LIMIT 50`
     }
 
     function ruleDisplayName(code) {
+      const templateRule = (selectedWorkspace()?.ruleBlueprints || []).find(item => item.code === code);
+      if (templateRule) return `${templateRule.code} ${templateRule.name || ''}`;
       const rule = (adminState.decisionModels?.rules || []).find(item => item.code === code);
       return rule ? `${code} ${rule.name || ''}` : code;
     }
@@ -3450,7 +5434,18 @@ LIMIT 50`
       document.getElementById('governanceTabs').hidden = !['ontology', 'graph', 'enums'].includes(view);
       document.getElementById('adminSaveState').textContent = view === 'rules' ? '可编辑' : '只读';
       if (view === 'ontology') {
-        adminState.selectedObject ? showObjectDetail(adminState.selectedObject) : renderOntologyObjects();
+        const workspace = selectedWorkspace();
+        if (!workspaceIsRuntime(workspace)) {
+          const hasSelectedObject = (workspace?.modelObjects || []).some(object => object.id === adminState.selectedObject);
+          if (hasSelectedObject) {
+            showTemplateObjectDetail(adminState.selectedObject);
+          } else {
+            adminState.selectedObject = null;
+            renderTemplateObjects(workspace);
+          }
+        } else {
+          adminState.selectedObject ? showObjectDetail(adminState.selectedObject) : renderOntologyObjects();
+        }
       }
       if (view === 'graph') {
         if (governanceState.graph) renderOntologyGraph(governanceState.graph);
@@ -3460,14 +5455,24 @@ LIMIT 50`
         if (adminState.selectedEnum) {
           showEnumDetail(adminState.selectedEnum);
         } else {
-          document.getElementById('adminDetailTitle').textContent = '枚举详情';
-          document.getElementById('adminSaveState').textContent = '请选择枚举';
-          document.getElementById('adminDetail').innerHTML = '<div class="empty">请选择一个枚举项后编辑映射。</div>';
+          document.getElementById('adminDetailTitle').textContent = '业务字典详情';
+          document.getElementById('adminSaveState').textContent = '请选择字典';
+          document.getElementById('adminDetail').innerHTML = '<div class="empty">请选择一个业务字典后编辑映射。</div>';
         }
       }
       if (view === 'rules') {
-        renderRules();
-        if (adminState.selectedRule) showRuleDetail(adminState.selectedRule);
+        const workspace = selectedWorkspace();
+        if (!workspaceIsRuntime(workspace)) {
+          const hasSelectedRule = (workspace?.ruleBlueprints || []).some(rule => rule.code === adminState.selectedRule);
+          if (!hasSelectedRule) adminState.selectedRule = null;
+          renderWorkspaceRules(workspace);
+          if (hasSelectedRule) {
+            showWorkspaceRuleDetail(adminState.selectedRule);
+          }
+        } else {
+          renderRules();
+          if (adminState.selectedRule) showRuleDetail(adminState.selectedRule);
+        }
       }
       if (view === 'findings') {
         loadRuleFindings();
@@ -3493,6 +5498,10 @@ LIMIT 50`
     }
 
     function renderOntologyGraph(graph) {
+      if (!workspaceIsRuntime()) {
+        renderTemplateGraph(selectedWorkspace());
+        return;
+      }
       const nodes = graph?.nodes || [];
       const edges = graph?.edges || [];
       document.getElementById('graphMeta').textContent = `${nodes.length} 类 / ${edges.length} 条关系`;
@@ -3506,27 +5515,131 @@ LIMIT 50`
       document.getElementById('ontologyGraph').innerHTML = `<div class="graph-nodes">${nodeHtml}</div><div class="graph-edges">${edgeHtml || '<div class="empty">暂无对象关系。</div>'}</div>`;
     }
 
+    function renderTemplateGraph(workspace) {
+      const objects = workspace?.modelObjects || [];
+      const relationRows = objects.flatMap(obj => (obj.relations || []).map(relation => ({
+        source: obj.id,
+        relation
+      })));
+      document.getElementById('graphMeta').textContent = `${objects.length} 个模板对象 / ${relationRows.length} 个关系槽位`;
+      document.getElementById('graphCount').textContent = relationRows.length || '-';
+      const nodeHtml = objects.map(node => `
+        <div class="graph-node"><strong>${escapeHtml(node.displayName || node.id)}</strong><span>${escapeHtml(node.id)} · ${(node.properties || []).length} 字段 · ${(node.relations || []).length} 关系</span></div>
+      `).join('');
+      const edgeHtml = relationRows.map(edge => `
+        <div class="graph-edge"><span>${escapeHtml(edge.source)}</span><strong>${escapeHtml(edge.relation)}</strong></div>
+      `).join('');
+      document.getElementById('ontologyGraph').innerHTML = `<div class="graph-nodes">${nodeHtml}</div><div class="graph-edges">${edgeHtml || '<div class="empty">该模板暂无关系槽位。</div>'}</div>`;
+    }
+
     function renderEnumGrid() {
+      if (!workspaceIsRuntime()) {
+        const workspace = selectedWorkspace();
+        const valueSets = workspace?.valueSets || [];
+        document.getElementById('enumCount').textContent = valueSets.length || '-';
+        document.getElementById('enumGrid').innerHTML = valueSets.length
+          ? valueSets.map(valueSet => `
+            <button class="item-card" data-workspace-enum="${escapeHtml(valueSet.id)}">
+              <strong>${escapeHtml(valueSet.name || valueSet.id)}</strong>
+              <span>${escapeHtml(valueSet.id)} · ${escapeHtml(Object.keys(valueSet.values || {}).length)} 个标准值</span>
+            </button>
+          `).join('')
+          : `
+            <div class="item-card">
+              <strong>${workspaceIsEditable(workspace) ? '可新增业务字典' : '业务字典待配置'}</strong>
+              <span>${escapeHtml(workspace?.displayName || '')} ${workspaceIsEditable(workspace) ? '可以在平台配置台新增标准值集。' : '模板需要复制为工作空间后配置标准值集。'}</span>
+            </div>
+          `;
+        document.querySelectorAll('[data-workspace-enum]').forEach(node => {
+          node.addEventListener('click', () => showWorkspaceValueSetDetail(node.dataset.workspaceEnum));
+        });
+        if (isAdminViewActive('enums') && adminState.selectedEnum && valueSets.some(item => item.id === adminState.selectedEnum)) {
+          showWorkspaceValueSetDetail(adminState.selectedEnum);
+        } else if (isAdminViewActive('enums')) {
+          document.getElementById('adminDetailTitle').textContent = '业务字典';
+          document.getElementById('adminSaveState').textContent = workspaceIsEditable(workspace) ? '可编辑草稿' : '模板只读';
+          document.getElementById('adminDetail').innerHTML = `<div class="empty">${workspaceIsEditable(workspace) ? '请选择或新增业务字典。' : '复制为工作空间后可新增标准值和源值映射。'}</div>`;
+        }
+        return;
+      }
       const enums = adminState.ontology?.enums || {};
       const entries = Object.entries(enums);
       document.getElementById('enumCount').textContent = entries.length || '-';
       document.getElementById('enumGrid').innerHTML = entries.length
-        ? entries.map(([name, values]) => `<button class="item-card" data-enum="${escapeHtml(name)}"><strong>${escapeHtml(name)}</strong><span>${Object.keys(values || {}).length} 个枚举值</span></button>`).join('')
-        : '<div class="empty">暂无枚举配置。</div>';
+        ? entries.map(([name, values]) => `<button class="item-card" data-enum="${escapeHtml(name)}"><strong>${escapeHtml(name)}</strong><span>${Object.keys(values || {}).length} 个标准值</span></button>`).join('')
+        : '<div class="empty">暂无业务字典配置。</div>';
       document.querySelectorAll('[data-enum]').forEach(node => node.addEventListener('click', () => showEnumDetail(node.dataset.enum)));
+    }
+
+    function showWorkspaceValueSetDetail(valueSetId) {
+      const workspace = selectedWorkspace();
+      const valueSet = (workspace?.valueSets || []).find(item => item.id === valueSetId);
+      if (!valueSet) return;
+      adminState.selectedEnum = valueSetId;
+      const editable = workspaceIsEditable(workspace);
+      document.getElementById('adminDetailTitle').textContent = `业务字典：${valueSet.name || valueSet.id}`;
+      document.getElementById('adminSaveState').textContent = editable ? '可编辑草稿' : '模板只读';
+      document.getElementById('adminDetail').innerHTML = workspaceValueSetForm(valueSet, editable, false);
+      bindWorkspaceValueSetFormEvents();
+    }
+
+    function workspaceValueSetForm(valueSet = {}, editable = false, creating = false) {
+      const disabled = editable ? '' : 'disabled';
+      const idDisabled = editable && creating ? '' : 'disabled';
+      return `
+        <div class="data-list">
+          <div class="data-row">
+            <div><strong>${escapeHtml(selectedWorkspace()?.displayName || '当前业务域')} 字典配置</strong><span>业务标签到标准编码的映射会保存到当前业务域。</span></div>
+            <span class="badge info">ValueSet</span>
+          </div>
+          <label>字典名称<input id="valueSetName" value="${escapeHtml(valueSet.name || valueSet.id || '')}" placeholder="工单状态" ${disabled} /></label>
+          <label>字典 ID<input id="valueSetId" value="${escapeHtml(valueSet.id || '')}" placeholder="work_order_status" ${idDisabled} /></label>
+          <label>标准值映射<textarea id="valueSetValues" placeholder="运行中=RUNNING&#10;已完工=COMPLETED" ${disabled}>${escapeHtml(valueSetLines(valueSet.values || {}))}</textarea></label>
+          ${editable ? `
+            <div class="action-row">
+              ${creating ? '' : '<button id="deleteValueSetButton">删除业务字典</button>'}
+              <button id="saveValueSetButton" class="primary">${creating ? '创建业务字典' : '保存业务字典'}</button>
+            </div>
+          ` : ''}
+          <details open>
+            <summary>当前映射</summary>
+            ${renderMiniTable(['业务标签', '标准编码'], Object.entries(valueSet.values || {}))}
+          </details>
+        </div>
+      `;
+    }
+
+    function bindWorkspaceValueSetFormEvents() {
+      const deleteButton = document.getElementById('deleteValueSetButton');
+      if (deleteButton) deleteButton.addEventListener('click', deleteValueSetFromForm);
+      const saveButton = document.getElementById('saveValueSetButton');
+      if (saveButton) saveButton.addEventListener('click', saveValueSetFromForm);
+    }
+
+    function newValueSetForm() {
+      switchWorkspace('governance');
+      switchAdminView('enums');
+      const workspace = selectedWorkspace();
+      adminState.selectedEnum = null;
+      renderEnumGrid();
+      document.getElementById('adminDetailTitle').textContent = '新增业务字典';
+      document.getElementById('adminSaveState').textContent = workspaceIsEditable(workspace) ? '可编辑草稿' : '请先创建草稿';
+      document.getElementById('adminDetail').innerHTML = workspaceValueSetForm({}, workspaceIsEditable(workspace), true);
+      document.querySelectorAll('[data-workspace-enum], [data-enum]').forEach(node => node.classList.remove('active'));
+      bindWorkspaceValueSetFormEvents();
     }
 
     function showEnumDetail(name) {
       const values = adminState.ontology?.enums?.[name] || {};
       adminState.selectedEnum = name;
-      document.getElementById('adminDetailTitle').textContent = `枚举治理：${name}`;
+      document.getElementById('adminDetailTitle').textContent = `业务字典：${name}`;
       document.getElementById('adminSaveState').textContent = '可编辑';
       document.getElementById('adminDetail').innerHTML = `
         <div class="data-list">
-          <div class="data-row"><div><strong>${escapeHtml(name)}</strong><span>本地以 JSON 编辑枚举中文标签到 RDF 个体编码的映射。</span></div><span class="badge info">Enum</span></div>
+          <div class="data-row"><div><strong>${escapeHtml(name)}</strong><span>本地以 JSON 编辑源值/业务标签到标准编码的映射。</span></div><span class="badge info">ValueSet</span></div>
           ${renderMiniTable(['业务标签', 'RDF 个体'], Object.entries(values))}
-          <label>枚举映射 JSON<textarea id="enumValuesJson">${escapeHtml(JSON.stringify(values, null, 2))}</textarea></label>
-          <button id="saveEnum" class="primary">保存枚举</button>
+          <label>业务字典映射 JSON<textarea id="enumValuesJson">${escapeHtml(JSON.stringify(values, null, 2))}</textarea></label>
+          <button id="saveEnum" class="primary">保存业务字典</button>
         </div>
       `;
       document.getElementById('saveEnum').addEventListener('click', () => saveEnum(name));
@@ -3555,6 +5668,10 @@ LIMIT 50`
     }
 
     function renderOntologyObjects() {
+      if (!workspaceIsRuntime()) {
+        renderTemplateObjects(selectedWorkspace());
+        return;
+      }
       const ontology = adminState.ontology || {};
       const objects = ontology.objects || {};
       const search = (document.getElementById('objectSearch').value || '').trim().toLowerCase();
@@ -3574,6 +5691,110 @@ LIMIT 50`
       `).join('') || '<div class="empty">没有匹配的本体类。</div>';
       document.querySelectorAll('[data-object]').forEach(node => node.addEventListener('click', () => showObjectDetail(node.dataset.object)));
       if (!adminState.selectedObject && entries.length > 0) showObjectDetail(entries[0][0]);
+    }
+
+    function renderTemplateObjects(workspace) {
+      const objects = workspace?.modelObjects || [];
+      const search = (document.getElementById('objectSearch')?.value || '').trim().toLowerCase();
+      const rows = objects.filter(obj => {
+        const text = `${obj.id || ''} ${obj.displayName || ''} ${obj.source || ''} ${(obj.properties || []).join(' ')} ${(obj.relations || []).join(' ')}`.toLowerCase();
+        return !search || text.includes(search);
+      });
+      document.getElementById('objectCount').textContent = objects.length || '-';
+      document.getElementById('navObjectCount').textContent = objects.length || '-';
+      document.getElementById('ontologyMeta').textContent = `${workspace?.displayName || '-'} / ${workspace?.version || '-'} / 模板蓝图`;
+      document.getElementById('objectGrid').innerHTML = rows.map(obj => `
+        <button class="item-card ${adminState.selectedObject === obj.id ? 'active' : ''}" data-template-object="${escapeHtml(obj.id)}">
+          <strong>${escapeHtml(obj.displayName || obj.id)}</strong>
+          <span>${escapeHtml(obj.id)} · ${escapeHtml(obj.source || '-')}</span>
+          <span>${(obj.properties || []).length} 字段 · ${(obj.relations || []).length} 关系</span>
+        </button>
+      `).join('') || '<div class="empty">没有匹配的模板对象。</div>';
+      document.querySelectorAll('[data-template-object]').forEach(node => node.addEventListener('click', () => showTemplateObjectDetail(node.dataset.templateObject)));
+      if (rows.length > 0 && !objects.some(obj => obj.id === adminState.selectedObject)) {
+        showTemplateObjectDetail(rows[0].id);
+      }
+    }
+
+    function showTemplateObjectDetail(objectId) {
+      const workspace = selectedWorkspace();
+      const object = (workspace?.modelObjects || []).find(item => item.id === objectId);
+      if (!object) return;
+      adminState.selectedObject = objectId;
+      const editable = workspaceIsEditable(workspace);
+      document.getElementById('adminDetailTitle').textContent = object.displayName || object.id;
+      document.getElementById('adminSaveState').textContent = editable ? '可编辑草稿' : '模板只读';
+      document.getElementById('adminDetail').innerHTML = workspaceObjectForm(object, editable, false);
+      bindWorkspaceObjectFormEvents();
+      renderTemplateObjects(workspace);
+    }
+
+    function workspaceObjectForm(object = {}, editable = false, creating = false) {
+      const disabled = editable ? '' : 'disabled';
+      const idDisabled = editable && creating ? '' : 'disabled';
+      return `
+        <div class="data-list">
+          <div class="data-row">
+            <div><strong>${escapeHtml(selectedWorkspace()?.displayName || '当前业务域')} 对象配置</strong><span>${editable ? '字段映射和关系映射会保存到当前业务域草稿。' : '复制为草稿业务域后可编辑对象映射。'}</span></div>
+            <span class="badge info">${editable ? 'Draft' : 'Template'}</span>
+          </div>
+          <div class="balanced-grid">
+            <label>对象类型 ID<input id="objectModelId" value="${escapeHtml(object.id || '')}" placeholder="WorkOrder" ${idDisabled} /></label>
+            <label>显示名称<input id="objectModelName" value="${escapeHtml(object.displayName || object.id || '')}" placeholder="生产工单" ${disabled} /></label>
+          </div>
+          <div class="balanced-grid">
+            <label>来源表<input id="objectModelSource" value="${escapeHtml(object.source || '')}" placeholder="work_orders 或你的 MySQL 表名" ${disabled} /></label>
+            <label>主键字段<input id="objectModelPrimaryKey" value="${escapeHtml(object.primaryKey || '')}" placeholder="id / order_id，可由源表生成自动填充" ${disabled} /></label>
+          </div>
+          <label>字段映射<textarea id="objectModelProperties" placeholder="workOrderNo:work_order_no:string&#10;status:status:string&#10;plannedQty:planned_qty:decimal" ${disabled}>${escapeHtml((object.properties || []).join('\n'))}</textarea></label>
+          <label>关系映射<textarea id="objectModelRelations" placeholder="line=line_id->ProductionLine" ${disabled}>${escapeHtml((object.relations || []).join('\n'))}</textarea></label>
+          ${editable ? `
+            <div class="action-row">
+              <button id="fillObjectFieldsButton">从当前源表填充字段</button>
+              <button id="clearObjectModelButton">清空对象表单</button>
+              ${creating ? '' : '<button id="deleteObjectModelButton">删除对象类型</button>'}
+              <button id="saveObjectModelButton" class="primary">${creating ? '创建对象类型' : '保存对象类型'}</button>
+            </div>
+          ` : ''}
+          <details open>
+            <summary>字段预览</summary>
+            <div id="objectFieldPreview"><div class="empty">字段映射会在这里解析成对象属性。</div></div>
+          </details>
+          <details>
+            <summary>关系预览</summary>
+            <div id="objectRelationPreview"><div class="empty">关系映射会在这里解析成对象关系。</div></div>
+          </details>
+        </div>
+      `;
+    }
+
+    function bindWorkspaceObjectFormEvents() {
+      ['objectModelProperties', 'objectModelRelations', 'objectModelId'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) input.addEventListener('input', renderObjectModelDraftPreview);
+      });
+      const fillButton = document.getElementById('fillObjectFieldsButton');
+      if (fillButton) fillButton.addEventListener('click', fillObjectFieldsFromCurrentSchema);
+      const clearButton = document.getElementById('clearObjectModelButton');
+      if (clearButton) clearButton.addEventListener('click', clearObjectModelForm);
+      const deleteButton = document.getElementById('deleteObjectModelButton');
+      if (deleteButton) deleteButton.addEventListener('click', deleteObjectModelFromForm);
+      const saveButton = document.getElementById('saveObjectModelButton');
+      if (saveButton) saveButton.addEventListener('click', saveObjectModelFromForm);
+      renderObjectModelDraftPreview();
+    }
+
+    function newObjectForm() {
+      switchWorkspace('governance');
+      switchAdminView('ontology');
+      const workspace = selectedWorkspace();
+      adminState.selectedObject = null;
+      renderTemplateObjects(workspace);
+      document.getElementById('adminDetailTitle').textContent = '新增对象类型';
+      document.getElementById('adminSaveState').textContent = workspaceIsEditable(workspace) ? '可编辑草稿' : '请先创建草稿';
+      document.getElementById('adminDetail').innerHTML = workspaceObjectForm({}, workspaceIsEditable(workspace), true);
+      document.querySelectorAll('[data-template-object], [data-object]').forEach(node => node.classList.remove('active'));
+      bindWorkspaceObjectFormEvents();
     }
 
     function showObjectDetail(name) {
@@ -3619,15 +5840,18 @@ LIMIT 50`
         if (!response.ok) throw new Error(await response.text());
         renderObjectImpact(await response.json());
       } catch (error) {
-        document.getElementById('impactBlock').innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+        const impactBlock = document.getElementById('impactBlock');
+        if (impactBlock) impactBlock.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
       }
     }
 
     function renderObjectImpact(impact) {
+      const impactBlock = document.getElementById('impactBlock');
+      if (!impactBlock) return;
       const affectedRules = impact.affectedRules || [];
       const inbound = impact.inboundRelations || [];
       const outbound = impact.outboundRelations || [];
-      document.getElementById('impactBlock').innerHTML = `
+      impactBlock.innerHTML = `
         <div>
           <strong>影响分析</strong>
           <div class="impact-grid">
@@ -3674,6 +5898,10 @@ LIMIT 50`
     }
 
     function renderRules() {
+      if (!workspaceIsRuntime()) {
+        renderWorkspaceRules(selectedWorkspace());
+        return;
+      }
       const rules = adminState.decisionModels?.rules || [];
       const search = (document.getElementById('ruleSearch').value || '').trim().toLowerCase();
       const rows = rules.filter(rule => {
@@ -3690,6 +5918,142 @@ LIMIT 50`
       `).join('') || '<div class="empty">没有匹配的业务规则。</div>';
       document.querySelectorAll('[data-rule]').forEach(row => row.addEventListener('click', () => showRuleDetail(row.dataset.rule)));
       if (isAdminViewActive('rules') && !adminState.selectedRule && rows.length > 0) showRuleDetail(rows[0].code);
+    }
+
+    function renderWorkspaceRules(workspace) {
+      const rules = workspace?.ruleBlueprints || [];
+      const search = (document.getElementById('ruleSearch').value || '').trim().toLowerCase();
+      const rows = rules.filter(rule => {
+        const text = `${rule.code || ''} ${rule.name || ''} ${rule.domain || ''} ${rule.targetType || ''} ${rule.severity || ''}`.toLowerCase();
+        return !search || text.includes(search);
+      });
+      document.getElementById('ruleCount').textContent = rules.length || '-';
+      document.getElementById('navRuleCount').textContent = rules.length || '-';
+      document.getElementById('ruleList').innerHTML = rows.map(rule => `
+        <div class="rule-row ${adminState.selectedRule === rule.code ? 'active' : ''}" data-workspace-rule="${escapeHtml(rule.code)}">
+          <div><strong>${escapeHtml(rule.code)} ${escapeHtml(rule.name || '')}</strong><span>${escapeHtml(rule.domain || workspace?.domainCode || '-')} · ${escapeHtml(rule.targetType || '-')} · ${escapeHtml(rule.status || 'Draft')}</span></div>
+          <span class="pill ${escapeHtml(rule.severity || 'warning')}">${escapeHtml(rule.severity || 'warning')}</span>
+        </div>
+      `).join('') || `<div class="empty">${workspaceIsEditable(workspace) ? '还没有规则。点击新增规则后在右侧详情中保存。' : '该模板没有规则蓝图。'}</div>`;
+      document.querySelectorAll('[data-workspace-rule]').forEach(row => {
+        row.addEventListener('click', () => showWorkspaceRuleDetail(row.dataset.workspaceRule));
+      });
+      if (isAdminViewActive('rules') && rows.length > 0 && !rows.some(rule => rule.code === adminState.selectedRule)) {
+        showWorkspaceRuleDetail(rows[0].code);
+      }
+    }
+
+    function showWorkspaceRuleDetail(code) {
+      const workspace = selectedWorkspace();
+      const rule = (workspace?.ruleBlueprints || []).find(item => item.code === code);
+      if (!rule) return;
+      adminState.selectedRule = code;
+      renderWorkspaceRules(workspace);
+      const editable = workspaceIsEditable(workspace);
+      document.getElementById('adminDetailTitle').textContent = `${rule.code} ${rule.name || ''}`;
+      document.getElementById('adminSaveState').textContent = editable ? '可编辑草稿' : '模板只读';
+      document.getElementById('adminDetail').innerHTML = workspaceRuleDetailForm(rule, editable);
+      if (editable) {
+        document.getElementById('saveWorkspaceRuleDetail').addEventListener('click', () => saveWorkspaceRuleFromDetail(rule.code));
+        const deleteButton = document.getElementById('deleteWorkspaceRuleDetail');
+        if (deleteButton) deleteButton.addEventListener('click', () => deleteWorkspaceRuleFromDetail(rule.code));
+      }
+    }
+
+    function workspaceRuleDetailForm(rule, editable) {
+      const leaf = firstConditionLeaf(rule);
+      const logic = firstConditionLogic(rule);
+      const persisted = (selectedWorkspace()?.ruleBlueprints || []).some(item => item.code === rule.code);
+      return `
+        <div class="data-list">
+          <label>规则码<input id="detailRuleCode" value="${escapeHtml(rule.code || '')}" disabled /></label>
+          <label>名称<input id="detailRuleName" value="${escapeHtml(rule.name || '')}" ${editable ? '' : 'disabled'} /></label>
+          <label>目标对象<input id="detailRuleTargetType" value="${escapeHtml(rule.targetType || '')}" ${editable ? '' : 'disabled'} /></label>
+          <label>严重等级<select id="detailRuleSeverity" ${editable ? '' : 'disabled'}>${['blocking', 'warning', 'info'].map(value => `<option value="${value}" ${rule.severity === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label>
+          <label>状态<select id="detailRuleStatus" ${editable ? '' : 'disabled'}>${['Draft', 'Published', 'Paused'].map(value => `<option value="${value}" ${rule.status === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label>
+          <label>匹配逻辑<select id="detailRuleLogic" ${editable ? '' : 'disabled'}>${['all', 'any'].map(value => `<option value="${value}" ${logic === value ? 'selected' : ''}>${value === 'all' ? '全部条件满足' : '任一条件满足'}</option>`).join('')}</select></label>
+          <div class="balanced-grid">
+            <label>字段<input id="detailRuleField" value="${escapeHtml(leaf.field || '')}" ${editable ? '' : 'disabled'} /></label>
+            <label>判断<select id="detailRuleOp" ${editable ? '' : 'disabled'}>${['gt', 'gte', 'equals', 'contains', 'empty', 'present', 'before', 'after'].map(value => `<option value="${value}" ${leaf.op === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label>
+          </div>
+          <label>比较值<input id="detailRuleValue" value="${escapeHtml(leaf.value ?? '')}" ${editable ? '' : 'disabled'} /></label>
+          <label>证据字段<textarea id="detailRuleEvidenceFields" class="textarea-plain" ${editable ? '' : 'disabled'}>${escapeHtml((rule.evidenceFields || []).join('\n'))}</textarea></label>
+          <label>建议动作<textarea id="detailRuleRecommendation" class="textarea-plain" ${editable ? '' : 'disabled'}>${escapeHtml(rule.recommendation || '')}</textarea></label>
+          <details>
+            <summary>结构化条件</summary>
+            <pre>${escapeHtml(JSON.stringify(rule.conditionModel || {}, null, 2))}</pre>
+          </details>
+          ${editable ? `
+            <div class="action-row">
+              ${persisted ? '<button id="deleteWorkspaceRuleDetail">删除业务规则</button>' : ''}
+              <button id="saveWorkspaceRuleDetail" class="primary">保存业务规则</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function saveWorkspaceRuleFromDetail(originalCode) {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) return;
+      const field = document.getElementById('detailRuleField').value.trim();
+      const op = document.getElementById('detailRuleOp').value;
+      const value = document.getElementById('detailRuleValue').value.trim();
+      const logic = document.getElementById('detailRuleLogic').value || 'all';
+      const payload = {
+        code: originalCode,
+        name: document.getElementById('detailRuleName').value.trim(),
+        targetType: document.getElementById('detailRuleTargetType').value.trim(),
+        severity: document.getElementById('detailRuleSeverity').value,
+        status: document.getElementById('detailRuleStatus').value,
+        condition: field ? `${field} ${op} ${value}`.trim() : '',
+        conditionModel: conditionModelFromValues(field, op, value, logic),
+        evidenceFields: document.getElementById('detailRuleEvidenceFields').value.split('\n').map(item => item.trim()).filter(Boolean),
+        recommendation: document.getElementById('detailRuleRecommendation').value.trim()
+      };
+      document.getElementById('adminSaveState').textContent = '保存中...';
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace.id)}/rules/${encodeURIComponent(originalCode)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        showWorkspaceRuleDetail(originalCode);
+        document.getElementById('adminSaveState').textContent = '已保存';
+      } catch (error) {
+        document.getElementById('adminSaveState').textContent = '保存失败';
+        alert(error.message);
+      }
+    }
+
+    async function deleteWorkspaceRuleFromDetail(code) {
+      const workspace = selectedWorkspace();
+      if (!workspaceIsEditable(workspace)) return;
+      if (!code) {
+        alert('请先打开要删除的业务规则。');
+        return;
+      }
+      const confirmed = confirm(`删除业务规则「${code}」？`);
+      if (!confirmed) return;
+      document.getElementById('adminSaveState').textContent = '删除中...';
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace.id)}/rules/${encodeURIComponent(code)}`, {
+          method: 'DELETE'
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.selectedRule = null;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        document.getElementById('adminSaveState').textContent = '已删除';
+      } catch (error) {
+        document.getElementById('adminSaveState').textContent = '删除失败';
+        alert(error.message);
+      }
     }
 
     function showRuleDetail(code) {
@@ -3715,6 +6079,28 @@ LIMIT 50`
     function newRuleForm() {
       switchWorkspace('governance');
       switchAdminView('rules');
+      if (!workspaceIsRuntime()) {
+        const workspace = selectedWorkspace();
+        const code = nextWorkspaceRuleCode(workspace);
+        adminState.selectedRule = null;
+        const rule = {
+          code,
+          name: '',
+          targetType: (workspace?.modelObjects || [])[0]?.id || '',
+          severity: 'warning',
+          status: 'Draft',
+          conditionModel: { all: [] },
+          evidenceFields: [],
+          recommendation: ''
+        };
+        document.getElementById('adminDetailTitle').textContent = '新增业务规则';
+        document.getElementById('adminSaveState').textContent = workspaceIsEditable(workspace) ? '可编辑草稿' : '请先复制业务域';
+        document.getElementById('adminDetail').innerHTML = workspaceRuleDetailForm(rule, workspaceIsEditable(workspace));
+        if (workspaceIsEditable(workspace)) {
+          document.getElementById('saveWorkspaceRuleDetail').addEventListener('click', () => saveNewWorkspaceRuleFromDetail());
+        }
+        return;
+      }
       adminState.selectedRule = null;
       renderRules();
       const rule = {
@@ -3726,6 +6112,7 @@ LIMIT 50`
         status: 'Draft',
         version: 'v1.0',
         condition: '',
+        conditionModel: { all: [] },
         evidenceFields: [],
         recommendation: ''
       };
@@ -3735,8 +6122,57 @@ LIMIT 50`
       document.getElementById('saveRule').addEventListener('click', createRule);
     }
 
+    function nextWorkspaceRuleCode(workspace = selectedWorkspace()) {
+      const prefix = String(workspace?.id || 'CUSTOM').toUpperCase().replace(/[^A-Z0-9_]+/g, '_').replace(/^_|_$/g, '');
+      const max = (workspace?.ruleBlueprints || [])
+        .map(rule => new RegExp(`${prefix}_R(\\d+)$`).exec(rule.code || ''))
+        .filter(Boolean)
+        .map(match => Number(match[1]))
+        .reduce((highest, value) => Math.max(highest, value), 0);
+      return `${prefix}_R${String(max + 1).padStart(3, '0')}`;
+    }
+
+    async function saveNewWorkspaceRuleFromDetail() {
+      const workspace = selectedWorkspace();
+      const code = document.getElementById('detailRuleCode').value.trim();
+      const field = document.getElementById('detailRuleField').value.trim();
+      const op = document.getElementById('detailRuleOp').value;
+      const value = document.getElementById('detailRuleValue').value.trim();
+      const logic = document.getElementById('detailRuleLogic').value || 'all';
+      const payload = {
+        code,
+        name: document.getElementById('detailRuleName').value.trim(),
+        targetType: document.getElementById('detailRuleTargetType').value.trim(),
+        severity: document.getElementById('detailRuleSeverity').value,
+        status: document.getElementById('detailRuleStatus').value,
+        condition: field ? `${field} ${op} ${value}`.trim() : '',
+        conditionModel: conditionModelFromValues(field, op, value, logic),
+        evidenceFields: document.getElementById('detailRuleEvidenceFields').value.split('\n').map(item => item.trim()).filter(Boolean),
+        recommendation: document.getElementById('detailRuleRecommendation').value.trim()
+      };
+      document.getElementById('adminSaveState').textContent = '保存中...';
+      try {
+        const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace.id)}/rules`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(text);
+        adminState.selectedRule = code;
+        await loadWorkspaces();
+        renderSelectedWorkspaceViews();
+        showWorkspaceRuleDetail(code);
+        document.getElementById('adminSaveState').textContent = '已保存';
+      } catch (error) {
+        document.getElementById('adminSaveState').textContent = '保存失败';
+        alert(error.message);
+      }
+    }
+
     function ruleForm(rule, creating) {
       const evidence = Array.isArray(rule.evidenceFields) ? rule.evidenceFields.join('\n') : '';
+      const conditionModel = rule.conditionModel ? JSON.stringify(rule.conditionModel, null, 2) : '';
       return `
         <div class="data-list">
           <label>规则码<input id="ruleCode" value="${escapeHtml(rule.code || '')}" ${creating ? '' : 'disabled'} /></label>
@@ -3746,7 +6182,8 @@ LIMIT 50`
           <label>严重等级<select id="ruleSeverity">${['blocking', 'warning', 'info'].map(value => `<option value="${value}" ${rule.severity === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label>
           <label>状态<select id="ruleStatus">${['Draft', 'Published', 'Paused'].map(value => `<option value="${value}" ${rule.status === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label>
           <label>版本<input id="ruleVersion" value="${escapeHtml(rule.version || 'v1.0')}" /></label>
-          <label>条件定义<textarea id="ruleCondition" class="textarea-plain">${escapeHtml(rule.condition || '')}</textarea></label>
+          <label>条件说明<textarea id="ruleCondition" class="textarea-plain">${escapeHtml(rule.condition || '')}</textarea></label>
+          <label>结构化条件 JSON<textarea id="ruleConditionModelJson">${escapeHtml(conditionModel)}</textarea></label>
           <label>证据字段<textarea id="ruleEvidenceFields" class="textarea-plain">${escapeHtml(evidence)}</textarea></label>
           <label>建议动作<textarea id="ruleRecommendation" class="textarea-plain">${escapeHtml(rule.recommendation || '')}</textarea></label>
           <button id="saveRule" class="primary">${creating ? '创建规则' : '保存规则'}</button>
@@ -3763,9 +6200,9 @@ LIMIT 50`
     }
 
     async function persistRule(url, method) {
-      const payload = collectRuleForm();
       document.getElementById('adminSaveState').textContent = '保存中...';
       try {
+        const payload = collectRuleForm();
         const response = await fetch(url, {
           method,
           headers: { 'Content-Type': 'application/json' },
@@ -3787,7 +6224,7 @@ LIMIT 50`
     }
 
     function collectRuleForm() {
-      return {
+      const payload = {
         code: document.getElementById('ruleCode').value.trim(),
         name: document.getElementById('ruleName').value.trim(),
         domain: document.getElementById('ruleDomain').value.trim(),
@@ -3799,6 +6236,11 @@ LIMIT 50`
         evidenceFields: document.getElementById('ruleEvidenceFields').value.split('\n').map(value => value.trim()).filter(Boolean),
         recommendation: document.getElementById('ruleRecommendation').value.trim()
       };
+      const conditionModelRaw = document.getElementById('ruleConditionModelJson').value.trim();
+      if (conditionModelRaw) {
+        payload.conditionModel = JSON.parse(conditionModelRaw);
+      }
+      return payload;
     }
 
     async function loadRuleFindings() {
@@ -3841,7 +6283,7 @@ LIMIT 50`
             <button class="mini-button primary" data-finding-save="${escapeHtml(finding.findingId)}">保存处置</button>
           </div>
         </div>
-      `).join('') : '<div class="empty">没有匹配的 RuleFinding。</div>';
+      `).join('') : '<div class="empty">没有匹配的风险发现。</div>';
       target.querySelectorAll('[data-finding-save]').forEach(button => button.addEventListener('click', () => saveFindingStatus(button.dataset.findingSave)));
     }
 
@@ -3920,7 +6362,8 @@ LIMIT 50`
         <details><summary>本地复跑命令</summary><pre>${escapeHtml(commands.join('\n'))}</pre></details>
       `;
       document.getElementById('operationStatus').innerHTML = html;
-      document.getElementById('overviewOperationStatus').innerHTML = html;
+      const overviewStatus = document.getElementById('overviewOperationStatus');
+      if (overviewStatus) overviewStatus.innerHTML = html;
     }
 
     function renderReleases() {
@@ -4021,14 +6464,14 @@ LIMIT 50`
 
     async function askQuestion() {
       const question = document.getElementById('question').value.trim();
-      const provider = document.getElementById('provider').value;
+      const provider = 'bailian';
       const answerEl = document.getElementById('answer');
       const sparqlEl = document.getElementById('askSparql');
       if (!question) {
         answerEl.innerHTML = '<h3>结果总结</h3><div class="error">请输入问题。</div>';
         return;
       }
-      const providerName = document.getElementById('provider').selectedOptions[0]?.textContent || provider;
+      const providerName = document.getElementById('modelState').textContent || '百炼 Qwen3.6 Plus';
       answerEl.innerHTML = `<h3>结果总结</h3><div class="answer-text">正在调用${escapeHtml(providerName)}生成 SPARQL 并查询 RDF4J...</div>`;
       sparqlEl.textContent = '生成中...';
       askRowCountEl.textContent = '查询中...';
@@ -4122,6 +6565,23 @@ LIMIT 50`
       });
     });
 
+    document.getElementById('domainSwitcher').addEventListener('click', event => {
+      event.stopPropagation();
+      platformState.workspaceSwitcherOpen = !platformState.workspaceSwitcherOpen;
+      renderWorkspaceSwitcher();
+    });
+
+    document.getElementById('workspacePicker').addEventListener('click', event => {
+      event.stopPropagation();
+    });
+
+    document.addEventListener('click', event => {
+      const switcherWrap = document.getElementById('domainSwitcherWrap');
+      if (!platformState.workspaceSwitcherOpen || switcherWrap?.contains(event.target)) return;
+      platformState.workspaceSwitcherOpen = false;
+      renderWorkspaceSwitcher();
+    });
+
     document.getElementById('globalSearch').addEventListener('input', event => {
       const value = event.target.value.trim();
       document.getElementById('objectSearch').value = value;
@@ -4131,16 +6591,34 @@ LIMIT 50`
     });
     document.getElementById('objectSearch').addEventListener('input', renderOntologyObjects);
     document.getElementById('ruleSearch').addEventListener('input', renderRules);
+    document.getElementById('createWorkspaceButton').addEventListener('click', createWorkspaceFromForm);
+    document.getElementById('saveDatasetButton').addEventListener('click', saveDatasetFromForm);
+    document.getElementById('newObjectModel').addEventListener('click', newObjectForm);
+    document.getElementById('newValueSet').addEventListener('click', newValueSetForm);
+    document.getElementById('validateDraftButton').addEventListener('click', validateDraft);
+    document.getElementById('previewDraftButton').addEventListener('click', previewDraft);
+    document.getElementById('publishDraftButton').addEventListener('click', publishDraft);
+    document.getElementById('saveDataSourceButton').addEventListener('click', saveDataSourceFromForm);
+    document.getElementById('testDataSourceButton').addEventListener('click', testSelectedDataSource);
+    document.getElementById('loadTablesButton').addEventListener('click', loadSourceTables);
+    document.getElementById('profileTableButton').addEventListener('click', () => loadTableProfile());
+    document.getElementById('generateObjectFromTableButton').addEventListener('click', generateObjectFromSelectedTable);
+    document.getElementById('reloadTableSampleButton').addEventListener('click', () => loadTableSample());
     document.getElementById('newRule').addEventListener('click', newRuleForm);
     document.getElementById('findingSeverityFilter').addEventListener('change', loadRuleFindings);
     document.getElementById('findingStatusFilter').addEventListener('change', loadRuleFindings);
     document.getElementById('createRelease').addEventListener('click', createReleaseSnapshot);
-    document.getElementById('overviewReleaseButton').addEventListener('click', createReleaseSnapshot);
     document.querySelectorAll('[data-release-shortcut]').forEach(button => {
       button.addEventListener('click', createReleaseSnapshot);
     });
     document.querySelectorAll('[data-workspace-shortcut]').forEach(button => {
-      button.addEventListener('click', () => switchWorkspace(button.dataset.workspaceShortcut));
+      button.addEventListener('click', () => {
+        switchWorkspace(button.dataset.workspaceShortcut);
+        if (button.dataset.workspaceAdmin) {
+          setNavMenu('governanceMenu', true);
+          switchAdminView(button.dataset.workspaceAdmin);
+        }
+      });
     });
     document.getElementById('run').addEventListener('click', runQuery);
     document.getElementById('askRun').addEventListener('click', askQuestion);
@@ -4150,6 +6628,8 @@ LIMIT 50`
     });
 
     checkHealth();
+    loadWorkspaces();
+    loadDataSources();
     loadModelSettings();
     loadDashboardSummary();
     loadAdminConsole();

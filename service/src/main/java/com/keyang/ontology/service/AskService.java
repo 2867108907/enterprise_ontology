@@ -84,6 +84,10 @@ public class AskService {
         return response;
     }
 
+    public void clearCache() {
+        responseCache.clear();
+    }
+
     private long elapsedMs(long start, long end) {
         return (end - start) / 1_000_000;
     }

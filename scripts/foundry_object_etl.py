@@ -64,7 +64,7 @@ def clean_value(value: Any) -> Any:
     if value is None:
         return None
     if isinstance(value, Decimal):
-        return float(value)
+        return decimal_to_string(value)
     if isinstance(value, (datetime, date)):
         return value.isoformat()
     if isinstance(value, bytes):
@@ -74,6 +74,10 @@ def clean_value(value: Any) -> Any:
     if isinstance(value, list):
         return [clean_value(v) for v in value]
     return value
+
+
+def decimal_to_string(value: Decimal) -> str:
+    return format(value, "f")
 
 
 def parse_date(value: Any) -> date | None:
@@ -144,7 +148,7 @@ def convert_property(raw_value: Any, prop_config: dict[str, Any], enums: dict[st
         if prop_type == "integer":
             return int(raw_value), issues
         if prop_type == "decimal":
-            return float(raw_value), issues
+            return decimal_to_string(Decimal(str(raw_value))), issues
         if prop_type == "boolean":
             return bool(raw_value), issues
         if prop_type == "date":
@@ -623,12 +627,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build Foundry v2 object layer.")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG), help="Path to ontology mapping YAML.")
     parser.add_argument("--as-of", default=date.today().isoformat(), help="Business date for quality checks, YYYY-MM-DD.")
+    parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR), help="Directory for JSON summaries and samples.")
+    parser.add_argument("--docs-dir", default=str(DEFAULT_DOCS_DIR), help="Directory for quality and mapping reports.")
     parser.add_argument("--dry-run", action="store_true", help="Generate reports without writing MongoDB.")
     args = parser.parse_args()
 
     config_path = Path(args.config)
-    output_dir = DEFAULT_OUTPUT_DIR
-    docs_dir = DEFAULT_DOCS_DIR
+    output_dir = Path(args.output_dir)
+    docs_dir = Path(args.docs_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     docs_dir.mkdir(parents=True, exist_ok=True)
 

@@ -24,7 +24,7 @@ public class AuditLogService {
 
     public AuditLogService(
             ObjectMapper objectMapper,
-            @Value("${governance.auditLogPath:/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/config/governance_audit.jsonl}") String auditLogPath) {
+            @Value("${governance.auditLogPath}") String auditLogPath) {
         this.objectMapper = objectMapper;
         this.auditLogPath = Path.of(auditLogPath);
     }

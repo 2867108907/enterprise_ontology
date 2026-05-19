@@ -43,6 +43,12 @@ public class OntologySchemaService {
         }
     }
 
+    public synchronized void clearCache() {
+        cachedSchema = null;
+        cachedPromptContext = null;
+        cachedCompactPromptContext = null;
+    }
+
     public String promptContext() {
         String cached = cachedPromptContext;
         if (cached != null) {

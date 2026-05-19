@@ -1,6 +1,7 @@
 .env
 .env.local
 .DS_Store
+.obsidian/
 .venv/
 __pycache__/
 *.py[cod]
@@ -8,6 +9,7 @@ __pycache__/
 *.jar
 logs/*.pid
 logs/*.log
+output/publish/
 service/target/
 scripts/__pycache__/
 tools/apache-maven-3.9.9/

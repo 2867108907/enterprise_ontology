@@ -36,6 +36,10 @@ def connect_mongo(config: dict[str, Any]):
     return client[config["mongodb"]["database"]]
 
 
+def collection_name(mapping: dict[str, Any], key: str, fallback: str) -> str:
+    return mapping.get("mongodb", {}).get("collections", {}).get(key, fallback)
+
+
 def parse_date(value: Any) -> date | None:
     if value is None:
         return None
@@ -61,6 +65,10 @@ def has_iso9001(certification: str | None) -> bool:
     return certification in {"cert_iso9001", "cert_iso9001_iso14001"}
 
 
+def rule_enabled(rule: dict[str, Any]) -> bool:
+    return str(rule.get("status", "Published")).lower() in {"published", "active", "enabled"}
+
+
 def make_finding(rule: dict[str, Any], target: dict[str, Any], evidence: dict[str, Any], related: list[str] | None = None) -> dict[str, Any]:
     rule_code = rule["code"]
     target_key = target["objectKey"]
@@ -82,6 +90,120 @@ def make_finding(rule: dict[str, Any], target: dict[str, Any], evidence: dict[st
         "status": "open",
         "detectedAt": datetime.now().isoformat(timespec="seconds"),
     }
+
+
+def field_value(obj: dict[str, Any], field: str) -> Any:
+    local_name = field.split(".", 1)[1] if "." in field else field
+    if local_name in obj.get("properties", {}):
+        return obj["properties"].get(local_name)
+    if local_name in obj.get("relations", {}):
+        return obj["relations"].get(local_name)
+    if field in obj.get("properties", {}):
+        return obj["properties"].get(field)
+    if field in obj.get("relations", {}):
+        return obj["relations"].get(field)
+    return None
+
+
+def comparable(value: Any, op: str, as_of: date) -> Any:
+    if value == "business_date":
+        return as_of
+    if op in {"before", "after", "on_or_before", "on_or_after"}:
+        return parse_date(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return value
+    return value
+
+
+def empty(value: Any) -> bool:
+    return value is None or value == "" or value == [] or value == {}
+
+
+def evaluate_leaf(condition: dict[str, Any], obj: dict[str, Any], as_of: date) -> bool:
+    field = str(condition.get("field", "")).strip()
+    op = str(condition.get("op", "equals")).strip()
+    actual = field_value(obj, field)
+    expected = condition.get("value")
+
+    if op in {"is_empty", "empty"}:
+        return empty(actual)
+    if op in {"not_empty", "present"}:
+        return not empty(actual)
+
+    left = comparable(actual, op, as_of)
+    right = comparable(expected, op, as_of)
+
+    if op in {"equals", "eq"}:
+        return left == right
+    if op in {"not_equals", "ne"}:
+        return left != right
+    if op in {"contains"}:
+        return str(right) in str(left)
+    if left is None or right is None:
+        return False
+    if op in {"before", "lt", "less_than"}:
+        return left < right
+    if op in {"after", "gt", "greater_than"}:
+        return left > right
+    if op in {"on_or_before", "lte", "less_than_or_equals"}:
+        return left <= right
+    if op in {"on_or_after", "gte", "greater_than_or_equals"}:
+        return left >= right
+    return False
+
+
+def evaluate_condition_model(model: Any, obj: dict[str, Any], as_of: date) -> bool:
+    if not isinstance(model, dict) or not model:
+        return False
+    if "all" in model:
+        items = model.get("all", [])
+        return bool(items) and all(evaluate_condition_model(item, obj, as_of) for item in items)
+    if "any" in model:
+        items = model.get("any", [])
+        return bool(items) and any(evaluate_condition_model(item, obj, as_of) for item in items)
+    if "not" in model:
+        return not evaluate_condition_model(model.get("not"), obj, as_of)
+    return evaluate_leaf(model, obj, as_of)
+
+
+def condition_fields(model: Any) -> list[str]:
+    if not isinstance(model, dict):
+        return []
+    fields: list[str] = []
+    if "field" in model:
+        fields.append(str(model["field"]))
+    for key in ("all", "any"):
+        for item in model.get(key, []) if isinstance(model.get(key), list) else []:
+            fields.extend(condition_fields(item))
+    if "not" in model:
+        fields.extend(condition_fields(model["not"]))
+    return fields
+
+
+def generic_evidence(rule: dict[str, Any], target: dict[str, Any]) -> dict[str, Any]:
+    fields = rule.get("evidenceFields") or condition_fields(rule.get("conditionModel"))
+    evidence: dict[str, Any] = {}
+    for field in fields:
+        evidence[str(field)] = field_value(target, str(field))
+    return evidence
+
+
+def run_generic_condition_rule(rule: dict[str, Any], objects: list[dict[str, Any]], _idx: dict[str, dict[str, Any]], as_of: date) -> list[dict[str, Any]]:
+    if not rule_enabled(rule) or not isinstance(rule.get("conditionModel"), dict):
+        return []
+    target_type = rule.get("targetType")
+    if not target_type:
+        return []
+    findings = []
+    for obj in objects:
+        if obj.get("objectType") != target_type:
+            continue
+        if evaluate_condition_model(rule["conditionModel"], obj, as_of):
+            findings.append(make_finding(rule, obj, generic_evidence(rule, obj)))
+    return findings
 
 
 def run_q_cert_expired(rule: dict[str, Any], objects: list[dict[str, Any]], _idx: dict[str, dict[str, Any]], as_of: date) -> list[dict[str, Any]]:
@@ -260,6 +382,8 @@ def main() -> int:
     parser.add_argument("--mapping", default=str(DEFAULT_MAPPING))
     parser.add_argument("--rules", default=str(DEFAULT_RULES))
     parser.add_argument("--as-of", default=date.today().isoformat())
+    parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT))
+    parser.add_argument("--docs-dir", default=str(DEFAULT_DOCS))
     args = parser.parse_args()
 
     mapping = load_yaml(Path(args.mapping))
@@ -267,18 +391,21 @@ def main() -> int:
     as_of = date.fromisoformat(args.as_of)
 
     db = connect_mongo(mapping)
-    objects = list(db[mapping["mongodb"]["collections"]["objects"]].find({}, {"_id": 0}))
+    objects = list(db[collection_name(mapping, "objects", "objects")].find({}, {"_id": 0}))
     idx = object_index(objects)
     rules = rule_by_code(rules_config)
 
     findings: list[dict[str, Any]] = []
     for code, runner in RUNNERS.items():
-        if code in rules:
+        if code in rules and rule_enabled(rules[code]):
             findings.extend(runner(rules[code], objects, idx, as_of))
+    for code, rule in rules.items():
+        if code not in RUNNERS:
+            findings.extend(run_generic_condition_rule(rule, objects, idx, as_of))
 
     findings.sort(key=lambda f: (f["ruleCode"], f["targetObject"]))
 
-    col = db["rule_findings"]
+    col = db[collection_name(mapping, "rule_findings", "rule_findings")]
     col.delete_many({})
     if findings:
         col.insert_many(findings)
@@ -287,10 +414,12 @@ def main() -> int:
     col.create_index("targetObject")
     col.create_index("severity")
 
-    DEFAULT_DOCS.mkdir(parents=True, exist_ok=True)
-    DEFAULT_OUTPUT.mkdir(parents=True, exist_ok=True)
-    write_report(DEFAULT_DOCS / "rule_findings_report.md", findings)
-    (DEFAULT_OUTPUT / "rule_findings_summary.json").write_text(json.dumps({
+    docs_dir = Path(args.docs_dir)
+    output_dir = Path(args.output_dir)
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_report(docs_dir / "rule_findings_report.md", findings)
+    (output_dir / "rule_findings_summary.json").write_text(json.dumps({
         "findingCount": len(findings),
         "byRule": dict(Counter(f["ruleCode"] for f in findings)),
         "bySeverity": dict(Counter(f["severity"] for f in findings)),
@@ -300,7 +429,7 @@ def main() -> int:
     print(json.dumps({
         "ruleFindingCount": len(findings),
         "byRule": dict(Counter(f["ruleCode"] for f in findings)),
-        "collection": "foundry_v2.rule_findings",
+        "collection": f"{mapping['mongodb']['database']}.{collection_name(mapping, 'rule_findings', 'rule_findings')}",
     }, ensure_ascii=False, indent=2))
     return 0
 
