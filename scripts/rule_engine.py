@@ -92,16 +92,111 @@ def make_finding(rule: dict[str, Any], target: dict[str, Any], evidence: dict[st
     }
 
 
-def field_value(obj: dict[str, Any], field: str) -> Any:
+MISSING = object()
+
+
+def normalize_name(value: str) -> str:
+    return "".join(ch for ch in str(value).lower() if ch.isalnum())
+
+
+def equivalent_name(left: str, right: str) -> bool:
+    left_name = normalize_name(left)
+    right_name = normalize_name(right)
+    if left_name == right_name:
+        return True
+    return (left_name.endswith("s") and left_name[:-1] == right_name) or (
+        right_name.endswith("s") and right_name[:-1] == left_name
+    )
+
+
+def relation_alias(value: str) -> str:
+    text = str(value).strip()
+    if len(text) > 3 and text.startswith("has") and text[3].isupper():
+        return text[3].lower() + text[4:]
+    return text
+
+
+def lookup_named(container: dict[str, Any], field: str) -> Any:
     local_name = field.split(".", 1)[1] if "." in field else field
-    if local_name in obj.get("properties", {}):
-        return obj["properties"].get(local_name)
-    if local_name in obj.get("relations", {}):
-        return obj["relations"].get(local_name)
-    if field in obj.get("properties", {}):
-        return obj["properties"].get(field)
-    if field in obj.get("relations", {}):
-        return obj["relations"].get(field)
+    names = [local_name, field, relation_alias(local_name), relation_alias(field)]
+    for name in names:
+        if name in container:
+            return container[name]
+    for key, value in container.items():
+        if any(equivalent_name(key, name) for name in names):
+            return value
+    return MISSING
+
+
+def value_contains_key(value: Any, object_key_value: str) -> bool:
+    if isinstance(value, list):
+        return object_key_value in value
+    return value == object_key_value
+
+
+def collect_join_specs(model: Any) -> list[dict[str, Any]]:
+    if not isinstance(model, dict):
+        return []
+    specs = list(model.get("joins", [])) if isinstance(model.get("joins"), list) else []
+    for key in ("all", "any"):
+        for item in model.get(key, []) if isinstance(model.get(key), list) else []:
+            specs.extend(collect_join_specs(item))
+    if "not" in model:
+        specs.extend(collect_join_specs(model["not"]))
+    return [spec for spec in specs if isinstance(spec, dict)]
+
+
+def related_objects(rule: dict[str, Any], target: dict[str, Any], idx: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def add(obj: dict[str, Any] | None) -> None:
+        if not obj:
+            return
+        key = str(obj.get("objectKey", ""))
+        if key and key not in seen:
+            seen.add(key)
+            result.append(obj)
+
+    joins = collect_join_specs(rule.get("conditionModel"))
+    for join in joins:
+        relation = relation_alias(str(join.get("relation", "")))
+        target_type = str(join.get("targetType", ""))
+        relation_value = lookup_named(target.get("relations", {}), relation)
+        if relation_value is not MISSING:
+            keys = relation_value if isinstance(relation_value, list) else [relation_value]
+            for key in keys:
+                add(idx.get(str(key)))
+            continue
+
+        target_key = str(target.get("objectKey", ""))
+        for obj in idx.values():
+            if target_type and obj.get("objectType") != target_type:
+                continue
+            if any(value_contains_key(value, target_key) for value in obj.get("relations", {}).values()):
+                add(obj)
+    return result
+
+
+def read_object_field(obj: dict[str, Any], field: str) -> Any:
+    value = lookup_named(obj.get("properties", {}), field)
+    if value is not MISSING:
+        return value
+    return lookup_named(obj.get("relations", {}), field)
+
+
+def field_value(obj: dict[str, Any], field: str, related: list[dict[str, Any]] | None = None) -> Any:
+    prefix = field.split(".", 1)[0] if "." in field else ""
+    if not prefix or equivalent_name(prefix, str(obj.get("objectType", ""))):
+        value = read_object_field(obj, field)
+        if value is not MISSING:
+            return value
+    for related_obj in related or []:
+        if prefix and not equivalent_name(prefix, str(related_obj.get("objectType", ""))):
+            continue
+        value = read_object_field(related_obj, field)
+        if value is not MISSING:
+            return value
     return None
 
 
@@ -122,10 +217,10 @@ def empty(value: Any) -> bool:
     return value is None or value == "" or value == [] or value == {}
 
 
-def evaluate_leaf(condition: dict[str, Any], obj: dict[str, Any], as_of: date) -> bool:
+def evaluate_leaf(condition: dict[str, Any], obj: dict[str, Any], as_of: date, related: list[dict[str, Any]] | None = None) -> bool:
     field = str(condition.get("field", "")).strip()
     op = str(condition.get("op", "equals")).strip()
-    actual = field_value(obj, field)
+    actual = field_value(obj, field, related)
     expected = condition.get("value")
 
     if op in {"is_empty", "empty"}:
@@ -140,6 +235,10 @@ def evaluate_leaf(condition: dict[str, Any], obj: dict[str, Any], as_of: date) -
         return left == right
     if op in {"not_equals", "ne"}:
         return left != right
+    if op in {"in"}:
+        return isinstance(expected, list) and left in expected
+    if op in {"not_in"}:
+        return isinstance(expected, list) and left not in expected
     if op in {"contains"}:
         return str(right) in str(left)
     if left is None or right is None:
@@ -155,18 +254,21 @@ def evaluate_leaf(condition: dict[str, Any], obj: dict[str, Any], as_of: date) -
     return False
 
 
-def evaluate_condition_model(model: Any, obj: dict[str, Any], as_of: date) -> bool:
+def evaluate_condition_model(model: Any, obj: dict[str, Any], as_of: date, related: list[dict[str, Any]] | None = None) -> bool:
     if not isinstance(model, dict) or not model:
         return False
+    results: list[bool] = []
     if "all" in model:
         items = model.get("all", [])
-        return bool(items) and all(evaluate_condition_model(item, obj, as_of) for item in items)
+        results.append(bool(items) and all(evaluate_condition_model(item, obj, as_of, related) for item in items))
     if "any" in model:
         items = model.get("any", [])
-        return bool(items) and any(evaluate_condition_model(item, obj, as_of) for item in items)
+        results.append(bool(items) and any(evaluate_condition_model(item, obj, as_of, related) for item in items))
     if "not" in model:
-        return not evaluate_condition_model(model.get("not"), obj, as_of)
-    return evaluate_leaf(model, obj, as_of)
+        results.append(not evaluate_condition_model(model.get("not"), obj, as_of, related))
+    if results:
+        return all(results)
+    return evaluate_leaf(model, obj, as_of, related)
 
 
 def condition_fields(model: Any) -> list[str]:
@@ -183,15 +285,16 @@ def condition_fields(model: Any) -> list[str]:
     return fields
 
 
-def generic_evidence(rule: dict[str, Any], target: dict[str, Any]) -> dict[str, Any]:
+def generic_evidence(rule: dict[str, Any], target: dict[str, Any], idx: dict[str, dict[str, Any]]) -> dict[str, Any]:
     fields = rule.get("evidenceFields") or condition_fields(rule.get("conditionModel"))
+    related = related_objects(rule, target, idx)
     evidence: dict[str, Any] = {}
     for field in fields:
-        evidence[str(field)] = field_value(target, str(field))
+        evidence[str(field)] = field_value(target, str(field), related)
     return evidence
 
 
-def run_generic_condition_rule(rule: dict[str, Any], objects: list[dict[str, Any]], _idx: dict[str, dict[str, Any]], as_of: date) -> list[dict[str, Any]]:
+def run_generic_condition_rule(rule: dict[str, Any], objects: list[dict[str, Any]], idx: dict[str, dict[str, Any]], as_of: date) -> list[dict[str, Any]]:
     if not rule_enabled(rule) or not isinstance(rule.get("conditionModel"), dict):
         return []
     target_type = rule.get("targetType")
@@ -201,8 +304,10 @@ def run_generic_condition_rule(rule: dict[str, Any], objects: list[dict[str, Any
     for obj in objects:
         if obj.get("objectType") != target_type:
             continue
-        if evaluate_condition_model(rule["conditionModel"], obj, as_of):
-            findings.append(make_finding(rule, obj, generic_evidence(rule, obj)))
+        related = related_objects(rule, obj, idx)
+        if evaluate_condition_model(rule["conditionModel"], obj, as_of, related):
+            related_keys = [str(row.get("objectKey")) for row in related if row.get("objectKey")]
+            findings.append(make_finding(rule, obj, generic_evidence(rule, obj, idx), related_keys))
     return findings
 
 

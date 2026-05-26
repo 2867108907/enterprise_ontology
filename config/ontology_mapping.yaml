@@ -39,6 +39,8 @@ enums:
     A类: cat_a
     B类: cat_b
     C类: cat_c
+    软件: cat_software
+    实施服务: cat_service
   supplier_rating:
     A: rating_a
     B: rating_b
@@ -351,6 +353,417 @@ objects:
         column: material_id
         target_type: Material
         rdf_property: hasMaterial
+        cardinality: one
+document_objects:
+  ContractBundle:
+    label: 合同组
+    rdf_class: ContractBundle
+    properties:
+      bundleId:
+        rdf_property: hasBundleId
+        type: string
+      bundleName:
+        rdf_property: hasBundleName
+        type: string
+      customerName:
+        rdf_property: hasCustomerName
+        type: string
+      projectName:
+        rdf_property: hasProjectName
+        type: string
+      primaryContractNo:
+        rdf_property: hasPrimaryContractNo
+        type: string
+      currentStatus:
+        rdf_property: hasCurrentStatus
+        type: string
+      totalEffectiveAmount:
+        rdf_property: hasTotalEffectiveAmount
+        type: decimal
+      effectiveDeliveryDate:
+        rdf_property: hasEffectiveDeliveryDate
+        type: date
+    relations:
+      documents:
+        target_type: ContractDocument
+        rdf_property: hasDocument
+        cardinality: many
+      effectiveTerms:
+        target_type: EffectiveContractTerm
+        rdf_property: hasEffectiveTerm
+        cardinality: many
+  ContractDocument:
+    label: 合同文件
+    rdf_class: ContractDocument
+    properties:
+      documentId:
+        rdf_property: hasDocumentId
+        type: string
+      documentType:
+        rdf_property: hasDocumentType
+        type: string
+      documentName:
+        rdf_property: hasDocumentName
+        type: string
+      sourceFileName:
+        rdf_property: hasSourceFileName
+        type: string
+      contractNo:
+        rdf_property: hasContractNo
+        type: string
+      originalContractNo:
+        rdf_property: hasOriginalContractNo
+        type: string
+      primaryContractNo:
+        rdf_property: hasPrimaryContractNo
+        type: string
+      customerName:
+        rdf_property: hasCustomerName
+        type: string
+      supplierName:
+        rdf_property: hasSupplierName
+        type: string
+      projectName:
+        rdf_property: hasProjectName
+        type: string
+      signingDate:
+        rdf_property: hasSigningDate
+        type: date
+      status:
+        rdf_property: hasDocumentStatus
+        type: string
+    relations:
+      bundle:
+        target_type: ContractBundle
+        rdf_property: belongsToBundle
+        cardinality: one
+      contract:
+        target_type: ProcurementContract
+        rdf_property: representsContract
+        cardinality: one
+      amends:
+        target_type: ContractDocument
+        rdf_property: amends
+        cardinality: many
+      accepts:
+        target_type: ContractDocument
+        rdf_property: accepts
+        cardinality: many
+      extendsServiceOf:
+        target_type: ContractDocument
+        rdf_property: extendsServiceOf
+        cardinality: many
+      definesTechnicalScopeOf:
+        target_type: ContractDocument
+        rdf_property: definesTechnicalScopeOf
+        cardinality: many
+  ContractDocumentRelation:
+    label: 合同文件关系
+    rdf_class: ContractDocumentRelation
+    properties:
+      relationId:
+        rdf_property: hasRelationId
+        type: string
+      relationType:
+        rdf_property: hasRelationType
+        type: string
+      confidence:
+        rdf_property: hasConfidence
+        type: decimal
+      status:
+        rdf_property: hasRelationStatus
+        type: string
+      evidence:
+        rdf_property: hasEvidence
+        type: text
+      confirmedBy:
+        rdf_property: hasConfirmedBy
+        type: string
+      confirmedAt:
+        rdf_property: hasConfirmedAt
+        type: string
+    relations:
+      sourceDocument:
+        target_type: ContractDocument
+        rdf_property: hasSourceContractDocument
+        cardinality: one
+      targetDocument:
+        target_type: ContractDocument
+        rdf_property: hasTargetContractDocument
+        cardinality: one
+      bundle:
+        target_type: ContractBundle
+        rdf_property: belongsToBundle
+        cardinality: one
+  EffectiveContractTerm:
+    label: 当前有效合同条款
+    rdf_class: EffectiveContractTerm
+    properties:
+      termId:
+        rdf_property: hasTermId
+        type: string
+      termType:
+        rdf_property: hasTermType
+        type: string
+      currentValue:
+        rdf_property: hasCurrentValue
+        type: string
+      evidence:
+        rdf_property: hasEvidence
+        type: text
+    relations:
+      bundle:
+        target_type: ContractBundle
+        rdf_property: appliesToBundle
+        cardinality: one
+      sourceDocument:
+        target_type: ContractDocument
+        rdf_property: hasTermSourceDocument
+        cardinality: one
+  ProcurementContract:
+    label: 采购合同
+    rdf_class: ProcurementContract
+    properties:
+      contractId:
+        rdf_property: hasContractId
+        type: string
+      contractName:
+        rdf_property: hasContractName
+        type: string
+      contractType:
+        rdf_property: hasContractType
+        type: string
+      projectName:
+        rdf_property: hasProjectName
+        type: string
+      buyerName:
+        rdf_property: hasBuyerName
+        type: string
+      buyerAddress:
+        rdf_property: hasBuyerAddress
+        type: string
+      buyerContact:
+        rdf_property: hasBuyerContact
+        type: string
+      buyerEmail:
+        rdf_property: hasBuyerEmail
+        type: string
+      buyerPhone:
+        rdf_property: hasBuyerPhone
+        type: string
+      currency:
+        rdf_property: hasCurrency
+        type: string
+      totalUntaxedAmount:
+        rdf_property: hasTotalUntaxedAmount
+        type: decimal
+      totalTaxIncludedAmount:
+        rdf_property: hasTotalTaxIncludedAmount
+        type: decimal
+      taxRate:
+        rdf_property: hasTaxRate
+        type: decimal
+      phaseOneTaxIncludedAmount:
+        rdf_property: hasPhaseOneTaxIncludedAmount
+        type: decimal
+      phaseTwoTaxIncludedAmount:
+        rdf_property: hasPhaseTwoTaxIncludedAmount
+        type: decimal
+      promisedDeliveryDate:
+        rdf_property: hasPromisedDeliveryDate
+        type: date
+      warrantyMonths:
+        rdf_property: hasWarrantyMonths
+        type: integer
+      acceptanceCondition:
+        rdf_property: hasAcceptanceCondition
+        type: text
+      effectiveCondition:
+        rdf_property: hasEffectiveCondition
+        type: text
+      deliveryMethod:
+        rdf_property: hasDeliveryMethod
+        type: text
+      disputeResolution:
+        rdf_property: hasDisputeResolution
+        type: text
+      supplierBankAccount:
+        rdf_property: hasSupplierBankAccount
+        type: string
+      supplierBankName:
+        rdf_property: hasSupplierBankName
+        type: string
+      supplierBankRoutingNo:
+        rdf_property: hasSupplierBankRoutingNo
+        type: string
+      sourceDocument:
+        rdf_property: hasSourceDocument
+        type: string
+    relations:
+      document:
+        target_type: ContractDocument
+        rdf_property: hasContractDocument
+        cardinality: one
+      supplier:
+        target_type: Supplier
+        rdf_property: hasSupplier
+        cardinality: one
+      lines:
+        target_type: ContractLine
+        rdf_property: hasContractLine
+        cardinality: many
+      paymentMilestones:
+        target_type: PaymentMilestone
+        rdf_property: hasPaymentMilestone
+        cardinality: many
+      deliveryMilestones:
+        target_type: DeliveryMilestone
+        rdf_property: hasDeliveryMilestone
+        cardinality: many
+      serviceLevelCommitments:
+        target_type: ServiceLevelCommitment
+        rdf_property: hasServiceLevelCommitment
+        cardinality: many
+  ContractLine:
+    label: 合同明细
+    rdf_class: ContractLine
+    properties:
+      lineId:
+        rdf_property: hasLineId
+        type: string
+      phase:
+        rdf_property: hasPhase
+        type: string
+      lineCategory:
+        rdf_property: hasLineCategory
+        type: string
+      moduleName:
+        rdf_property: hasModuleName
+        type: string
+      quantity:
+        rdf_property: hasQuantity
+        type: integer
+      unitPriceUntaxed:
+        rdf_property: hasUnitPriceUntaxed
+        type: decimal
+      amountUntaxed:
+        rdf_property: hasAmountUntaxed
+        type: decimal
+      taxRate:
+        rdf_property: hasTaxRate
+        type: decimal
+      amountTaxIncluded:
+        rdf_property: hasAmountTaxIncluded
+        type: decimal
+      remark:
+        rdf_property: hasRemark
+        type: text
+    relations:
+      contract:
+        target_type: ProcurementContract
+        rdf_property: belongsToContract
+        cardinality: one
+      supplier:
+        target_type: Supplier
+        rdf_property: hasSupplier
+        cardinality: one
+      material:
+        target_type: Material
+        rdf_property: hasMaterial
+        cardinality: one
+      purchaseOrder:
+        target_type: PurchaseOrder
+        rdf_property: relatesToOrder
+        cardinality: one
+  PaymentMilestone:
+    label: 合同付款节点
+    rdf_class: PaymentMilestone
+    properties:
+      milestoneId:
+        rdf_property: hasMilestoneId
+        type: string
+      phase:
+        rdf_property: hasPhase
+        type: string
+      sequence:
+        rdf_property: hasSequence
+        type: integer
+      triggerCondition:
+        rdf_property: hasTriggerCondition
+        type: text
+      percentage:
+        rdf_property: hasPercentage
+        type: decimal
+      basisAmountTaxIncluded:
+        rdf_property: hasBasisAmountTaxIncluded
+        type: decimal
+      amountTaxIncluded:
+        rdf_property: hasAmountTaxIncluded
+        type: decimal
+      paymentMethod:
+        rdf_property: hasPaymentMethod
+        type: string
+    relations:
+      contract:
+        target_type: ProcurementContract
+        rdf_property: belongsToContract
+        cardinality: one
+  DeliveryMilestone:
+    label: 合同交付节点
+    rdf_class: DeliveryMilestone
+    properties:
+      milestoneId:
+        rdf_property: hasMilestoneId
+        type: string
+      name:
+        rdf_property: hasMilestoneName
+        type: string
+      dueDate:
+        rdf_property: hasDueDate
+        type: date
+      responsibleParty:
+        rdf_property: hasResponsibleParty
+        type: string
+      sourceClause:
+        rdf_property: hasSourceClause
+        type: text
+    relations:
+      contract:
+        target_type: ProcurementContract
+        rdf_property: belongsToContract
+        cardinality: one
+  ServiceLevelCommitment:
+    label: 服务承诺
+    rdf_class: ServiceLevelCommitment
+    properties:
+      commitmentId:
+        rdf_property: hasCommitmentId
+        type: string
+      name:
+        rdf_property: hasCommitmentName
+        type: string
+      condition:
+        rdf_property: hasCondition
+        type: text
+      responseHours:
+        rdf_property: hasResponseHours
+        type: decimal
+      resolveHours:
+        rdf_property: hasResolveHours
+        type: decimal
+      onsiteHours:
+        rdf_property: hasOnsiteHours
+        type: decimal
+      trainingSessions:
+        rdf_property: hasTrainingSessions
+        type: integer
+      warrantyMonths:
+        rdf_property: hasWarrantyMonths
+        type: integer
+    relations:
+      contract:
+        target_type: ProcurementContract
+        rdf_property: belongsToContract
         cardinality: one
 rules:
 - id: R001

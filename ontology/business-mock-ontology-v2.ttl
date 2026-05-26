@@ -7,9 +7,24 @@
     rdfs:label "采购供应链本体 v2"@zh ;
     rdfs:comment "基于 Foundry 对象层的企业本体论语义检索模型"@zh .
 
+bm:accepts a owl:ObjectProperty ;
+    rdfs:label "accepts"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range bm:ContractDocument .
+
 bm:affectsObject a owl:ObjectProperty ;
     rdfs:label "影响对象"@zh ;
     rdfs:domain bm:RuleFinding .
+
+bm:amends a owl:ObjectProperty ;
+    rdfs:label "amends"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range bm:ContractDocument .
+
+bm:appliesToBundle a owl:ObjectProperty ;
+    rdfs:label "appliesToBundle"@zh ;
+    rdfs:domain bm:EffectiveContractTerm ;
+    rdfs:range bm:ContractBundle .
 
 bm:approval_auto a bm:ApprovalLevel,
         owl:NamedIndividual ;
@@ -22,6 +37,20 @@ bm:approval_director a bm:ApprovalLevel,
 bm:approval_manager a bm:ApprovalLevel,
         owl:NamedIndividual ;
     rdfs:label "部门经理审批"@zh .
+
+bm:belongsToBundle a owl:ObjectProperty ;
+    rdfs:label "belongsToBundle"@zh ;
+    rdfs:domain bm:ContractDocument,
+        bm:ContractDocumentRelation ;
+    rdfs:range bm:ContractBundle .
+
+bm:belongsToContract a owl:ObjectProperty ;
+    rdfs:label "belongsToContract"@zh ;
+    rdfs:domain bm:ContractLine,
+        bm:DeliveryMilestone,
+        bm:PaymentMilestone,
+        bm:ServiceLevelCommitment ;
+    rdfs:range bm:ProcurementContract .
 
 bm:belongsToDelivery a owl:ObjectProperty ;
     rdfs:label "belongsToDelivery"@zh ;
@@ -47,6 +76,14 @@ bm:cat_c a bm:MaterialCategory,
         owl:NamedIndividual ;
     rdfs:label "C类"@zh .
 
+bm:cat_service a bm:MaterialCategory,
+        owl:NamedIndividual ;
+    rdfs:label "实施服务"@zh .
+
+bm:cat_software a bm:MaterialCategory,
+        owl:NamedIndividual ;
+    rdfs:label "软件"@zh .
+
 bm:cert_iso14001 a bm:Certification,
         owl:NamedIndividual ;
     rdfs:label "ISO14001"@zh .
@@ -63,10 +100,36 @@ bm:cert_none a bm:Certification,
         owl:NamedIndividual ;
     rdfs:label "无认证"@zh .
 
+bm:definesTechnicalScopeOf a owl:ObjectProperty ;
+    rdfs:label "definesTechnicalScopeOf"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range bm:ContractDocument .
+
+bm:extendsServiceOf a owl:ObjectProperty ;
+    rdfs:label "extendsServiceOf"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range bm:ContractDocument .
+
+bm:hasAcceptanceCondition a owl:DatatypeProperty ;
+    rdfs:label "hasAcceptanceCondition"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
 bm:hasActualDate a owl:DatatypeProperty ;
     rdfs:label "hasActualDate"@zh ;
     rdfs:domain bm:Delivery ;
     rdfs:range xsd:date .
+
+bm:hasAmountTaxIncluded a owl:DatatypeProperty ;
+    rdfs:label "hasAmountTaxIncluded"@zh ;
+    rdfs:domain bm:ContractLine,
+        bm:PaymentMilestone ;
+    rdfs:range xsd:decimal .
+
+bm:hasAmountUntaxed a owl:DatatypeProperty ;
+    rdfs:label "hasAmountUntaxed"@zh ;
+    rdfs:domain bm:ContractLine ;
+    rdfs:range xsd:decimal .
 
 bm:hasApproval a owl:ObjectProperty ;
     rdfs:label "hasApproval"@zh ;
@@ -103,14 +166,54 @@ bm:hasBackupSupplier a owl:ObjectProperty ;
     rdfs:domain bm:Material ;
     rdfs:range bm:Supplier .
 
+bm:hasBasisAmountTaxIncluded a owl:DatatypeProperty ;
+    rdfs:label "hasBasisAmountTaxIncluded"@zh ;
+    rdfs:domain bm:PaymentMilestone ;
+    rdfs:range xsd:decimal .
+
 bm:hasBatchNo a owl:DatatypeProperty ;
     rdfs:label "hasBatchNo"@zh ;
     rdfs:domain bm:Delivery ;
     rdfs:range xsd:string .
 
+bm:hasBundleId a owl:DatatypeProperty ;
+    rdfs:label "hasBundleId"@zh ;
+    rdfs:domain bm:ContractBundle ;
+    rdfs:range xsd:string .
+
+bm:hasBundleName a owl:DatatypeProperty ;
+    rdfs:label "hasBundleName"@zh ;
+    rdfs:domain bm:ContractBundle ;
+    rdfs:range xsd:string .
+
 bm:hasBuyer a owl:DatatypeProperty ;
     rdfs:label "hasBuyer"@zh ;
     rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:string .
+
+bm:hasBuyerAddress a owl:DatatypeProperty ;
+    rdfs:label "hasBuyerAddress"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasBuyerContact a owl:DatatypeProperty ;
+    rdfs:label "hasBuyerContact"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasBuyerEmail a owl:DatatypeProperty ;
+    rdfs:label "hasBuyerEmail"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasBuyerName a owl:DatatypeProperty ;
+    rdfs:label "hasBuyerName"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasBuyerPhone a owl:DatatypeProperty ;
+    rdfs:label "hasBuyerPhone"@zh ;
+    rdfs:domain bm:ProcurementContract ;
     rdfs:range xsd:string .
 
 bm:hasCategory a owl:ObjectProperty ;
@@ -133,9 +236,36 @@ bm:hasComment a owl:DatatypeProperty ;
     rdfs:domain bm:Approval ;
     rdfs:range xsd:string .
 
+bm:hasCommitmentId a owl:DatatypeProperty ;
+    rdfs:label "hasCommitmentId"@zh ;
+    rdfs:domain bm:ServiceLevelCommitment ;
+    rdfs:range xsd:string .
+
+bm:hasCommitmentName a owl:DatatypeProperty ;
+    rdfs:label "hasCommitmentName"@zh ;
+    rdfs:domain bm:ServiceLevelCommitment ;
+    rdfs:range xsd:string .
+
 bm:hasCondition a owl:DatatypeProperty ;
-    rdfs:label "触发条件"@zh ;
-    rdfs:domain bm:RuleFinding ;
+    rdfs:label "hasCondition"@zh,
+        "触发条件"@zh ;
+    rdfs:domain bm:RuleFinding,
+        bm:ServiceLevelCommitment ;
+    rdfs:range xsd:string .
+
+bm:hasConfidence a owl:DatatypeProperty ;
+    rdfs:label "hasConfidence"@zh ;
+    rdfs:domain bm:ContractDocumentRelation ;
+    rdfs:range xsd:decimal .
+
+bm:hasConfirmedAt a owl:DatatypeProperty ;
+    rdfs:label "hasConfirmedAt"@zh ;
+    rdfs:domain bm:ContractDocumentRelation ;
+    rdfs:range xsd:string .
+
+bm:hasConfirmedBy a owl:DatatypeProperty ;
+    rdfs:label "hasConfirmedBy"@zh ;
+    rdfs:domain bm:ContractDocumentRelation ;
     rdfs:range xsd:string .
 
 bm:hasContact a owl:DatatypeProperty ;
@@ -143,10 +273,61 @@ bm:hasContact a owl:DatatypeProperty ;
     rdfs:domain bm:Supplier ;
     rdfs:range xsd:string .
 
+bm:hasContractDocument a owl:ObjectProperty ;
+    rdfs:label "hasContractDocument"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range bm:ContractDocument .
+
+bm:hasContractId a owl:DatatypeProperty ;
+    rdfs:label "hasContractId"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasContractLine a owl:ObjectProperty ;
+    rdfs:label "hasContractLine"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range bm:ContractLine .
+
+bm:hasContractName a owl:DatatypeProperty ;
+    rdfs:label "hasContractName"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasContractNo a owl:DatatypeProperty ;
+    rdfs:label "hasContractNo"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range xsd:string .
+
+bm:hasContractType a owl:DatatypeProperty ;
+    rdfs:label "hasContractType"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
 bm:hasCooperationYears a owl:DatatypeProperty ;
     rdfs:label "hasCooperationYears"@zh ;
     rdfs:domain bm:Supplier ;
     rdfs:range xsd:integer .
+
+bm:hasCurrency a owl:DatatypeProperty ;
+    rdfs:label "hasCurrency"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasCurrentStatus a owl:DatatypeProperty ;
+    rdfs:label "hasCurrentStatus"@zh ;
+    rdfs:domain bm:ContractBundle ;
+    rdfs:range xsd:string .
+
+bm:hasCurrentValue a owl:DatatypeProperty ;
+    rdfs:label "hasCurrentValue"@zh ;
+    rdfs:domain bm:EffectiveContractTerm ;
+    rdfs:range xsd:string .
+
+bm:hasCustomerName a owl:DatatypeProperty ;
+    rdfs:label "hasCustomerName"@zh ;
+    rdfs:domain bm:ContractBundle,
+        bm:ContractDocument ;
+    rdfs:range xsd:string .
 
 bm:hasDelivery a owl:ObjectProperty ;
     rdfs:label "hasDelivery"@zh ;
@@ -163,6 +344,16 @@ bm:hasDeliveryId a owl:DatatypeProperty ;
     rdfs:domain bm:Delivery ;
     rdfs:range xsd:string .
 
+bm:hasDeliveryMethod a owl:DatatypeProperty ;
+    rdfs:label "hasDeliveryMethod"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasDeliveryMilestone a owl:ObjectProperty ;
+    rdfs:label "hasDeliveryMilestone"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range bm:DeliveryMilestone .
+
 bm:hasDeliveryPromisedDate a owl:DatatypeProperty ;
     rdfs:label "hasDeliveryPromisedDate"@zh ;
     rdfs:domain bm:Delivery ;
@@ -173,9 +364,62 @@ bm:hasDetectedAt a owl:DatatypeProperty ;
     rdfs:domain bm:RuleFinding ;
     rdfs:range xsd:dateTime .
 
+bm:hasDisputeResolution a owl:DatatypeProperty ;
+    rdfs:label "hasDisputeResolution"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasDocument a owl:ObjectProperty ;
+    rdfs:label "hasDocument"@zh ;
+    rdfs:domain bm:ContractBundle ;
+    rdfs:range bm:ContractDocument .
+
+bm:hasDocumentId a owl:DatatypeProperty ;
+    rdfs:label "hasDocumentId"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range xsd:string .
+
+bm:hasDocumentName a owl:DatatypeProperty ;
+    rdfs:label "hasDocumentName"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range xsd:string .
+
+bm:hasDocumentStatus a owl:DatatypeProperty ;
+    rdfs:label "hasDocumentStatus"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range xsd:string .
+
+bm:hasDocumentType a owl:DatatypeProperty ;
+    rdfs:label "hasDocumentType"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range xsd:string .
+
+bm:hasDueDate a owl:DatatypeProperty ;
+    rdfs:label "hasDueDate"@zh ;
+    rdfs:domain bm:DeliveryMilestone ;
+    rdfs:range xsd:date .
+
+bm:hasEffectiveCondition a owl:DatatypeProperty ;
+    rdfs:label "hasEffectiveCondition"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasEffectiveDeliveryDate a owl:DatatypeProperty ;
+    rdfs:label "hasEffectiveDeliveryDate"@zh ;
+    rdfs:domain bm:ContractBundle ;
+    rdfs:range xsd:date .
+
+bm:hasEffectiveTerm a owl:ObjectProperty ;
+    rdfs:label "hasEffectiveTerm"@zh ;
+    rdfs:domain bm:ContractBundle ;
+    rdfs:range bm:EffectiveContractTerm .
+
 bm:hasEvidence a owl:DatatypeProperty ;
-    rdfs:label "规则证据 JSON"@zh ;
-    rdfs:domain bm:RuleFinding ;
+    rdfs:label "hasEvidence"@zh,
+        "规则证据 JSON"@zh ;
+    rdfs:domain bm:ContractDocumentRelation,
+        bm:EffectiveContractTerm,
+        bm:RuleFinding ;
     rdfs:range xsd:string .
 
 bm:hasEvidenceField a owl:DatatypeProperty ;
@@ -203,9 +447,20 @@ bm:hasIsOverdue a owl:DatatypeProperty ;
     rdfs:domain bm:Delivery ;
     rdfs:range xsd:boolean .
 
+bm:hasLineCategory a owl:DatatypeProperty ;
+    rdfs:label "hasLineCategory"@zh ;
+    rdfs:domain bm:ContractLine ;
+    rdfs:range xsd:string .
+
+bm:hasLineId a owl:DatatypeProperty ;
+    rdfs:label "hasLineId"@zh ;
+    rdfs:domain bm:ContractLine ;
+    rdfs:range xsd:string .
+
 bm:hasMaterial a owl:ObjectProperty ;
     rdfs:label "hasMaterial"@zh ;
-    rdfs:domain bm:Delivery,
+    rdfs:domain bm:ContractLine,
+        bm:Delivery,
         bm:PurchaseOrder,
         bm:QCReport ;
     rdfs:range bm:Material .
@@ -225,6 +480,27 @@ bm:hasMaterialUnitPrice a owl:DatatypeProperty ;
     rdfs:domain bm:Material ;
     rdfs:range xsd:decimal .
 
+bm:hasMilestoneId a owl:DatatypeProperty ;
+    rdfs:label "hasMilestoneId"@zh ;
+    rdfs:domain bm:DeliveryMilestone,
+        bm:PaymentMilestone ;
+    rdfs:range xsd:string .
+
+bm:hasMilestoneName a owl:DatatypeProperty ;
+    rdfs:label "hasMilestoneName"@zh ;
+    rdfs:domain bm:DeliveryMilestone ;
+    rdfs:range xsd:string .
+
+bm:hasModuleName a owl:DatatypeProperty ;
+    rdfs:label "hasModuleName"@zh ;
+    rdfs:domain bm:ContractLine ;
+    rdfs:range xsd:string .
+
+bm:hasOnsiteHours a owl:DatatypeProperty ;
+    rdfs:label "hasOnsiteHours"@zh ;
+    rdfs:domain bm:ServiceLevelCommitment ;
+    rdfs:range xsd:decimal .
+
 bm:hasOrderDate a owl:DatatypeProperty ;
     rdfs:label "hasOrderDate"@zh ;
     rdfs:domain bm:PurchaseOrder ;
@@ -235,19 +511,73 @@ bm:hasOrderId a owl:DatatypeProperty ;
     rdfs:domain bm:PurchaseOrder ;
     rdfs:range xsd:string .
 
+bm:hasOriginalContractNo a owl:DatatypeProperty ;
+    rdfs:label "hasOriginalContractNo"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range xsd:string .
+
 bm:hasPassRate a owl:DatatypeProperty ;
     rdfs:label "hasPassRate"@zh ;
     rdfs:domain bm:QCReport ;
     rdfs:range xsd:decimal .
+
+bm:hasPaymentMethod a owl:DatatypeProperty ;
+    rdfs:label "hasPaymentMethod"@zh ;
+    rdfs:domain bm:PaymentMilestone ;
+    rdfs:range xsd:string .
+
+bm:hasPaymentMilestone a owl:ObjectProperty ;
+    rdfs:label "hasPaymentMilestone"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range bm:PaymentMilestone .
+
+bm:hasPercentage a owl:DatatypeProperty ;
+    rdfs:label "hasPercentage"@zh ;
+    rdfs:domain bm:PaymentMilestone ;
+    rdfs:range xsd:decimal .
+
+bm:hasPhase a owl:DatatypeProperty ;
+    rdfs:label "hasPhase"@zh ;
+    rdfs:domain bm:ContractLine,
+        bm:PaymentMilestone ;
+    rdfs:range xsd:string .
+
+bm:hasPhaseOneTaxIncludedAmount a owl:DatatypeProperty ;
+    rdfs:label "hasPhaseOneTaxIncludedAmount"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:decimal .
+
+bm:hasPhaseTwoTaxIncludedAmount a owl:DatatypeProperty ;
+    rdfs:label "hasPhaseTwoTaxIncludedAmount"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:decimal .
+
+bm:hasPrimaryContractNo a owl:DatatypeProperty ;
+    rdfs:label "hasPrimaryContractNo"@zh ;
+    rdfs:domain bm:ContractBundle,
+        bm:ContractDocument ;
+    rdfs:range xsd:string .
 
 bm:hasPrimarySupplier a owl:ObjectProperty ;
     rdfs:label "hasPrimarySupplier"@zh ;
     rdfs:domain bm:Material ;
     rdfs:range bm:Supplier .
 
+bm:hasProjectName a owl:DatatypeProperty ;
+    rdfs:label "hasProjectName"@zh ;
+    rdfs:domain bm:ContractBundle,
+        bm:ContractDocument,
+        bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
 bm:hasPromisedDate a owl:DatatypeProperty ;
     rdfs:label "hasPromisedDate"@zh ;
     rdfs:domain bm:PurchaseOrder ;
+    rdfs:range xsd:date .
+
+bm:hasPromisedDeliveryDate a owl:DatatypeProperty ;
+    rdfs:label "hasPromisedDeliveryDate"@zh ;
+    rdfs:domain bm:ProcurementContract ;
     rdfs:range xsd:date .
 
 bm:hasQCDate a owl:DatatypeProperty ;
@@ -272,7 +602,8 @@ bm:hasQCReport a owl:ObjectProperty ;
 
 bm:hasQuantity a owl:DatatypeProperty ;
     rdfs:label "hasQuantity"@zh ;
-    rdfs:domain bm:PurchaseOrder ;
+    rdfs:domain bm:ContractLine,
+        bm:PurchaseOrder ;
     rdfs:range xsd:integer .
 
 bm:hasQuantityDelivered a owl:DatatypeProperty ;
@@ -293,6 +624,41 @@ bm:hasRating a owl:ObjectProperty ;
 bm:hasRecommendation a owl:DatatypeProperty ;
     rdfs:label "建议动作"@zh ;
     rdfs:domain bm:RuleFinding ;
+    rdfs:range xsd:string .
+
+bm:hasRelationId a owl:DatatypeProperty ;
+    rdfs:label "hasRelationId"@zh ;
+    rdfs:domain bm:ContractDocumentRelation ;
+    rdfs:range xsd:string .
+
+bm:hasRelationStatus a owl:DatatypeProperty ;
+    rdfs:label "hasRelationStatus"@zh ;
+    rdfs:domain bm:ContractDocumentRelation ;
+    rdfs:range xsd:string .
+
+bm:hasRelationType a owl:DatatypeProperty ;
+    rdfs:label "hasRelationType"@zh ;
+    rdfs:domain bm:ContractDocumentRelation ;
+    rdfs:range xsd:string .
+
+bm:hasRemark a owl:DatatypeProperty ;
+    rdfs:label "hasRemark"@zh ;
+    rdfs:domain bm:ContractLine ;
+    rdfs:range xsd:string .
+
+bm:hasResolveHours a owl:DatatypeProperty ;
+    rdfs:label "hasResolveHours"@zh ;
+    rdfs:domain bm:ServiceLevelCommitment ;
+    rdfs:range xsd:decimal .
+
+bm:hasResponseHours a owl:DatatypeProperty ;
+    rdfs:label "hasResponseHours"@zh ;
+    rdfs:domain bm:ServiceLevelCommitment ;
+    rdfs:range xsd:decimal .
+
+bm:hasResponsibleParty a owl:DatatypeProperty ;
+    rdfs:label "hasResponsibleParty"@zh ;
+    rdfs:domain bm:DeliveryMilestone ;
     rdfs:range xsd:string .
 
 bm:hasResult a owl:ObjectProperty ;
@@ -325,6 +691,16 @@ bm:hasSafeStock a owl:DatatypeProperty ;
     rdfs:domain bm:Material ;
     rdfs:range xsd:integer .
 
+bm:hasSequence a owl:DatatypeProperty ;
+    rdfs:label "hasSequence"@zh ;
+    rdfs:domain bm:PaymentMilestone ;
+    rdfs:range xsd:integer .
+
+bm:hasServiceLevelCommitment a owl:ObjectProperty ;
+    rdfs:label "hasServiceLevelCommitment"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range bm:ServiceLevelCommitment .
+
 bm:hasSeverity a owl:DatatypeProperty ;
     rdfs:label "严重等级"@zh ;
     rdfs:domain bm:RuleFinding ;
@@ -335,6 +711,31 @@ bm:hasShortage a owl:DatatypeProperty ;
     rdfs:domain bm:Delivery ;
     rdfs:range xsd:boolean .
 
+bm:hasSigningDate a owl:DatatypeProperty ;
+    rdfs:label "hasSigningDate"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range xsd:date .
+
+bm:hasSourceClause a owl:DatatypeProperty ;
+    rdfs:label "hasSourceClause"@zh ;
+    rdfs:domain bm:DeliveryMilestone ;
+    rdfs:range xsd:string .
+
+bm:hasSourceContractDocument a owl:ObjectProperty ;
+    rdfs:label "hasSourceContractDocument"@zh ;
+    rdfs:domain bm:ContractDocumentRelation ;
+    rdfs:range bm:ContractDocument .
+
+bm:hasSourceDocument a owl:DatatypeProperty ;
+    rdfs:label "hasSourceDocument"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasSourceFileName a owl:DatatypeProperty ;
+    rdfs:label "hasSourceFileName"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range xsd:string .
+
 bm:hasStatus a owl:ObjectProperty ;
     rdfs:label "hasStatus"@zh ;
     rdfs:domain bm:PurchaseOrder ;
@@ -342,10 +743,27 @@ bm:hasStatus a owl:ObjectProperty ;
 
 bm:hasSupplier a owl:ObjectProperty ;
     rdfs:label "hasSupplier"@zh ;
-    rdfs:domain bm:Delivery,
+    rdfs:domain bm:ContractLine,
+        bm:Delivery,
+        bm:ProcurementContract,
         bm:PurchaseOrder,
         bm:QCReport ;
     rdfs:range bm:Supplier .
+
+bm:hasSupplierBankAccount a owl:DatatypeProperty ;
+    rdfs:label "hasSupplierBankAccount"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasSupplierBankName a owl:DatatypeProperty ;
+    rdfs:label "hasSupplierBankName"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
+
+bm:hasSupplierBankRoutingNo a owl:DatatypeProperty ;
+    rdfs:label "hasSupplierBankRoutingNo"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:string .
 
 bm:hasSupplierId a owl:DatatypeProperty ;
     rdfs:label "hasSupplierId"@zh ;
@@ -354,13 +772,65 @@ bm:hasSupplierId a owl:DatatypeProperty ;
 
 bm:hasSupplierName a owl:DatatypeProperty ;
     rdfs:label "hasSupplierName"@zh ;
-    rdfs:domain bm:Supplier ;
+    rdfs:domain bm:ContractDocument,
+        bm:Supplier ;
+    rdfs:range xsd:string .
+
+bm:hasTargetContractDocument a owl:ObjectProperty ;
+    rdfs:label "hasTargetContractDocument"@zh ;
+    rdfs:domain bm:ContractDocumentRelation ;
+    rdfs:range bm:ContractDocument .
+
+bm:hasTaxRate a owl:DatatypeProperty ;
+    rdfs:label "hasTaxRate"@zh ;
+    rdfs:domain bm:ContractLine,
+        bm:ProcurementContract ;
+    rdfs:range xsd:decimal .
+
+bm:hasTermId a owl:DatatypeProperty ;
+    rdfs:label "hasTermId"@zh ;
+    rdfs:domain bm:EffectiveContractTerm ;
+    rdfs:range xsd:string .
+
+bm:hasTermSourceDocument a owl:ObjectProperty ;
+    rdfs:label "hasTermSourceDocument"@zh ;
+    rdfs:domain bm:EffectiveContractTerm ;
+    rdfs:range bm:ContractDocument .
+
+bm:hasTermType a owl:DatatypeProperty ;
+    rdfs:label "hasTermType"@zh ;
+    rdfs:domain bm:EffectiveContractTerm ;
     rdfs:range xsd:string .
 
 bm:hasTotalAmount a owl:DatatypeProperty ;
     rdfs:label "hasTotalAmount"@zh ;
     rdfs:domain bm:PurchaseOrder ;
     rdfs:range xsd:decimal .
+
+bm:hasTotalEffectiveAmount a owl:DatatypeProperty ;
+    rdfs:label "hasTotalEffectiveAmount"@zh ;
+    rdfs:domain bm:ContractBundle ;
+    rdfs:range xsd:decimal .
+
+bm:hasTotalTaxIncludedAmount a owl:DatatypeProperty ;
+    rdfs:label "hasTotalTaxIncludedAmount"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:decimal .
+
+bm:hasTotalUntaxedAmount a owl:DatatypeProperty ;
+    rdfs:label "hasTotalUntaxedAmount"@zh ;
+    rdfs:domain bm:ProcurementContract ;
+    rdfs:range xsd:decimal .
+
+bm:hasTrainingSessions a owl:DatatypeProperty ;
+    rdfs:label "hasTrainingSessions"@zh ;
+    rdfs:domain bm:ServiceLevelCommitment ;
+    rdfs:range xsd:integer .
+
+bm:hasTriggerCondition a owl:DatatypeProperty ;
+    rdfs:label "hasTriggerCondition"@zh ;
+    rdfs:domain bm:PaymentMilestone ;
+    rdfs:range xsd:string .
 
 bm:hasUnit a owl:DatatypeProperty ;
     rdfs:label "hasUnit"@zh ;
@@ -371,6 +841,17 @@ bm:hasUnitPrice a owl:DatatypeProperty ;
     rdfs:label "hasUnitPrice"@zh ;
     rdfs:domain bm:PurchaseOrder ;
     rdfs:range xsd:decimal .
+
+bm:hasUnitPriceUntaxed a owl:DatatypeProperty ;
+    rdfs:label "hasUnitPriceUntaxed"@zh ;
+    rdfs:domain bm:ContractLine ;
+    rdfs:range xsd:decimal .
+
+bm:hasWarrantyMonths a owl:DatatypeProperty ;
+    rdfs:label "hasWarrantyMonths"@zh ;
+    rdfs:domain bm:ProcurementContract,
+        bm:ServiceLevelCommitment ;
+    rdfs:range xsd:integer .
 
 bm:qc_conditional a bm:QCDecision,
         owl:NamedIndividual ;
@@ -399,6 +880,16 @@ bm:rating_c a bm:SupplierRating,
 bm:relatedObject a owl:ObjectProperty ;
     rdfs:label "相关对象"@zh ;
     rdfs:domain bm:RuleFinding .
+
+bm:relatesToOrder a owl:ObjectProperty ;
+    rdfs:label "relatesToOrder"@zh ;
+    rdfs:domain bm:ContractLine ;
+    rdfs:range bm:PurchaseOrder .
+
+bm:representsContract a owl:ObjectProperty ;
+    rdfs:label "representsContract"@zh ;
+    rdfs:domain bm:ContractDocument ;
+    rdfs:range bm:ProcurementContract .
 
 bm:result_approved a bm:ApprovalResult,
         owl:NamedIndividual ;
@@ -443,9 +934,6 @@ bm:ApprovalLevel a owl:Class ;
 bm:ApprovalResult a owl:Class ;
     rdfs:label "ApprovalResult"@zh .
 
-bm:MaterialCategory a owl:Class ;
-    rdfs:label "MaterialCategory"@zh .
-
 bm:QCDecision a owl:Class ;
     rdfs:label "QCDecision"@zh .
 
@@ -458,8 +946,17 @@ bm:Certification a owl:Class ;
 bm:Rule a owl:Class ;
     rdfs:label "规则"@zh .
 
+bm:MaterialCategory a owl:Class ;
+    rdfs:label "MaterialCategory"@zh .
+
 bm:OrderStatus a owl:Class ;
     rdfs:label "OrderStatus"@zh .
+
+bm:DeliveryMilestone a owl:Class ;
+    rdfs:label "合同交付节点"@zh .
+
+bm:EffectiveContractTerm a owl:Class ;
+    rdfs:label "当前有效合同条款"@zh .
 
 bm:Approval a owl:Class ;
     rdfs:label "审批记录"@zh .
@@ -467,8 +964,17 @@ bm:Approval a owl:Class ;
 bm:Material a owl:Class ;
     rdfs:label "物料"@zh .
 
+bm:ContractDocumentRelation a owl:Class ;
+    rdfs:label "合同文件关系"@zh .
+
+bm:PaymentMilestone a owl:Class ;
+    rdfs:label "合同付款节点"@zh .
+
 bm:RuleFinding a owl:Class ;
     rdfs:label "规则命中"@zh .
+
+bm:ServiceLevelCommitment a owl:Class ;
+    rdfs:label "服务承诺"@zh .
 
 bm:QCReport a owl:Class ;
     rdfs:label "质检报告"@zh .
@@ -476,9 +982,21 @@ bm:QCReport a owl:Class ;
 bm:Supplier a owl:Class ;
     rdfs:label "供应商"@zh .
 
+bm:ContractBundle a owl:Class ;
+    rdfs:label "合同组"@zh .
+
 bm:Delivery a owl:Class ;
     rdfs:label "交付记录"@zh .
 
+bm:ContractLine a owl:Class ;
+    rdfs:label "合同明细"@zh .
+
 bm:PurchaseOrder a owl:Class ;
     rdfs:label "采购订单"@zh .
+
+bm:ContractDocument a owl:Class ;
+    rdfs:label "合同文件"@zh .
+
+bm:ProcurementContract a owl:Class ;
+    rdfs:label "采购合同"@zh .
 

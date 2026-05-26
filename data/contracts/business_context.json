@@ -1,0 +1,340 @@
+{
+  "version": "1.0",
+  "customers": [
+    {
+      "id": "customer:合肥视涯显示科技有限公司",
+      "code": "SEEYA",
+      "name": "合肥视涯显示科技有限公司",
+      "industry": "12英寸硅基OLED / 半导体显示",
+      "region": "安徽合肥",
+      "owner": "北京珂阳科技有限公司",
+      "description": "安徽合肥半导体制造客户，演示CIM/EAP/MES数据对接项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:上海芯澜微电子有限公司",
+      "code": "SHXL",
+      "name": "上海芯澜微电子有限公司",
+      "industry": "12英寸特色工艺晶圆制造",
+      "region": "上海临港",
+      "owner": "北京珂阳科技有限公司",
+      "description": "上海临港半导体制造客户，演示临港Fab EAP/MES/CIM集成项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:苏州晶瀚半导体有限公司",
+      "code": "SZJH",
+      "name": "苏州晶瀚半导体有限公司",
+      "industry": "功率器件与模拟芯片制造",
+      "region": "江苏苏州",
+      "owner": "北京珂阳科技有限公司",
+      "description": "江苏苏州半导体制造客户，演示功率线CIM数据贯通项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:无锡创芯集成电路制造有限公司",
+      "code": "WXCX",
+      "name": "无锡创芯集成电路制造有限公司",
+      "industry": "12英寸逻辑晶圆制造",
+      "region": "江苏无锡",
+      "owner": "北京珂阳科技有限公司",
+      "description": "江苏无锡半导体制造客户，演示二期CIM与设备自动化扩展项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:南京矽景先进封装有限公司",
+      "code": "NJXJ",
+      "name": "南京矽景先进封装有限公司",
+      "industry": "先进封装 / SiP测试",
+      "region": "江苏南京",
+      "owner": "北京珂阳科技有限公司",
+      "description": "江苏南京半导体制造客户，演示封装线MES-CIM集成项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:成都华曜晶圆科技有限公司",
+      "code": "CDHY",
+      "name": "成都华曜晶圆科技有限公司",
+      "industry": "8英寸功率与模拟晶圆制造",
+      "region": "四川成都",
+      "owner": "北京珂阳科技有限公司",
+      "description": "四川成都半导体制造客户，演示8英寸线EAP/MES数据平台项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:武汉光谷芯测科技有限公司",
+      "code": "WHXC",
+      "name": "武汉光谷芯测科技有限公司",
+      "industry": "晶圆测试与可靠性实验室",
+      "region": "湖北武汉",
+      "owner": "北京珂阳科技有限公司",
+      "description": "湖北武汉半导体制造客户，演示测试车间CIM数据采集项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:深圳粤芯半导体有限公司",
+      "code": "SZYC",
+      "name": "深圳粤芯半导体有限公司",
+      "industry": "特色工艺与模拟IC制造",
+      "region": "广东深圳",
+      "owner": "北京珂阳科技有限公司",
+      "description": "广东深圳半导体制造客户，演示Fab3 CIM/EAP接口升级项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:厦门海辰微显示科技有限公司",
+      "code": "XMHC",
+      "name": "厦门海辰微显示科技有限公司",
+      "industry": "Micro-OLED微显示制造",
+      "region": "福建厦门",
+      "owner": "北京珂阳科技有限公司",
+      "description": "福建厦门半导体制造客户，演示微显示线MES/EAP对接项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "customer:西安秦芯功率半导体有限公司",
+      "code": "XAQC",
+      "name": "西安秦芯功率半导体有限公司",
+      "industry": "SiC/GaN功率半导体制造",
+      "region": "陕西西安",
+      "owner": "北京珂阳科技有限公司",
+      "description": "陕西西安半导体制造客户，演示功率半导体CIM一体化项目。",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    }
+  ],
+  "projects": [
+    {
+      "id": "project:合肥视涯显示科技有限公司_CIM/EAP/MES数据对接项目",
+      "customerId": "customer:合肥视涯显示科技有限公司",
+      "name": "CIM/EAP/MES数据对接项目",
+      "status": "Active",
+      "primaryContractNo": "CGHT20230135",
+      "targetCapacity": "10K片/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:上海芯澜微电子有限公司_临港Fab EAP/MES/CIM集成项目",
+      "customerId": "customer:上海芯澜微电子有限公司",
+      "name": "临港Fab EAP/MES/CIM集成项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-002",
+      "targetCapacity": "20K片/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:苏州晶瀚半导体有限公司_功率线CIM数据贯通项目",
+      "customerId": "customer:苏州晶瀚半导体有限公司",
+      "name": "功率线CIM数据贯通项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-003",
+      "targetCapacity": "15K片/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:无锡创芯集成电路制造有限公司_二期CIM与设备自动化扩展项目",
+      "customerId": "customer:无锡创芯集成电路制造有限公司",
+      "name": "二期CIM与设备自动化扩展项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-004",
+      "targetCapacity": "30K片/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:南京矽景先进封装有限公司_封装线MES-CIM集成项目",
+      "customerId": "customer:南京矽景先进封装有限公司",
+      "name": "封装线MES-CIM集成项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-005",
+      "targetCapacity": "8KK颗/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:成都华曜晶圆科技有限公司_8英寸线EAP/MES数据平台项目",
+      "customerId": "customer:成都华曜晶圆科技有限公司",
+      "name": "8英寸线EAP/MES数据平台项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-006",
+      "targetCapacity": "18K片/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:武汉光谷芯测科技有限公司_测试车间CIM数据采集项目",
+      "customerId": "customer:武汉光谷芯测科技有限公司",
+      "name": "测试车间CIM数据采集项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-007",
+      "targetCapacity": "650台设备",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:深圳粤芯半导体有限公司_Fab3 CIM/EAP接口升级项目",
+      "customerId": "customer:深圳粤芯半导体有限公司",
+      "name": "Fab3 CIM/EAP接口升级项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-008",
+      "targetCapacity": "25K片/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:厦门海辰微显示科技有限公司_微显示线MES/EAP对接项目",
+      "customerId": "customer:厦门海辰微显示科技有限公司",
+      "name": "微显示线MES/EAP对接项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-009",
+      "targetCapacity": "12K片/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "project:西安秦芯功率半导体有限公司_功率半导体CIM一体化项目",
+      "customerId": "customer:西安秦芯功率半导体有限公司",
+      "name": "功率半导体CIM一体化项目",
+      "status": "Active",
+      "primaryContractNo": "KY-CIM-2025-010",
+      "targetCapacity": "16K片/月",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "CB_CGHT20230135",
+      "customerId": "customer:合肥视涯显示科技有限公司",
+      "projectId": "project:合肥视涯显示科技有限公司_CIM/EAP/MES数据对接项目",
+      "name": "CIM/EAP/MES数据对接项目合同组",
+      "primaryContractNo": "CGHT20230135",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-002",
+      "customerId": "customer:上海芯澜微电子有限公司",
+      "projectId": "project:上海芯澜微电子有限公司_临港Fab EAP/MES/CIM集成项目",
+      "name": "临港Fab EAP/MES/CIM集成项目合同组",
+      "primaryContractNo": "KY-CIM-2025-002",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-003",
+      "customerId": "customer:苏州晶瀚半导体有限公司",
+      "projectId": "project:苏州晶瀚半导体有限公司_功率线CIM数据贯通项目",
+      "name": "功率线CIM数据贯通项目合同组",
+      "primaryContractNo": "KY-CIM-2025-003",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-004",
+      "customerId": "customer:无锡创芯集成电路制造有限公司",
+      "projectId": "project:无锡创芯集成电路制造有限公司_二期CIM与设备自动化扩展项目",
+      "name": "二期CIM与设备自动化扩展项目合同组",
+      "primaryContractNo": "KY-CIM-2025-004",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-005",
+      "customerId": "customer:南京矽景先进封装有限公司",
+      "projectId": "project:南京矽景先进封装有限公司_封装线MES-CIM集成项目",
+      "name": "封装线MES-CIM集成项目合同组",
+      "primaryContractNo": "KY-CIM-2025-005",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-006",
+      "customerId": "customer:成都华曜晶圆科技有限公司",
+      "projectId": "project:成都华曜晶圆科技有限公司_8英寸线EAP/MES数据平台项目",
+      "name": "8英寸线EAP/MES数据平台项目合同组",
+      "primaryContractNo": "KY-CIM-2025-006",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-007",
+      "customerId": "customer:武汉光谷芯测科技有限公司",
+      "projectId": "project:武汉光谷芯测科技有限公司_测试车间CIM数据采集项目",
+      "name": "测试车间CIM数据采集项目合同组",
+      "primaryContractNo": "KY-CIM-2025-007",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-008",
+      "customerId": "customer:深圳粤芯半导体有限公司",
+      "projectId": "project:深圳粤芯半导体有限公司_Fab3 CIM/EAP接口升级项目",
+      "name": "Fab3 CIM/EAP接口升级项目合同组",
+      "primaryContractNo": "KY-CIM-2025-008",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-009",
+      "customerId": "customer:厦门海辰微显示科技有限公司",
+      "projectId": "project:厦门海辰微显示科技有限公司_微显示线MES/EAP对接项目",
+      "name": "微显示线MES/EAP对接项目合同组",
+      "primaryContractNo": "KY-CIM-2025-009",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    },
+    {
+      "id": "CB_KY-CIM-2025-010",
+      "customerId": "customer:西安秦芯功率半导体有限公司",
+      "projectId": "project:西安秦芯功率半导体有限公司_功率半导体CIM一体化项目",
+      "name": "功率半导体CIM一体化项目合同组",
+      "primaryContractNo": "KY-CIM-2025-010",
+      "supplierName": "北京珂阳科技有限公司",
+      "status": "Active",
+      "createdAt": "2026-05-20T21:20:00+08:00",
+      "updatedAt": "2026-05-20T21:20:00+08:00"
+    }
+  ],
+  "updatedAt": "2026-05-20T21:20:00+08:00"
+}

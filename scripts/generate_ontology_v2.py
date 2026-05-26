@@ -88,7 +88,9 @@ def build_graph(config: dict[str, Any]) -> Graph:
     graph.add((ontology, RDFS.label, Literal("采购供应链本体 v2", lang="zh")))
     graph.add((ontology, RDFS.comment, Literal("基于 Foundry 对象层的企业本体论语义检索模型", lang="zh")))
 
-    for object_type, object_config in config["objects"].items():
+    object_configs = all_object_configs(config)
+
+    for object_type, object_config in object_configs.items():
         cls = iri(bm, object_config["rdf_class"])
         graph.add((cls, RDF.type, OWL.Class))
         add_label(graph, cls, object_config["label"])
@@ -115,7 +117,7 @@ def build_graph(config: dict[str, Any]) -> Graph:
     datatype_props: dict[str, tuple[set[str], URIRef]] = {}
     object_props: dict[str, tuple[set[str], set[str]]] = {}
 
-    for object_type, object_config in config["objects"].items():
+    for object_type, object_config in object_configs.items():
         domain = object_config["rdf_class"]
         for prop_config in object_config.get("properties", {}).values():
             rdf_property = prop_config["rdf_property"]
@@ -132,7 +134,7 @@ def build_graph(config: dict[str, Any]) -> Graph:
         for relation_config in object_config.get("relations", {}).values():
             rdf_property = relation_config["rdf_property"]
             target_type = relation_config["target_type"]
-            target_class = config["objects"][target_type]["rdf_class"]
+            target_class = object_configs[target_type]["rdf_class"]
             object_props.setdefault(rdf_property, (set(), set()))
             object_props[rdf_property][0].add(domain)
             object_props[rdf_property][1].add(target_class)
@@ -188,6 +190,13 @@ def build_graph(config: dict[str, Any]) -> Graph:
         add_label(graph, prop, label)
 
     return graph
+
+
+def all_object_configs(config: dict[str, Any]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    result.update(config.get("objects", {}))
+    result.update(config.get("document_objects", {}))
+    return result
 
 
 def main() -> int:

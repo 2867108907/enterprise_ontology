@@ -2,6 +2,7 @@ package com.keyang.ontology.controller;
 
 import java.util.Map;
 
+import com.keyang.ontology.service.BusinessGraphService;
 import com.keyang.ontology.service.SemanticGraphService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,10 +14,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/graphs")
 public class GraphController {
+    private final BusinessGraphService businessGraphService;
     private final SemanticGraphService semanticGraphService;
 
-    public GraphController(SemanticGraphService semanticGraphService) {
+    public GraphController(BusinessGraphService businessGraphService, SemanticGraphService semanticGraphService) {
+        this.businessGraphService = businessGraphService;
         this.semanticGraphService = semanticGraphService;
+    }
+
+    @GetMapping("/business")
+    public Map<String, Object> business() {
+        return businessGraphService.graph();
     }
 
     @GetMapping("/current")

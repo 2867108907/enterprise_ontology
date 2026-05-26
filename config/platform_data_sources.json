@@ -1,0 +1,15 @@
+[ {
+  "id" : "cim_demo_mysql",
+  "displayName" : "CIM合同与业务知识库",
+  "type" : "mysql",
+  "host" : "localhost",
+  "port" : 3306,
+  "database" : "cim_demo_mock",
+  "user" : "root",
+  "password" : "",
+  "jdbcUrl" : "",
+  "description" : "半导体制造演示统一源库：10家客户的主合同/补充协议/售后协议，以及北京珂阳交付的EAP、MES、CIM数据对接摘要。",
+  "workspaceId" : "cim_contract_business_knowledge",
+  "status" : "configured",
+  "updatedAt" : "2026-05-21T10:15:09.543819+08:00"
+} ]

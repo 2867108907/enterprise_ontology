@@ -38,7 +38,7 @@ public class SparqlController {
 
     @GetMapping("/health")
     public Map<String, Object> health() {
-        return Map.of("status", "ok", "repository", "rdf4j-memory");
+        return Map.of("status", "ok", "repository", "关系图谱内存仓库");
     }
 
     @PostMapping("/sparql")
@@ -56,8 +56,13 @@ public class SparqlController {
         return codingModelClient.publicSettings();
     }
 
+    @GetMapping("/ask/example-questions")
+    public Map<String, Object> exampleQuestions() {
+        return Map.of("questions", askService.exampleQuestions());
+    }
+
     @PostMapping("/ask")
     public AskResponse ask(@RequestBody AskRequest request) {
-        return askService.ask(request.question(), request.provider(), request.limit());
+        return askService.ask(request.question(), request.provider(), request.limit(), request.context(), request.thinking());
     }
 }

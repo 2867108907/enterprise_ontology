@@ -77,16 +77,23 @@ def decimal_to_string(value: Any) -> str:
 
 def build_property_specs(config: dict[str, Any]) -> dict[str, dict[str, dict[str, Any]]]:
     specs: dict[str, dict[str, dict[str, Any]]] = {}
-    for object_type, object_config in config["objects"].items():
+    for object_type, object_config in all_object_configs(config).items():
         specs[object_type] = object_config.get("properties", {})
     return specs
 
 
 def build_relation_specs(config: dict[str, Any]) -> dict[str, dict[str, dict[str, Any]]]:
     specs: dict[str, dict[str, dict[str, Any]]] = {}
-    for object_type, object_config in config["objects"].items():
+    for object_type, object_config in all_object_configs(config).items():
         specs[object_type] = object_config.get("relations", {})
     return specs
+
+
+def all_object_configs(config: dict[str, Any]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    result.update(config.get("objects", {}))
+    result.update(config.get("document_objects", {}))
+    return result
 
 
 def fetch_objects(db, collection_name: str) -> list[dict[str, Any]]:

@@ -1,0 +1,782 @@
+{
+  "id" : "20260519152621-软件采购合同_CIM项目",
+  "schemaVersion" : "1.0",
+  "status" : "Confirmed",
+  "fileName" : "软件采购合同_CIM项目.pdf",
+  "filePath" : "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/data/contracts/uploads/20260519152621-软件采购合同_CIM项目-软件采购合同_CIM项目.pdf",
+  "uploadedAt" : "2026-05-20T09:07:00+08:00",
+  "updatedAt" : "2026-05-25T12:02:27.9981+08:00",
+  "workspaceId" : "cim_contract_business_knowledge",
+  "dataSourceId" : "cim_demo_mysql",
+  "textLength" : 7494,
+  "textPreview" : "软件采购合同 合同编号：CGHT20230135 甲 方：合肥视涯显示科技有限公司 地 址：合肥市新站区合肥综合保税区内通淮中路99号 联系人：宋厚阳 联系邮箱：houyang_song@seeya-tech.com 电 话：18255115190 乙 方：北京珂阳科技有限公司 地 址：北京市北京经济技术开发区经海五路58号院7号楼1层101室 联系人：苏澜 联系邮箱：sulan@kycowin.cn 电 话：13382220819 依",
+  "extracted" : {
+    "bundle" : {
+      "bundleId" : "CB_CGHT20230135",
+      "bundleName" : "CIM项目软件合同组",
+      "customerName" : "合肥视涯显示科技有限公司",
+      "projectName" : "CIM项目软件",
+      "primaryContractNo" : "CGHT20230135",
+      "currentStatus" : "Active",
+      "totalEffectiveAmount" : "4695800.00",
+      "effectiveDeliveryDate" : "2024-12-31"
+    },
+    "document" : {
+      "documentId" : "DOC_SEEYA_MAIN",
+      "documentType" : "MainContract",
+      "documentName" : "软件采购合同",
+      "sourceFileName" : "软件采购合同_CIM项目.pdf",
+      "contractNo" : "CGHT20230135",
+      "originalContractNo" : "",
+      "primaryContractNo" : "CGHT20230135",
+      "customerName" : "合肥视涯显示科技有限公司",
+      "supplierName" : "北京珂阳科技有限公司",
+      "projectName" : "CIM项目软件",
+      "signingDate" : "2023-08-10",
+      "status" : "Confirmed",
+      "bundleId" : "CB_CGHT20230135",
+      "summary" : "基于原始PDF恢复主合同结构化条款。",
+      "businessIntent" : "以软件采购合同约定CIM项目软件范围、金额、交付、付款、质保和服务责任。",
+      "relationType" : "none",
+      "llmConfidence" : 0.98
+    },
+    "contract" : {
+      "buyerName" : "合肥视涯显示科技有限公司",
+      "buyerAddress" : "合肥市新站区合肥综合保税区内通淮中路99号",
+      "buyerContact" : "宋厚阳",
+      "buyerEmail" : "houyang_song@seeya-tech.com",
+      "buyerPhone" : "18255115190",
+      "supplierName" : "北京珂阳科技有限公司",
+      "supplierAddress" : "北京市北京经济技术开发区经海五路58号院7号楼1层101室",
+      "supplierContact" : "苏澜",
+      "supplierEmail" : "sulan@kycowin.cn",
+      "supplierPhone" : "13382220819",
+      "supplierBankAccount" : "10291000002050233",
+      "supplierBankName" : "华夏银行股份有限公司北京自贸试验区高端产业片区支行",
+      "supplierBankRoutingNo" : "304100010505",
+      "currency" : "CNY",
+      "contractId" : "CGHT20230135",
+      "contractName" : "软件采购合同",
+      "contractType" : "软件采购合同",
+      "projectName" : "CIM项目软件",
+      "totalUntaxedAmount" : "4430000.00",
+      "totalTaxIncludedAmount" : "4695800.00",
+      "taxRate" : "0.06",
+      "promisedDeliveryDate" : "2024-12-31",
+      "warrantyMonths" : "12",
+      "fileName" : "软件采购合同_CIM项目.pdf",
+      "sourceDocument" : "软件采购合同_CIM项目.pdf",
+      "documentId" : "DOC_SEEYA_MAIN",
+      "bundleId" : "CB_CGHT20230135",
+      "signingDate" : "2023-08-10",
+      "customerObjectKey" : "Customer_CUS_SEEYA"
+    },
+    "lines" : [ {
+      "lineId" : "CL_CGHT20230135_001",
+      "phase" : "CIM一期",
+      "lineCategory" : "软件",
+      "moduleName" : "EAP",
+      "quantity" : "11",
+      "amountUntaxed" : "1320000.00",
+      "amountTaxIncluded" : "1399200.00",
+      "taxRate" : "0.06",
+      "remark" : "11个Type（11个机台）",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：EAP 11个Type，含税合计1,399,200.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "120000.00",
+      "unitBasis" : "Type",
+      "moduleObjectKey" : "ProductModule_MOD_EAP"
+    }, {
+      "lineId" : "CL_CGHT20230135_002",
+      "phase" : "CIM一期",
+      "lineCategory" : "软件",
+      "moduleName" : "iWorkflow&OCAP",
+      "quantity" : "1",
+      "amountUntaxed" : "280000.00",
+      "amountTaxIncluded" : "296800.00",
+      "taxRate" : "0.06",
+      "remark" : "",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：iWorkflow&OCAP，含税合计296,800.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "280000.00",
+      "unitBasis" : "套",
+      "moduleObjectKey" : "ProductModule:MOD_IWORKFLOW_OCAP"
+    }, {
+      "lineId" : "CL_CGHT20230135_003",
+      "phase" : "CIM一期",
+      "lineCategory" : "软件",
+      "moduleName" : "WMS",
+      "quantity" : "1",
+      "amountUntaxed" : "250000.00",
+      "amountTaxIncluded" : "265000.00",
+      "taxRate" : "0.06",
+      "remark" : "",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：WMS，含税合计265,000.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "250000.00",
+      "unitBasis" : "套",
+      "moduleObjectKey" : "ProductModule:MOD_WMS"
+    }, {
+      "lineId" : "CL_CGHT20230135_004",
+      "phase" : "CIM一期",
+      "lineCategory" : "软件",
+      "moduleName" : "Report",
+      "quantity" : "1",
+      "amountUntaxed" : "150000.00",
+      "amountTaxIncluded" : "159000.00",
+      "taxRate" : "0.06",
+      "remark" : "客户购买第三方平台license",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：Report，含税合计159,000.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "150000.00",
+      "unitBasis" : "套",
+      "moduleObjectKey" : "ProductModule:MOD_REPORT"
+    }, {
+      "lineId" : "CL_CGHT20230135_005",
+      "phase" : "CIM一期",
+      "lineCategory" : "软件",
+      "moduleName" : "CP-WAT",
+      "quantity" : "1",
+      "amountUntaxed" : "180000.00",
+      "amountTaxIncluded" : "190800.00",
+      "taxRate" : "0.06",
+      "remark" : "含第三方软件",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：CP-WAT，含税合计190,800.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "180000.00",
+      "unitBasis" : "套",
+      "moduleObjectKey" : "ProductModule:MOD_CP_WAT"
+    }, {
+      "lineId" : "CL_CGHT20230135_006",
+      "phase" : "CIM一期",
+      "lineCategory" : "软件",
+      "moduleName" : "PRMS",
+      "quantity" : "1",
+      "amountUntaxed" : "200000.00",
+      "amountTaxIncluded" : "212000.00",
+      "taxRate" : "0.06",
+      "remark" : "",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：PRMS，含税合计212,000.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "200000.00",
+      "unitBasis" : "套",
+      "moduleObjectKey" : "ProductModule:MOD_PRMS"
+    }, {
+      "lineId" : "CL_CGHT20230135_007",
+      "phase" : "CIM一期",
+      "lineCategory" : "实施服务费",
+      "moduleName" : "项目管理&MES客制化&维保",
+      "quantity" : "1",
+      "amountUntaxed" : "750000.00",
+      "amountTaxIncluded" : "795000.00",
+      "taxRate" : "0.06",
+      "remark" : "",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：项目管理&MES客制化&维保，含税合计795,000.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "750000.00",
+      "unitBasis" : "套",
+      "moduleObjectKey" : "ProductModule:MOD_MES_4PHKT8"
+    }, {
+      "lineId" : "CL_CGHT20230135_008",
+      "phase" : "CIM二期",
+      "lineCategory" : "软件",
+      "moduleName" : "RTD",
+      "quantity" : "1",
+      "amountUntaxed" : "580000.00",
+      "amountTaxIncluded" : "614800.00",
+      "taxRate" : "0.06",
+      "remark" : "",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：RTD，含税合计614,800.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "580000.00",
+      "unitBasis" : "套",
+      "moduleObjectKey" : "ProductModule_MOD_RTD"
+    }, {
+      "lineId" : "CL_CGHT20230135_009",
+      "phase" : "CIM二期",
+      "lineCategory" : "软件",
+      "moduleName" : "AQM (FULL AUTO)",
+      "quantity" : "1",
+      "amountUntaxed" : "720000.00",
+      "amountTaxIncluded" : "763200.00",
+      "taxRate" : "0.06",
+      "remark" : "",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细：AQM(FULL AUTO)，含税合计763,200.00",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135",
+      "unitPriceUntaxed" : "720000.00",
+      "unitBasis" : "套",
+      "moduleObjectKey" : "ProductModule:MOD_AQM_FULL_AUTO"
+    } ],
+    "paymentMilestones" : [ {
+      "milestoneId" : "PM_CGHT20230135_001",
+      "phase" : "CIM一期",
+      "sequence" : 1,
+      "triggerCondition" : "签订合同后30天内支付合同CIM一期含税总价款的30%",
+      "percentage" : "30%",
+      "amountTaxIncluded" : "995340.00",
+      "paymentMethod" : "电汇/银行转账",
+      "confidence" : 0.98,
+      "evidence" : "三、付款方式（一）CIM一期第1期",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135"
+    }, {
+      "milestoneId" : "PM_CGHT20230135_002",
+      "phase" : "CIM一期",
+      "sequence" : 2,
+      "triggerCondition" : "MES上线(临时生产环境)验收后30天内支付合同CIM一期含税总价款的15%",
+      "percentage" : "15%",
+      "amountTaxIncluded" : "497670.00",
+      "paymentMethod" : "电汇/银行转账",
+      "confidence" : 0.98,
+      "evidence" : "三、付款方式（一）CIM一期第2期",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135"
+    }, {
+      "milestoneId" : "PM_CGHT20230135_003",
+      "phase" : "CIM一期",
+      "sequence" : 3,
+      "triggerCondition" : "搬运自动化(正式生产环境)验收后30天内支付合同CIM一期含税总价款的25%",
+      "percentage" : "25%",
+      "amountTaxIncluded" : "829450.00",
+      "paymentMethod" : "电汇/银行转账",
+      "confidence" : 0.98,
+      "evidence" : "三、付款方式（一）CIM一期第3期",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135"
+    }, {
+      "milestoneId" : "PM_CGHT20230135_004",
+      "phase" : "CIM一期",
+      "sequence" : 4,
+      "triggerCondition" : "所有系统上线（不含RTD&AQM）验收后30天内支付合同CIM一期含税总价款的20%",
+      "percentage" : "20%",
+      "amountTaxIncluded" : "663560.00",
+      "paymentMethod" : "电汇/银行转账",
+      "confidence" : 0.98,
+      "evidence" : "三、付款方式（一）CIM一期第4期",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135"
+    }, {
+      "milestoneId" : "PM_CGHT20230135_005",
+      "phase" : "CIM一期",
+      "sequence" : 5,
+      "triggerCondition" : "CIM一期产品质保期结束后30天内支付合同CIM一期含税总价款的10%",
+      "percentage" : "10%",
+      "amountTaxIncluded" : "331780.00",
+      "paymentMethod" : "电汇/银行转账",
+      "confidence" : 0.98,
+      "evidence" : "三、付款方式（一）CIM一期第5期",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135"
+    }, {
+      "milestoneId" : "PM_CGHT20230135_006",
+      "phase" : "CIM二期",
+      "sequence" : 6,
+      "triggerCondition" : "RTD/AQM调研结束后30天内支付合同CIM二期含税总价款的10%",
+      "percentage" : "10%",
+      "amountTaxIncluded" : "137800.00",
+      "paymentMethod" : "电汇/银行转账",
+      "confidence" : 0.98,
+      "evidence" : "三、付款方式（二）CIM二期第6期",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135"
+    }, {
+      "milestoneId" : "PM_CGHT20230135_007",
+      "phase" : "CIM二期",
+      "sequence" : 7,
+      "triggerCondition" : "RTD/AQM上线（For 5K）验收后30天内支付合同CIM二期含税总价款的50%",
+      "percentage" : "50%",
+      "amountTaxIncluded" : "689000.00",
+      "paymentMethod" : "电汇/银行转账",
+      "confidence" : 0.98,
+      "evidence" : "三、付款方式（二）CIM二期第7期",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135"
+    }, {
+      "milestoneId" : "PM_CGHT20230135_008",
+      "phase" : "CIM二期",
+      "sequence" : 8,
+      "triggerCondition" : "RTD/AQM质保结束后30天内支付合同CIM二期含税总价款的40%",
+      "percentage" : "40%",
+      "amountTaxIncluded" : "551200.00",
+      "paymentMethod" : "电汇/银行转账",
+      "confidence" : 0.98,
+      "evidence" : "三、付款方式（二）CIM二期第8期",
+      "contractObjectKey" : "ProcurementContract:CGHT20230135"
+    } ],
+    "deliveryMilestones" : [ {
+      "milestoneId" : "DM_CGHT20230135_001",
+      "name" : "全部系统上线正式运行",
+      "dueDate" : "2024-12-31",
+      "responsibleParty" : "北京珂阳科技有限公司",
+      "sourceClause" : "二、项目进度：2024年12月31日交付并完成全部系统上线正式运行",
+      "confidence" : 0.96,
+      "evidence" : "二、项目进度：2024年12月31日交付并完成全部系统上线正式运行"
+    } ],
+    "serviceLevelCommitments" : [ {
+      "commitmentId" : "SLA_CGHT20230135_MAIN_001",
+      "name" : "质量保修期技术服务",
+      "condition" : "合同有效期内及质量保修期内技术服务要求",
+      "responseHours" : "2",
+      "resolveHours" : "4/8/48",
+      "onsiteHours" : "24",
+      "trainingSessions" : "5",
+      "warrantyMonths" : "12",
+      "evidence" : "四、质量要求第1-4条"
+    } ],
+    "changeEvents" : [ ],
+    "clauseFacts" : [ {
+      "factType" : "scope",
+      "title" : "主合同采购范围",
+      "value" : "采购CIM项目软件，含EAP、iWorkflow&OCAP、WMS、Report、CP-WAT、PRMS、项目管理&MES客制化&维保、RTD、AQM。",
+      "party" : "乙方",
+      "deadline" : "2024-12-31",
+      "amount" : "4695800.00",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称及明细表",
+      "requiresReview" : false
+    }, {
+      "factType" : "delivery",
+      "title" : "主合同交付日期",
+      "value" : "2024年12月31日交付并完成全部系统上线正式运行；因甲方原因、不可抗力或其他非乙方因素延期时相应顺延且乙方免责。",
+      "party" : "乙方",
+      "deadline" : "2024-12-31",
+      "amount" : "",
+      "confidence" : 0.98,
+      "evidence" : "二、项目进度",
+      "requiresReview" : false
+    }, {
+      "factType" : "service",
+      "title" : "主合同服务响应",
+      "value" : "合同有效期及质量保修期内7×24即时应答；2小时答复，操作问题4小时解决，逻辑/计算问题8小时解决，底层架构问题48小时解决。",
+      "party" : "乙方",
+      "deadline" : "",
+      "amount" : "",
+      "confidence" : 0.97,
+      "evidence" : "四、质量要求第2条",
+      "requiresReview" : false
+    }, {
+      "factType" : "warranty",
+      "title" : "主合同质保",
+      "value" : "验收单签署之日起1年免费软件升级与维护，维护内容不含合同之外新增需求。",
+      "party" : "乙方",
+      "deadline" : "",
+      "amount" : "",
+      "confidence" : 0.98,
+      "evidence" : "四、质量要求第3条",
+      "requiresReview" : false
+    }, {
+      "factType" : "onsite",
+      "title" : "现场维修要求",
+      "value" : "质保期内接到维修通知后如甲方要求或认为必要，乙方应24小时内派员至现场免费维修并提供现场指导。",
+      "party" : "乙方",
+      "deadline" : "",
+      "amount" : "",
+      "confidence" : 0.96,
+      "evidence" : "四、质量要求第4条",
+      "requiresReview" : false
+    } ],
+    "risks" : [ {
+      "riskType" : "delivery",
+      "title" : "交付延期免责边界需要留痕",
+      "severity" : "medium",
+      "reason" : "主合同允许因甲方原因、不可抗力或非乙方因素顺延，后续延期归因需要有书面证据。",
+      "evidence" : "二、项目进度",
+      "recommendation" : "保留甲方变更、设备/数据准备、不可抗力等延期证据，避免逾期责任争议。",
+      "reviewKey" : "MAIN_DELIVERY_EVIDENCE_SEEYA"
+    }, {
+      "riskType" : "service",
+      "title" : "质保期服务响应扣费风险",
+      "severity" : "medium",
+      "reason" : "质保期内未按2小时响应或24小时到场时，甲方可委托第三方维修并从未付款项中扣除合理费用。",
+      "evidence" : "四、质量要求第5条",
+      "recommendation" : "建立工单时间戳、远程支持记录和到场记录。",
+      "reviewKey" : "MAIN_WARRANTY_RESPONSE_SEEYA"
+    } ],
+    "reviewWarnings" : [ ],
+    "smartCoreFields" : [ {
+      "field" : "contractId",
+      "label" : "合同编号",
+      "value" : "CGHT20230135",
+      "normalizedValue" : "CGHT20230135",
+      "confidence" : 0.98,
+      "evidence" : "封面：合同编号CGHT20230135"
+    }, {
+      "field" : "contractName",
+      "label" : "合同名称",
+      "value" : "软件采购合同",
+      "normalizedValue" : "软件采购合同",
+      "confidence" : 0.98,
+      "evidence" : "封面标题：软件采购合同"
+    }, {
+      "field" : "projectName",
+      "label" : "项目名称",
+      "value" : "CIM项目软件",
+      "normalizedValue" : "CIM项目软件",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称：CIM项目软件"
+    }, {
+      "field" : "buyerName",
+      "label" : "甲方",
+      "value" : "合肥视涯显示科技有限公司",
+      "normalizedValue" : "合肥视涯显示科技有限公司",
+      "confidence" : 0.98,
+      "evidence" : "封面：甲方"
+    }, {
+      "field" : "supplierName",
+      "label" : "乙方",
+      "value" : "北京珂阳科技有限公司",
+      "normalizedValue" : "北京珂阳科技有限公司",
+      "confidence" : 0.98,
+      "evidence" : "封面：乙方"
+    }, {
+      "field" : "totalTaxIncludedAmount",
+      "label" : "含税总价",
+      "value" : "4695800.00",
+      "normalizedValue" : "4695800.00",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细总计"
+    }, {
+      "field" : "promisedDeliveryDate",
+      "label" : "约定交付日期",
+      "value" : "2024-12-31",
+      "normalizedValue" : "2024-12-31",
+      "confidence" : 0.98,
+      "evidence" : "二、项目进度"
+    }, {
+      "field" : "warrantyMonths",
+      "label" : "质保月数",
+      "value" : "12",
+      "normalizedValue" : "12",
+      "confidence" : 0.98,
+      "evidence" : "四、质量要求第3条"
+    } ],
+    "verification" : {
+      "status" : "ReviewRequired",
+      "schemaValid" : true,
+      "schemaErrors" : [ ],
+      "checks" : [ {
+        "code" : "DOCUMENT_ID_REQUIRED",
+        "status" : "Passed",
+        "message" : "文件 ID已识别。",
+        "evidence" : "软件采购合同",
+        "reviewKey" : "DOCUMENT_ID_REQUIRED_c635e5b3"
+      }, {
+        "code" : "DOCUMENT_TYPE_REQUIRED",
+        "status" : "Passed",
+        "message" : "文件类型已识别。",
+        "evidence" : "软件采购合同",
+        "reviewKey" : "DOCUMENT_TYPE_REQUIRED_e3263107"
+      }, {
+        "code" : "DOCUMENT_CONTRACT_NO_REQUIRED",
+        "status" : "Passed",
+        "message" : "文件合同编号已识别。",
+        "evidence" : "软件采购合同",
+        "reviewKey" : "DOCUMENT_CONTRACT_NO_REQUIRED_f72e6ce6"
+      }, {
+        "code" : "CONTRACT_ID_REQUIRED",
+        "status" : "Passed",
+        "message" : "合同编号已识别。",
+        "evidence" : "CGHT20230135",
+        "reviewKey" : "CONTRACT_ID_REQUIRED_b3949238"
+      }, {
+        "code" : "LLM_DOCUMENT_TYPE_REQUIRED",
+        "status" : "Passed",
+        "message" : "智能判断文件类型已识别。",
+        "evidence" : "封面和正文项目明细",
+        "reviewKey" : "LLM_DOCUMENT_TYPE_REQUIRED_58593740"
+      }, {
+        "code" : "LLM_DOCUMENT_EVIDENCE_REQUIRED",
+        "status" : "Passed",
+        "message" : "智能判断证据已识别。",
+        "evidence" : "软件采购合同",
+        "reviewKey" : "LLM_DOCUMENT_EVIDENCE_REQUIRED_e208bfe2"
+      }, {
+        "code" : "LLM_DOCUMENT_CONFIDENCE",
+        "status" : "Passed",
+        "message" : "智能文件判断置信度 98%。",
+        "evidence" : "封面和正文项目明细",
+        "reviewKey" : "LLM_DOCUMENT_CONFIDENCE_e25ad764"
+      }, {
+        "code" : "DOCUMENT_RELATION",
+        "status" : "Passed",
+        "message" : "主合同不需要挂接到其他合同文件。",
+        "evidence" : "软件采购合同",
+        "reviewKey" : "DOCUMENT_RELATION_67f2160"
+      }, {
+        "code" : "TAX_RATE_CONSISTENCY",
+        "status" : "Passed",
+        "message" : "合同税率与明细税率一致。",
+        "evidence" : "0.06",
+        "reviewKey" : "TAX_RATE_CONSISTENCY_9ae1ede5"
+      } ],
+      "warnings" : [ ],
+      "openReviewCount" : 2,
+      "resolvedReviewCount" : 0,
+      "checkedAt" : "2026-05-25T12:02:27.913102+08:00"
+    },
+    "reviewResolutions" : [ ]
+  },
+  "llmExtraction" : {
+    "status" : "Succeeded",
+    "provider" : "source-pdf-restore",
+    "summary" : "基于原始PDF恢复主合同结构化条款。",
+    "document" : {
+      "documentType" : "MainContract",
+      "documentName" : "软件采购合同",
+      "contractNo" : "CGHT20230135",
+      "relatedContractNo" : "",
+      "summary" : "基于原始PDF恢复主合同结构化条款。",
+      "businessIntent" : "",
+      "relationType" : "none",
+      "confidence" : 0.98,
+      "evidence" : "封面和正文项目明细"
+    },
+    "coreFields" : [ {
+      "field" : "contractId",
+      "label" : "合同编号",
+      "value" : "CGHT20230135",
+      "normalizedValue" : "CGHT20230135",
+      "confidence" : 0.98,
+      "evidence" : "封面：合同编号CGHT20230135"
+    }, {
+      "field" : "contractName",
+      "label" : "合同名称",
+      "value" : "软件采购合同",
+      "normalizedValue" : "软件采购合同",
+      "confidence" : 0.98,
+      "evidence" : "封面标题：软件采购合同"
+    }, {
+      "field" : "projectName",
+      "label" : "项目名称",
+      "value" : "CIM项目软件",
+      "normalizedValue" : "CIM项目软件",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称：CIM项目软件"
+    }, {
+      "field" : "buyerName",
+      "label" : "甲方",
+      "value" : "合肥视涯显示科技有限公司",
+      "normalizedValue" : "合肥视涯显示科技有限公司",
+      "confidence" : 0.98,
+      "evidence" : "封面：甲方"
+    }, {
+      "field" : "supplierName",
+      "label" : "乙方",
+      "value" : "北京珂阳科技有限公司",
+      "normalizedValue" : "北京珂阳科技有限公司",
+      "confidence" : 0.98,
+      "evidence" : "封面：乙方"
+    }, {
+      "field" : "totalTaxIncludedAmount",
+      "label" : "含税总价",
+      "value" : "4695800.00",
+      "normalizedValue" : "4695800.00",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称明细总计"
+    }, {
+      "field" : "promisedDeliveryDate",
+      "label" : "约定交付日期",
+      "value" : "2024-12-31",
+      "normalizedValue" : "2024-12-31",
+      "confidence" : 0.98,
+      "evidence" : "二、项目进度"
+    }, {
+      "field" : "warrantyMonths",
+      "label" : "质保月数",
+      "value" : "12",
+      "normalizedValue" : "12",
+      "confidence" : 0.98,
+      "evidence" : "四、质量要求第3条"
+    } ],
+    "changeEvents" : [ ],
+    "clauseFacts" : [ {
+      "factType" : "scope",
+      "title" : "主合同采购范围",
+      "value" : "采购CIM项目软件，含EAP、iWorkflow&OCAP、WMS、Report、CP-WAT、PRMS、项目管理&MES客制化&维保、RTD、AQM。",
+      "party" : "乙方",
+      "deadline" : "2024-12-31",
+      "amount" : "4695800.00",
+      "confidence" : 0.98,
+      "evidence" : "一、项目名称及明细表",
+      "requiresReview" : false
+    }, {
+      "factType" : "delivery",
+      "title" : "主合同交付日期",
+      "value" : "2024年12月31日交付并完成全部系统上线正式运行；因甲方原因、不可抗力或其他非乙方因素延期时相应顺延且乙方免责。",
+      "party" : "乙方",
+      "deadline" : "2024-12-31",
+      "amount" : "",
+      "confidence" : 0.98,
+      "evidence" : "二、项目进度",
+      "requiresReview" : false
+    }, {
+      "factType" : "service",
+      "title" : "主合同服务响应",
+      "value" : "合同有效期及质量保修期内7×24即时应答；2小时答复，操作问题4小时解决，逻辑/计算问题8小时解决，底层架构问题48小时解决。",
+      "party" : "乙方",
+      "deadline" : "",
+      "amount" : "",
+      "confidence" : 0.97,
+      "evidence" : "四、质量要求第2条",
+      "requiresReview" : false
+    }, {
+      "factType" : "warranty",
+      "title" : "主合同质保",
+      "value" : "验收单签署之日起1年免费软件升级与维护，维护内容不含合同之外新增需求。",
+      "party" : "乙方",
+      "deadline" : "",
+      "amount" : "",
+      "confidence" : 0.98,
+      "evidence" : "四、质量要求第3条",
+      "requiresReview" : false
+    }, {
+      "factType" : "onsite",
+      "title" : "现场维修要求",
+      "value" : "质保期内接到维修通知后如甲方要求或认为必要，乙方应24小时内派员至现场免费维修并提供现场指导。",
+      "party" : "乙方",
+      "deadline" : "",
+      "amount" : "",
+      "confidence" : 0.96,
+      "evidence" : "四、质量要求第4条",
+      "requiresReview" : false
+    } ],
+    "risks" : [ {
+      "riskType" : "delivery",
+      "title" : "交付延期免责边界需要留痕",
+      "severity" : "medium",
+      "reason" : "主合同允许因甲方原因、不可抗力或非乙方因素顺延，后续延期归因需要有书面证据。",
+      "evidence" : "二、项目进度",
+      "recommendation" : "保留甲方变更、设备/数据准备、不可抗力等延期证据，避免逾期责任争议。",
+      "reviewKey" : "MAIN_DELIVERY_EVIDENCE_SEEYA"
+    }, {
+      "riskType" : "service",
+      "title" : "质保期服务响应扣费风险",
+      "severity" : "medium",
+      "reason" : "质保期内未按2小时响应或24小时到场时，甲方可委托第三方维修并从未付款项中扣除合理费用。",
+      "evidence" : "四、质量要求第5条",
+      "recommendation" : "建立工单时间戳、远程支持记录和到场记录。",
+      "reviewKey" : "MAIN_WARRANTY_RESPONSE_SEEYA"
+    } ],
+    "reviewWarnings" : [ ],
+    "restoredFrom" : "original_uploaded_pdf",
+    "restoredAt" : "2026-05-21T09:31:58+08:00",
+    "schemaValid" : true,
+    "schemaErrors" : [ ],
+    "verificationStatus" : "ReviewRequired"
+  },
+  "links" : [ {
+    "targetType" : "Customer",
+    "targetKey" : "Customer_CUS_SEEYA",
+    "targetLabel" : "合肥视涯显示科技有限公司",
+    "status" : "matched",
+    "confidence" : 0.98,
+    "reason" : "按名称精确匹配",
+    "source" : "contract.buyerName",
+    "sourceValue" : "合肥视涯显示科技有限公司"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule_MOD_EAP",
+    "targetLabel" : "EAP",
+    "status" : "matched",
+    "confidence" : 0.98,
+    "reason" : "按名称精确匹配",
+    "source" : "line.CL_CGHT20230135_001.moduleName",
+    "sourceValue" : "EAP"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule:MOD_IWORKFLOW_OCAP",
+    "targetLabel" : "iWorkflow&OCAP",
+    "status" : "create_candidate",
+    "confidence" : 0.7,
+    "reason" : "产品模块未匹配，需在当前对象模型中确认模块主数据。",
+    "source" : "line.CL_CGHT20230135_002.moduleName",
+    "sourceValue" : "iWorkflow&OCAP"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule:MOD_WMS",
+    "targetLabel" : "WMS",
+    "status" : "create_candidate",
+    "confidence" : 0.7,
+    "reason" : "产品模块未匹配，需在当前对象模型中确认模块主数据。",
+    "source" : "line.CL_CGHT20230135_003.moduleName",
+    "sourceValue" : "WMS"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule:MOD_REPORT",
+    "targetLabel" : "Report",
+    "status" : "create_candidate",
+    "confidence" : 0.7,
+    "reason" : "产品模块未匹配，需在当前对象模型中确认模块主数据。",
+    "source" : "line.CL_CGHT20230135_004.moduleName",
+    "sourceValue" : "Report"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule:MOD_CP_WAT",
+    "targetLabel" : "CP-WAT",
+    "status" : "create_candidate",
+    "confidence" : 0.7,
+    "reason" : "产品模块未匹配，需在当前对象模型中确认模块主数据。",
+    "source" : "line.CL_CGHT20230135_005.moduleName",
+    "sourceValue" : "CP-WAT"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule:MOD_PRMS",
+    "targetLabel" : "PRMS",
+    "status" : "create_candidate",
+    "confidence" : 0.7,
+    "reason" : "产品模块未匹配，需在当前对象模型中确认模块主数据。",
+    "source" : "line.CL_CGHT20230135_006.moduleName",
+    "sourceValue" : "PRMS"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule:MOD_MES_4PHKT8",
+    "targetLabel" : "项目管理&MES客制化&维保",
+    "status" : "create_candidate",
+    "confidence" : 0.7,
+    "reason" : "产品模块未匹配，需在当前对象模型中确认模块主数据。",
+    "source" : "line.CL_CGHT20230135_007.moduleName",
+    "sourceValue" : "项目管理&MES客制化&维保"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule_MOD_RTD",
+    "targetLabel" : "RTD",
+    "status" : "matched",
+    "confidence" : 0.98,
+    "reason" : "按名称精确匹配",
+    "source" : "line.CL_CGHT20230135_008.moduleName",
+    "sourceValue" : "RTD"
+  }, {
+    "targetType" : "ProductModule",
+    "targetKey" : "ProductModule:MOD_AQM_FULL_AUTO",
+    "targetLabel" : "AQM (FULL AUTO)",
+    "status" : "create_candidate",
+    "confidence" : 0.7,
+    "reason" : "产品模块未匹配，需在当前对象模型中确认模块主数据。",
+    "source" : "line.CL_CGHT20230135_009.moduleName",
+    "sourceValue" : "AQM (FULL AUTO)"
+  } ],
+  "relationCandidates" : [ ],
+  "relations" : [ ],
+  "confirmedAt" : "2026-05-21T09:32:15.086241+08:00",
+  "sync" : {
+    "confirmedContracts" : 30,
+    "contractTriples" : 10650,
+    "contractInstancesPath" : "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/contract-instances.ttl",
+    "graph" : {
+      "workspaceId" : "cim_contract_business_knowledge",
+      "versionId" : "RUN-20260520201937834",
+      "ontologyPath" : "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/publish/cim_contract_business_knowledge/RUN-20260520201937834/ontology.owl",
+      "instancesPath" : "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/publish/cim_contract_business_knowledge/RUN-20260520201937834/business-instances.ttl",
+      "contractInstancesPath" : "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/contract-instances.ttl",
+      "status" : "active",
+      "loadedAt" : "2026-05-21T09:32:15.634534+08:00"
+    }
+  },
+  "publishStatus" : "Published",
+  "publishStatusLabel" : "已发布",
+  "publishedAt" : "2026-05-25T12:02:27.9981+08:00",
+  "publishedRunId" : "RUN-20260525120224275",
+  "publishedContractInstancesPath" : "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/output/publish/cim_contract_business_knowledge/RUN-20260525120224275/contract-instances.ttl"
+}

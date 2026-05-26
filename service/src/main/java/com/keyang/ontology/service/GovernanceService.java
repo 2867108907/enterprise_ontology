@@ -93,7 +93,7 @@ public class GovernanceService {
         Map<String, Object> objects = mapValue(ontology.get("objects"));
         Map<String, Object> config = mapValue(objects.get(objectType));
         if (config.isEmpty()) {
-            throw new IllegalArgumentException("本体类不存在: " + objectType);
+            throw new IllegalArgumentException("对象不存在: " + objectType);
         }
 
         Map<String, Object> properties = mapValue(config.get("properties"));
@@ -227,10 +227,8 @@ public class GovernanceService {
         List<Map<String, Object>> alerts = new ArrayList<>();
         addAlert(alerts, "blocking-risk", "Blocking 风险待处理", intValue(counts.get("blockingFindings")) > 0,
                 "当前存在 " + counts.getOrDefault("blockingFindings", 0) + " 条 blocking 风险发现。");
-        addAlert(alerts, "overdue-delivery", "超期交付需要跟进", intValue(counts.get("overdueDeliveries")) > 0,
-                "当前存在 " + counts.getOrDefault("overdueDeliveries", 0) + " 条超期交付记录。");
-        addAlert(alerts, "settlement-risk", "结算前置异常", intValue(counts.get("settlementRisks")) > 0,
-                "当前存在 " + counts.getOrDefault("settlementRisks", 0) + " 条 R008 结算风险。");
+        addAlert(alerts, "overdue-risk", "合同逾期风险待跟进", intValue(counts.get("overdueRisks")) > 0,
+                "当前存在 " + counts.getOrDefault("overdueRisks", 0) + " 条交付或付款逾期风险。");
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("mode", "local-mvp");

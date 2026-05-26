@@ -14,5 +14,12 @@ public record AskResponse(
         SparqlResponse result,
         String countSparql,
         Integer totalMatches,
-        boolean partialResult) {
+        boolean partialResult,
+        String queryMode,
+        boolean thinkingEnabled,
+        boolean thinkingFallback,
+        boolean answerTimedOut,
+        String matchedQuestionCode,
+        String matchedQuestionTitle,
+        Map<String, Object> foundryEvidence) {
 }

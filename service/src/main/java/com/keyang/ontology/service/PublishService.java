@@ -32,6 +32,7 @@ public class PublishService {
 
     private final WorkspaceService workspaceService;
     private final PlatformDataSourceService dataSourceService;
+    private final ContractIntakeService contractIntakeService;
     private final SemanticGraphService semanticGraphService;
     private final AuditLogService auditLogService;
     private final ObjectMapper objectMapper;
@@ -43,6 +44,7 @@ public class PublishService {
     public PublishService(
             WorkspaceService workspaceService,
             PlatformDataSourceService dataSourceService,
+            ContractIntakeService contractIntakeService,
             SemanticGraphService semanticGraphService,
             AuditLogService auditLogService,
             ObjectMapper objectMapper,
@@ -51,12 +53,13 @@ public class PublishService {
             @Value("${platform.publishRunsPath}") String publishRunsPath) {
         this.workspaceService = workspaceService;
         this.dataSourceService = dataSourceService;
+        this.contractIntakeService = contractIntakeService;
         this.semanticGraphService = semanticGraphService;
         this.auditLogService = auditLogService;
         this.objectMapper = objectMapper;
-        this.projectRoot = Path.of(projectRoot);
-        this.baseMappingPath = Path.of(baseMappingPath);
-        this.publishRunsPath = Path.of(publishRunsPath);
+        this.projectRoot = Path.of(projectRoot).toAbsolutePath().normalize();
+        this.baseMappingPath = resolvePath(baseMappingPath);
+        this.publishRunsPath = resolvePath(publishRunsPath);
         DumperOptions options = new DumperOptions();
         options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
         options.setPrettyFlow(true);
@@ -66,7 +69,8 @@ public class PublishService {
     }
 
     public Map<String, Object> draft(String workspaceId, Map<String, Object> payload) {
-        DraftBuild build = buildDraft(workspaceId, payload == null ? Map.of() : payload);
+        Map<String, Object> request = payload == null ? Map.of() : payload;
+        DraftBuild build = buildDraft(workspaceId, request);
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("workspace", build.workspace());
         response.put("dataSource", publicDataSource(build.dataSource()));
@@ -75,6 +79,9 @@ public class PublishService {
         response.put("errors", build.errors());
         response.put("warnings", build.warnings());
         response.put("valid", build.errors().isEmpty());
+        response.put("valueSetCount", mapValue(build.mapping().get("enums")).size());
+        response.put("modelDraft", modelDraftPreview(build));
+        response.put("foundryPreview", foundryPreview(build, request));
         return response;
     }
 
@@ -85,7 +92,11 @@ public class PublishService {
     }
 
     public Map<String, Object> previewDraft(String workspaceId, Map<String, Object> payload) {
-        DraftBuild build = buildDraft(workspaceId, payload == null ? Map.of() : payload);
+        Map<String, Object> request = payload == null ? Map.of() : payload;
+        Map<String, Object> previewRequest = new LinkedHashMap<>(request);
+        previewRequest.putIfAbsent("runId", "RUN_PREVIEW_NEXT");
+        DraftBuild build = buildDraft(workspaceId, previewRequest);
+        Map<String, Object> contractPreview = contractIntakeService.publishPreview();
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("workspaceId", workspaceId);
         response.put("dataSource", publicDataSource(build.dataSource()));
@@ -95,7 +106,12 @@ public class PublishService {
         response.put("objectCount", build.objectSummaries().size());
         response.put("objects", build.objectSummaries());
         response.put("valueSetCount", mapValue(build.mapping().get("enums")).size());
-        response.put("willGenerate", List.of("versioned ontology_mapping.yaml", "Foundry objects", "RuleFinding", "OWL/RDF ontology", "RDF instances", "RDF4J active graph"));
+        response.put("modelDraft", modelDraftPreview(build));
+        response.put("foundryPreview", foundryPreview(build, previewRequest));
+        response.put("contractPreview", contractPreview);
+        response.put("rdfPreview", rdfPreview(contractPreview));
+        response.put("publishPlan", publishPlan());
+        response.put("willGenerate", List.of("版本化对象模型配置", "提取数据层对象", "规则命中", "关系图谱结构", "关系图谱实例", "合同实例图谱快照（如存在）", "运行关系图谱"));
         return response;
     }
 
@@ -151,12 +167,15 @@ public class PublishService {
                     "--ontology-ttl", ontologyTtlPath.toString(),
                     "--as-of", businessDate(request)));
 
+            Path contractInstancesPath = runDir.resolve("contract-instances.ttl");
+            Map<String, Object> contractGraph = contractIntakeService.writeConfirmedContractInstances(contractInstancesPath, runId);
             Map<String, Object> graph = semanticGraphService.reload(workspaceId, runId, owlPath, instancesPath);
             run.put("status", "Succeeded");
             run.put("finishedAt", OffsetDateTime.now().toString());
             run.put("steps", steps);
             run.put("graph", graph);
-            run.put("artifacts", artifacts(mappingPath, rulesPath, owlPath, ontologyTtlPath, instancesPath, validationReportPath));
+            run.put("artifacts", artifacts(mappingPath, rulesPath, owlPath, ontologyTtlPath, instancesPath, contractInstancesPath, validationReportPath));
+            run.put("contractGraph", contractGraph);
             run.put("mongoCollections", build.mongoCollections());
             run.put("workspace", workspaceService.markPublished(workspaceId, run));
             saveRun(run);
@@ -271,7 +290,7 @@ public class PublishService {
                 String type = spec.type().isBlank() ? propertyType(columnInfo) : spec.type();
                 Map<String, Object> prop = new LinkedHashMap<>();
                 prop.put("column", column);
-                prop.put("rdf_property", rdfProperty(spec.name()));
+                prop.put("rdf_property", firstNonBlank(normalizePropertyName(spec.rdfProperty()), rdfProperty(spec.name())));
                 prop.put("type", type);
                 if ("enum".equals(type) && !spec.enumName().isBlank()) {
                     prop.put("enum", spec.enumName());
@@ -303,6 +322,73 @@ public class PublishService {
         return new DraftBuild(workspace, dataSource, mapping, objectSummaries, errors, warnings, mapValue(mapValue(mapping.get("mongodb")).get("collections")));
     }
 
+    private Map<String, Object> modelDraftPreview(DraftBuild build) {
+        Map<String, Object> workspace = build.workspace();
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("status", build.errors().isEmpty() ? "DraftValid" : "DraftBlocked");
+        response.put("workspaceId", workspace.getOrDefault("id", ""));
+        response.put("workspaceName", workspace.getOrDefault("displayName", ""));
+        response.put("objectCount", build.objectSummaries().size());
+        response.put("valueSetCount", mapValue(build.mapping().get("enums")).size());
+        response.put("ruleCount", listOfMaps(workspace.get("ruleBlueprints")).size());
+        response.put("objects", build.objectSummaries());
+        response.put("errors", build.errors());
+        response.put("warnings", build.warnings());
+        return response;
+    }
+
+    private Map<String, Object> foundryPreview(DraftBuild build, Map<String, Object> request) {
+        long estimatedObjects = build.objectSummaries().stream()
+                .mapToLong(row -> longValue(row.get("estimatedRows")))
+                .sum();
+        Map<String, Object> objectsByType = new LinkedHashMap<>();
+        for (Map<String, Object> row : build.objectSummaries()) {
+            objectsByType.put(stringValue(row.get("objectType")), row.getOrDefault("estimatedRows", "-"));
+        }
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("status", build.errors().isEmpty() ? "Ready" : "Blocked");
+        response.put("mode", "full_run_snapshot");
+        response.put("asOf", businessDate(request));
+        response.put("dataSource", publicDataSource(build.dataSource()));
+        response.put("estimatedObjects", estimatedObjects);
+        response.put("estimatedRawSnapshots", estimatedObjects);
+        response.put("objectsByType", objectsByType);
+        response.put("targetCollections", build.mongoCollections());
+        response.put("collectionNote", "预览使用占位 runId 展示集合命名；正式发布会替换为真实 runId。");
+        response.put("updateStrategy", "发布时创建 run 专属 collection，并全量写入本次快照；当前业务域指针切换到本次 run。");
+        response.put("objects", build.objectSummaries());
+        return response;
+    }
+
+    private Map<String, Object> rdfPreview(Map<String, Object> contractPreview) {
+        long includedContracts = longValue(contractPreview.get("includedContracts"));
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("loadMode", "run_scoped");
+        response.put("graphRefresh", "发布成功后刷新 RDF4J 当前运行图谱。");
+        response.put("businessInstances", "business-instances.ttl");
+        response.put("contractInstances", includedContracts > 0 ? "contract-instances.ttl" : "");
+        response.put("contractIncluded", includedContracts > 0);
+        response.put("artifacts", List.of(
+                Map.of("name", "ontology.owl", "layer", "本体结构"),
+                Map.of("name", "business-instances.ttl", "layer", "业务实例"),
+                Map.of("name", "contract-instances.ttl", "layer", "合同事实"),
+                Map.of("name", "rdf_validation_report.md", "layer", "校验报告")));
+        return response;
+    }
+
+    private Map<String, Object> publishPlan() {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("steps", List.of(
+                "写入版本化对象模型配置",
+                "全量重建本次 run 的 Foundry 提取层快照",
+                "执行规则并生成规则发现",
+                "导出业务 RDF 实例",
+                "导出合同 RDF 快照",
+                "加载当前 run 到 RDF4J 正式运行图谱"));
+        response.put("activation", "发布成功后 active 业务域指向新 run；回滚时应重新激活目标 run。");
+        return response;
+    }
+
     private Map<String, Object> relationConfigs(
             Map<String, Object> object,
             Map<String, String> objectTables,
@@ -316,7 +402,7 @@ public class PublishService {
                 continue;
             }
             if (spec.column().isBlank() || spec.targetType().isBlank()) {
-                warnings.add(sourceObject + "." + spec.name() + " 关系缺少 column->TargetObject，已跳过。格式示例：supplier=supplier_id->Supplier");
+                warnings.add(sourceObject + "." + spec.name() + " 关系缺少 column->TargetObject，已跳过。格式示例：project=project_id->Project");
                 continue;
             }
             if (!objectTables.containsKey(spec.targetType())) {
@@ -330,7 +416,7 @@ public class PublishService {
             Map<String, Object> relation = new LinkedHashMap<>();
             relation.put("column", spec.column());
             relation.put("target_type", spec.targetType());
-            relation.put("rdf_property", rdfRelation(spec.name()));
+            relation.put("rdf_property", firstNonBlank(normalizePropertyName(spec.rdfProperty()), rdfRelation(spec.name())));
             relation.put("cardinality", "one");
             relations.put(spec.name(), relation);
         }
@@ -473,32 +559,58 @@ public class PublishService {
         String text = stringValue(raw);
         if (text.contains("=")) {
             String[] parts = text.split("=", 2);
-            return fieldSpec(parts[0] + ":" + parts[1]);
+            String name = parts[0].trim();
+            String[] right = parts[1].split(":");
+            if (right.length >= 3) {
+                return new FieldSpec(
+                        name,
+                        right[1].trim(),
+                        right[2].trim(),
+                        right.length >= 4 ? right[3].trim() : "",
+                        right[0].trim());
+            }
+            FieldSpec legacy = fieldSpec(name + ":" + parts[1]);
+            return new FieldSpec(legacy.name(), legacy.column(), legacy.type(), legacy.enumName(), "");
         }
         String[] parts = text.split(":");
+        if (parts.length >= 5) {
+            return new FieldSpec(parts[0].trim(), parts[1].trim(), parts[2].trim(), parts[3].trim(), parts[4].trim());
+        }
+        if (parts.length == 4 && !"enum".equalsIgnoreCase(parts[2].trim()) && parts[3].trim().startsWith("has")) {
+            return new FieldSpec(parts[0].trim(), parts[1].trim(), parts[2].trim(), "", parts[3].trim());
+        }
         if (parts.length >= 4) {
-            return new FieldSpec(parts[0].trim(), parts[1].trim(), parts[2].trim(), parts[3].trim());
+            return new FieldSpec(parts[0].trim(), parts[1].trim(), parts[2].trim(), parts[3].trim(), "");
         }
         if (parts.length == 3) {
-            return new FieldSpec(parts[0].trim(), parts[1].trim(), parts[2].trim(), "");
+            return new FieldSpec(parts[0].trim(), parts[1].trim(), parts[2].trim(), "", "");
         }
         if (parts.length == 2 && isType(parts[1].trim())) {
-            return new FieldSpec(parts[0].trim(), "", parts[1].trim(), "");
+            return new FieldSpec(parts[0].trim(), "", parts[1].trim(), "", "");
         }
         if (parts.length == 2) {
-            return new FieldSpec(parts[0].trim(), parts[1].trim(), "", "");
+            return new FieldSpec(parts[0].trim(), parts[1].trim(), "", "", "");
         }
-        return new FieldSpec(text.trim(), "", "", "");
+        return new FieldSpec(text.trim(), "", "", "", "");
     }
 
     private RelationSpec relationSpec(String raw) {
         String text = stringValue(raw);
         String[] nameAndRest = text.split("=", 2);
         if (nameAndRest.length != 2 || !nameAndRest[1].contains("->")) {
-            return new RelationSpec(text, "", "");
+            return new RelationSpec(text, "", "", "");
         }
         String[] rest = nameAndRest[1].split("->", 2);
-        return new RelationSpec(normalizePropertyName(nameAndRest[0]), rest[0].trim(), normalizeObjectType(rest[1]));
+        String relationName = normalizePropertyName(nameAndRest[0]);
+        String left = rest[0].trim();
+        String rdfProperty = "";
+        String column = left;
+        if (left.contains(":")) {
+            String[] relationParts = left.split(":", 2);
+            rdfProperty = relationParts[0].trim();
+            column = relationParts[1].trim();
+        }
+        return new RelationSpec(relationName, column, normalizeObjectType(rest[1]), rdfProperty);
     }
 
     private boolean isType(String value) {
@@ -542,9 +654,27 @@ public class PublishService {
         return Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
     }
 
+    private String firstNonBlank(String... values) {
+        for (String value : values) {
+            String text = stringValue(value);
+            if (!text.isBlank()) {
+                return text;
+            }
+        }
+        return "";
+    }
+
     private String safePath(String value) {
         String safe = safeCollection(value);
         return safe.isBlank() ? "workspace" : safe;
+    }
+
+    private Path resolvePath(String value) {
+        Path path = Path.of(value);
+        if (!path.isAbsolute()) {
+            path = projectRoot.resolve(path);
+        }
+        return path.toAbsolutePath().normalize();
     }
 
     private String safeCollection(String value) {
@@ -635,6 +765,9 @@ public class PublishService {
     private Map<String, Object> artifacts(Path... paths) {
         Map<String, Object> artifacts = new LinkedHashMap<>();
         for (Path path : paths) {
+            if (path == null) {
+                continue;
+            }
             artifacts.put(path.getFileName().toString(), path.toString());
         }
         return artifacts;
@@ -728,14 +861,29 @@ public class PublishService {
         }
     }
 
+    private long longValue(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        String raw = stringValue(value).replaceAll("[^0-9-]", "");
+        if (raw.isBlank()) {
+            return 0L;
+        }
+        try {
+            return Long.parseLong(raw);
+        } catch (NumberFormatException exc) {
+            return 0L;
+        }
+    }
+
     private String stringValue(Object value) {
         return value == null ? "" : String.valueOf(value).trim();
     }
 
-    private record FieldSpec(String name, String column, String type, String enumName) {
+    private record FieldSpec(String name, String column, String type, String enumName, String rdfProperty) {
     }
 
-    private record RelationSpec(String name, String column, String targetType) {
+    private record RelationSpec(String name, String column, String targetType, String rdfProperty) {
     }
 
     private record DraftBuild(

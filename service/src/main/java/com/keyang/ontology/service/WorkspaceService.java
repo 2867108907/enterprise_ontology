@@ -446,6 +446,174 @@ public class WorkspaceService {
         return workspace;
     }
 
+    public Map<String, Object> suggestOntology(String workspaceId, Map<String, Object> payload) {
+        Map<String, Object> workspace = workspace(workspaceId);
+        String dataSourceId = stringValue(payload.get("dataSourceId"));
+        List<String> requestedTables = stringList(payload.get("tables"));
+        List<Map<String, Object>> sourceTables = listOfMaps(dataSourceService.tables(dataSourceId).get("tables"));
+        if (!requestedTables.isEmpty()) {
+            sourceTables = sourceTables.stream()
+                    .filter(table -> requestedTables.stream().anyMatch(name -> name.equalsIgnoreCase(stringValue(table.get("name")))))
+                    .toList();
+        }
+        if (sourceTables.isEmpty()) {
+            throw new IllegalArgumentException("没有可用于生成对象候选的源表。");
+        }
+
+        Map<String, Map<String, Object>> candidateByTable = new LinkedHashMap<>();
+        Map<String, List<Map<String, Object>>> columnsByTable = new LinkedHashMap<>();
+        List<Map<String, Object>> existingObjects = objectList(workspace);
+        for (Map<String, Object> tableRow : sourceTables) {
+            String table = stringValue(tableRow.get("name"));
+            Map<String, Object> schema = dataSourceService.tableSchema(dataSourceId, table);
+            List<Map<String, Object>> columns = listOfMaps(schema.get("columns"));
+            if (columns.isEmpty()) {
+                continue;
+            }
+            String objectId = normalizeObjectId(objectTypeFromTable(table));
+            String primaryKey = primaryKey(columns);
+            List<String> properties = columns.stream()
+                    .map(column -> propertyMappingLine(column))
+                    .toList();
+            boolean existing = existingObjects.stream().anyMatch(object -> objectId.equals(object.get("id")));
+
+            Map<String, Object> candidate = new LinkedHashMap<>();
+            candidate.put("objectId", objectId);
+            candidate.put("displayName", objectId);
+            candidate.put("sourceTable", table);
+            candidate.put("primaryKey", primaryKey);
+            candidate.put("properties", properties);
+            candidate.put("relations", new ArrayList<String>());
+            candidate.put("propertyCount", properties.size());
+            candidate.put("status", existing ? "replace_existing" : "new");
+            candidate.put("confidence", 0.86);
+            candidate.put("method", "schema_rule");
+            candidate.put("evidence", "表名生成对象，字段名和数据库类型生成数据属性。");
+            candidateByTable.put(table, candidate);
+            columnsByTable.put(table, columns);
+        }
+
+        List<Map<String, Object>> relationCandidates = new ArrayList<>();
+        Map<String, Boolean> relationIndex = new LinkedHashMap<>();
+        List<String> warnings = new ArrayList<>();
+        try {
+            for (Map<String, Object> foreignKey : listOfMaps(dataSourceService.foreignKeys(dataSourceId).get("foreignKeys"))) {
+                addRelationCandidate(
+                        candidateByTable,
+                        relationCandidates,
+                        relationIndex,
+                        stringValue(foreignKey.get("sourceTable")),
+                        stringValue(foreignKey.get("sourceColumn")),
+                        stringValue(foreignKey.get("targetTable")),
+                        stringValue(foreignKey.get("targetColumn")),
+                        "foreign_key",
+                        0.98,
+                        "数据库外键 " + stringValue(foreignKey.get("constraintName")));
+            }
+        } catch (Exception exc) {
+            warnings.add("读取数据库外键失败，仅使用字段命名规则识别关系: " + exc.getMessage());
+        }
+
+        for (var sourceEntry : candidateByTable.entrySet()) {
+            String sourceTable = sourceEntry.getKey();
+            String sourcePrimaryKey = stringValue(sourceEntry.getValue().get("primaryKey"));
+            for (Map<String, Object> column : columnsByTable.getOrDefault(sourceTable, List.of())) {
+                String columnName = stringValue(column.get("name"));
+                String lowerColumn = columnName.toLowerCase(Locale.ROOT);
+                if (!lowerColumn.endsWith("_id") || lowerColumn.equalsIgnoreCase(sourcePrimaryKey)) {
+                    continue;
+                }
+                String prefix = lowerColumn.substring(0, lowerColumn.length() - 3);
+                for (var targetEntry : candidateByTable.entrySet()) {
+                    String targetTable = targetEntry.getKey();
+                    if (sourceTable.equals(targetTable)) {
+                        continue;
+                    }
+                    String targetObject = stringValue(targetEntry.getValue().get("objectId"));
+                    String targetPk = stringValue(targetEntry.getValue().get("primaryKey")).toLowerCase(Locale.ROOT);
+                    boolean primaryKeyMatch = lowerColumn.equals(targetPk);
+                    boolean nameMatch = normalizeId(prefix).equals(normalizeId(targetObject))
+                            || normalizeId(prefix).equals(normalizeId(objectTypeFromTable(targetTable)));
+                    if (primaryKeyMatch || nameMatch) {
+                        addRelationCandidate(
+                                candidateByTable,
+                                relationCandidates,
+                                relationIndex,
+                                sourceTable,
+                                columnName,
+                                targetTable,
+                                stringValue(targetEntry.getValue().get("primaryKey")),
+                                primaryKeyMatch ? "foreign_key_name" : "field_name_match",
+                                primaryKeyMatch ? 0.84 : 0.72,
+                                primaryKeyMatch
+                                        ? "字段名与目标表主键一致。"
+                                        : "字段前缀与目标对象/表名一致。");
+                        break;
+                    }
+                }
+            }
+        }
+
+        List<Map<String, Object>> objectCandidates = new ArrayList<>(candidateByTable.values());
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("objectCandidates", objectCandidates.size());
+        summary.put("relationCandidates", relationCandidates.size());
+        summary.put("propertyCandidates", objectCandidates.stream().mapToInt(row -> intValue(row.get("propertyCount"))).sum());
+        summary.put("llmUsed", false);
+        summary.put("method", "数据库元信息 + 命名规则 + 外键/字段名关系识别");
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("workspaceId", workspace.get("id"));
+        response.put("dataSourceId", dataSourceId);
+        response.put("generatedAt", now());
+        response.put("objectCandidates", objectCandidates);
+        response.put("relationCandidates", relationCandidates);
+        response.put("summary", summary);
+        response.put("warnings", warnings);
+        response.put("recognitionNotes", List.of(
+                "当前版本未调用 LLM；结果来自数据库元信息、字段命名、外键和简单统计规则。",
+                "LLM 后续只应生成候选建议，不能绕过人工确认直接落库。",
+                "点击应用后才会写入对象模型，随后业务关系网络从 relations 自动生成。"));
+        return response;
+    }
+
+    public synchronized Map<String, Object> applyOntologySuggestions(String workspaceId, Map<String, Object> payload) {
+        Map<String, Object> state = readState();
+        Map<String, Object> workspace = mutableWorkspace(state, workspaceId);
+        List<Map<String, Object>> candidates = listOfMaps(payload.get("objects"));
+        if (candidates.isEmpty()) {
+            throw new IllegalArgumentException("没有可应用的对象候选。");
+        }
+        String dataSourceId = stringValue(payload.get("dataSourceId"));
+        List<Map<String, Object>> objects = objectList(workspace);
+        for (Map<String, Object> candidate : candidates) {
+            String id = normalizeObjectId(firstNonBlank(stringValue(candidate.get("id")), stringValue(candidate.get("objectId"))));
+            if (id.isBlank()) {
+                continue;
+            }
+            Map<String, Object> object = objectBlueprint(
+                    id,
+                    firstNonBlank(stringValue(candidate.get("displayName")), id),
+                    stringValue(candidate.get("sourceTable")),
+                    stringList(candidate.get("properties")),
+                    stringList(candidate.get("relations")));
+            object.put("primaryKey", stringValue(candidate.getOrDefault("primaryKey", "")));
+            object.put("status", "draft");
+            object.put("generatedFrom", Map.of(
+                    "dataSourceId", dataSourceId,
+                    "table", stringValue(candidate.get("sourceTable")),
+                    "method", "ontology_suggestion_review",
+                    "reviewedAt", now()));
+            objects.removeIf(row -> id.equals(row.get("id")));
+            objects.add(object);
+        }
+        workspace.put("modelObjects", objects);
+        workspace.put("updatedAt", now());
+        refreshWorkspaceCounts(workspace);
+        writeState(state);
+        return workspace;
+    }
+
     public synchronized Map<String, Object> upsertRule(String workspaceId, String ruleCode, Map<String, Object> payload) {
         Map<String, Object> state = readState();
         Map<String, Object> workspace = mutableWorkspace(state, workspaceId);
@@ -510,17 +678,17 @@ public class WorkspaceService {
 
         Map<String, Object> workspace = baseWorkspace(
                 ACTIVE_WORKSPACE_ID,
-                "采购供应链",
-                "procurement",
+                "CIM合同与业务知识融合",
+                "cim_knowledge",
                 "已发布运行域",
-                "当前运行中的采购供应链业务域，作为多业务平台的第一个内置模板。");
+                "当前运行中的合同业务知识域，用对象模型贯通合同档案、项目交付、付款回款、验收、售后与风险治理。");
         workspace.put("templateRole", "default_runtime_template");
         workspace.put("runtimeStatus", ACTIVE_WORKSPACE_ID.equals(activeWorkspaceId) ? "published_current" : "published_available");
         workspace.put("canOpen", true);
         workspace.put("editable", true);
         workspace.put("current", ACTIVE_WORKSPACE_ID.equals(activeWorkspaceId));
         workspace.put("version", ontology.getOrDefault("version", "-"));
-        workspace.put("domain", ontology.getOrDefault("domain", "采购供应链"));
+        workspace.put("domain", ontology.getOrDefault("domain", "CIM合同与业务知识融合"));
         workspace.put("objectTypes", new ArrayList<>(objects.keySet()));
         workspace.put("modelObjects", runtimeModelObjects(objects));
         workspace.put("objectTypeCount", objects.size());
@@ -542,7 +710,7 @@ public class WorkspaceService {
                 "objectMaterialization", true,
                 "ruleFindings", true,
                 "semanticGraph", true));
-        workspace.put("nextStep", "将同一套工作空间契约复制到财务、MES、设备运维等业务模板。");
+        workspace.put("nextStep", "继续围绕当前对象模型扩展合同事实、业务规则和智能查询能力。");
         return workspace;
     }
 
@@ -743,7 +911,7 @@ public class WorkspaceService {
                 "规则模型",
                 "对象物化",
                 "风险发现",
-                "语义图谱"));
+                "关系图谱"));
         return workspace;
     }
 
@@ -775,7 +943,7 @@ public class WorkspaceService {
     private Map<String, Object> runtimeContract() {
         Map<String, Object> contract = new LinkedHashMap<>();
         contract.put("workspaceId", "所有对象、规则、发布和图谱结果都必须绑定业务域。");
-        contract.put("publishVersionId", "发布后生成当前业务对象层和语义图谱。");
+        contract.put("publishVersionId", "发布后生成当前业务对象层和关系图谱。");
         contract.put("sourceReadRunId", "记录本次只读源数据输入，当前不承诺不可变历史快照。");
         contract.put("ruleCondition", "规则配置支持文本条件和结构化 conditionModel，结构化条件可被通用规则执行器解释。");
         return contract;
@@ -1147,7 +1315,11 @@ public class WorkspaceService {
     }
 
     private String objectTypeFromTable(String table) {
-        String[] parts = Pattern.compile("[^A-Za-z0-9]+|_").split(stringValue(table));
+        return pascalName(stringValue(table), true);
+    }
+
+    private String pascalName(String value, boolean singularizeLastPart) {
+        String[] parts = Pattern.compile("[^A-Za-z0-9]+|_").split(value);
         StringBuilder builder = new StringBuilder();
         for (int index = 0; index < parts.length; index++) {
             String part = parts[index];
@@ -1155,7 +1327,7 @@ public class WorkspaceService {
                 continue;
             }
             String normalized = part.toLowerCase(Locale.ROOT);
-            if (index == parts.length - 1 && normalized.length() > 3 && normalized.endsWith("s") && !normalized.endsWith("ss")) {
+            if (singularizeLastPart && index == parts.length - 1 && normalized.length() > 3 && normalized.endsWith("s") && !normalized.endsWith("ss")) {
                 normalized = normalized.substring(0, normalized.length() - 1);
             }
             builder.append(Character.toUpperCase(normalized.charAt(0))).append(normalized.substring(1));
@@ -1165,15 +1337,83 @@ public class WorkspaceService {
 
     private String propertyMappingLine(Map<String, Object> column) {
         String columnName = stringValue(column.get("name"));
-        return propertyNameFromColumn(columnName) + ":" + columnName + ":" + propertyType(column);
+        String propertyName = propertyNameFromColumn(columnName);
+        return propertyName + "=" + rdfPropertyName(propertyName) + ":" + columnName + ":" + propertyType(column);
     }
 
     private String propertyNameFromColumn(String columnName) {
-        String objectType = objectTypeFromTable(columnName);
+        String objectType = pascalName(stringValue(columnName), false);
         if (objectType.isBlank()) {
             return "";
         }
         return Character.toLowerCase(objectType.charAt(0)) + objectType.substring(1);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void addRelationCandidate(
+            Map<String, Map<String, Object>> candidateByTable,
+            List<Map<String, Object>> relationCandidates,
+            Map<String, Boolean> relationIndex,
+            String sourceTable,
+            String sourceColumn,
+            String targetTable,
+            String targetColumn,
+            String method,
+            double confidence,
+            String evidence) {
+        Map<String, Object> source = candidateByTable.get(sourceTable);
+        Map<String, Object> target = candidateByTable.get(targetTable);
+        if (source == null || target == null || sourceColumn.isBlank()) {
+            return;
+        }
+        String sourceObject = stringValue(source.get("objectId"));
+        String targetObject = stringValue(target.get("objectId"));
+        String relationName = relationNameFromColumn(sourceColumn, targetObject);
+        String raw = relationName + "=" + rdfPropertyName(relationName) + ":" + sourceColumn + "->" + targetObject;
+        String key = sourceObject + "|" + sourceColumn + "|" + targetObject;
+        if (relationIndex.containsKey(key)) {
+            return;
+        }
+        relationIndex.put(key, true);
+        List<String> relations = (List<String>) source.get("relations");
+        relations.add(raw);
+
+        Map<String, Object> candidate = new LinkedHashMap<>();
+        candidate.put("relationId", key);
+        candidate.put("sourceObject", sourceObject);
+        candidate.put("sourceTable", sourceTable);
+        candidate.put("sourceColumn", sourceColumn);
+        candidate.put("relationName", relationName);
+        candidate.put("rdfProperty", rdfPropertyName(relationName));
+        candidate.put("targetObject", targetObject);
+        candidate.put("targetTable", targetTable);
+        candidate.put("targetColumn", targetColumn);
+        candidate.put("raw", raw);
+        candidate.put("method", method);
+        candidate.put("confidence", confidence);
+        candidate.put("evidence", evidence);
+        relationCandidates.add(candidate);
+    }
+
+    private String relationNameFromColumn(String sourceColumn, String targetObject) {
+        String name = stringValue(sourceColumn);
+        if (name.toLowerCase(Locale.ROOT).endsWith("_id") && name.length() > 3) {
+            name = name.substring(0, name.length() - 3);
+        }
+        String relationName = propertyNameFromColumn(name);
+        if (!relationName.isBlank()) {
+            return relationName;
+        }
+        String fallback = normalizeObjectId(targetObject);
+        if (fallback.isBlank()) {
+            return "relatedObject";
+        }
+        return Character.toLowerCase(fallback.charAt(0)) + fallback.substring(1);
+    }
+
+    private String rdfPropertyName(String name) {
+        String normalized = normalizeObjectId(name);
+        return normalized.isBlank() ? "" : "has" + normalized;
     }
 
     private String propertyType(Map<String, Object> columnInfo) {

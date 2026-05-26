@@ -2,7 +2,10 @@
 .env.local
 .DS_Store
 .obsidian/
+.playwright-cli/
 .venv/
+console/node_modules/
+console/dist/
 __pycache__/
 *.py[cod]
 *.class
@@ -10,6 +13,7 @@ __pycache__/
 logs/*.pid
 logs/*.log
 output/publish/
+service/src/main/resources/static/console/
 service/target/
 scripts/__pycache__/
 tools/apache-maven-3.9.9/

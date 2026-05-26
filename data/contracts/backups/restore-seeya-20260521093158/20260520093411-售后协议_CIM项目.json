@@ -1,0 +1,411 @@
+{
+  "id": "20260520093411-售后协议_CIM项目",
+  "schemaVersion": "1.0",
+  "status": "Confirmed",
+  "fileName": "合肥视涯_售后协议_CIM/EAP/MES数据对接项目.pdf",
+  "filePath": "",
+  "uploadedAt": "2026-05-20T09:09:00+08:00",
+  "updatedAt": "2026-05-20T21:20:00+08:00",
+  "workspaceId": "cim_contract_business_knowledge",
+  "dataSourceId": "cim_demo_mysql",
+  "textLength": 153,
+  "textPreview": "CIM/EAP/MES数据对接项目售后技术服务协议。甲方：合肥视涯显示科技有限公司。乙方：北京珂阳科技有限公司。项目：CIM/EAP/MES数据对接项目。合同编号：CGHT20230135-SHXY-001。本样例用于半导体制造行业CIM/EAP/MES数据对接演示，覆盖合同、交付、付款、售后与运行摘要。",
+  "extracted": {
+    "bundle": {
+      "bundleId": "CB_CGHT20230135",
+      "bundleName": "CIM/EAP/MES数据对接项目合同组",
+      "customerName": "合肥视涯显示科技有限公司",
+      "projectName": "CIM/EAP/MES数据对接项目",
+      "primaryContractNo": "CGHT20230135",
+      "currentStatus": "Active",
+      "totalEffectiveAmount": "5857560.00",
+      "effectiveDeliveryDate": "2025-02-28"
+    },
+    "document": {
+      "documentId": "DOC_SEEYA_SERVICE",
+      "documentType": "ServiceAgreement",
+      "documentName": "CIM/EAP/MES数据对接项目售后技术服务协议",
+      "sourceFileName": "合肥视涯_售后协议_CIM/EAP/MES数据对接项目.pdf",
+      "contractNo": "CGHT20230135-SHXY-001",
+      "originalContractNo": "CGHT20230135",
+      "primaryContractNo": "CGHT20230135",
+      "customerName": "合肥视涯显示科技有限公司",
+      "supplierName": "北京珂阳科技有限公司",
+      "projectName": "CIM/EAP/MES数据对接项目",
+      "signingDate": "2025-02-08",
+      "status": "Confirmed",
+      "bundleId": "CB_CGHT20230135",
+      "summary": "约定EAP/MES/CIM数据对接系统上线后的SLA、巡检、远程支持、应急响应和年度维保费用。",
+      "businessIntent": "保障北京珂阳交付系统在客户量产期间稳定运行，并将运行指标回流到简化业务数据。",
+      "relationType": "extendsServiceOf",
+      "llmConfidence": 0.95
+    },
+    "contract": {
+      "projectName": "CIM/EAP/MES数据对接项目",
+      "buyerName": "合肥视涯显示科技有限公司",
+      "supplierName": "北京珂阳科技有限公司",
+      "buyerAddress": "安徽合肥半导体产业园",
+      "supplierAddress": "北京市北京经济技术开发区经海五路58号院7号楼1层101室",
+      "buyerContact": "宋厚阳",
+      "supplierContact": "苏澜",
+      "buyerEmail": "it_seeya@example-fab.cn",
+      "supplierEmail": "sulan@kycowin.cn",
+      "buyerPhone": "010-80000000",
+      "supplierPhone": "13382220819",
+      "taxRate": "0.06",
+      "warrantyMonths": "24",
+      "supplierBankAccount": "10291000002050233",
+      "supplierBankName": "华夏银行股份有限公司北京自贸试验区高端产业片区支行",
+      "supplierBankRoutingNo": "304100010505",
+      "currency": "CNY",
+      "supplierObjectKey": "Supplier_SUP_KEYANG",
+      "bundleId": "CB_CGHT20230135",
+      "contractId": "CGHT20230135-SHXY-001",
+      "originalContractNo": "CGHT20230135",
+      "contractName": "CIM/EAP/MES数据对接项目售后技术服务协议",
+      "contractType": "售后/维保服务协议",
+      "totalUntaxedAmount": "240000.00",
+      "totalTaxIncludedAmount": "254400.00",
+      "promisedDeliveryDate": "",
+      "fileName": "合肥视涯_售后协议_CIM/EAP/MES数据对接项目.pdf",
+      "sourceDocument": "合肥视涯_售后协议_CIM/EAP/MES数据对接项目.pdf",
+      "documentId": "DOC_SEEYA_SERVICE",
+      "signingDate": "2025-02-08"
+    },
+    "lines": [
+      {
+        "lineId": "CL_CGHT20230135-SHXY-001_001",
+        "phase": "年度维保",
+        "lineCategory": "软件/集成服务",
+        "moduleName": "基础维保包",
+        "quantity": "1",
+        "amountTaxIncluded": "178080.00",
+        "amountUntaxed": "168000.00",
+        "taxRate": "0.06",
+        "remark": "远程支持、缺陷修复、版本补丁和知识库维护。",
+        "confidence": 0.96,
+        "evidence": "基础维保包 1 178080.00 6%",
+        "contractObjectKey": "ProcurementContract:CGHT20230135-SHXY-001",
+        "materialObjectKey": "Material_MAT_item",
+        "purchaseOrderObjectKey": "PurchaseOrder:PO_CGHT20230135-SHXY-001_001",
+        "supplierObjectKey": "Supplier_SUP_KEYANG"
+      },
+      {
+        "lineId": "CL_CGHT20230135-SHXY-001_002",
+        "phase": "年度维保",
+        "lineCategory": "软件/集成服务",
+        "moduleName": "季度健康巡检",
+        "quantity": "4",
+        "amountTaxIncluded": "45792.00",
+        "amountUntaxed": "43200.00",
+        "taxRate": "0.06",
+        "remark": "EAP连接率、MES过站、CIM接口积压和数据库健康检查。",
+        "confidence": 0.96,
+        "evidence": "季度健康巡检 4 45792.00 6%",
+        "contractObjectKey": "ProcurementContract:CGHT20230135-SHXY-001",
+        "materialObjectKey": "Material_MAT_item",
+        "purchaseOrderObjectKey": "PurchaseOrder:PO_CGHT20230135-SHXY-001_002",
+        "supplierObjectKey": "Supplier_SUP_KEYANG"
+      },
+      {
+        "lineId": "CL_CGHT20230135-SHXY-001_003",
+        "phase": "可选服务",
+        "lineCategory": "软件/集成服务",
+        "moduleName": "应急驻场支持",
+        "quantity": "5",
+        "amountTaxIncluded": "30528.00",
+        "amountUntaxed": "28800.00",
+        "taxRate": "0.06",
+        "remark": "重大生产异常时提供现场支持人天包。",
+        "confidence": 0.96,
+        "evidence": "应急驻场支持 5 30528.00 6%",
+        "contractObjectKey": "ProcurementContract:CGHT20230135-SHXY-001",
+        "materialObjectKey": "Material_MAT_item",
+        "purchaseOrderObjectKey": "PurchaseOrder:PO_CGHT20230135-SHXY-001_003",
+        "supplierObjectKey": "Supplier_SUP_KEYANG"
+      }
+    ],
+    "paymentMilestones": [
+      {
+        "milestoneId": "PM_CGHT20230135-SHXY-001_001",
+        "phase": "",
+        "sequence": 1,
+        "triggerCondition": "年度维保协议生效后30日内",
+        "percentage": "100%",
+        "amountTaxIncluded": "254400.00",
+        "paymentMethod": "银行转账",
+        "confidence": 0.94,
+        "evidence": "年度维保协议生效后30日内，支付100%/金额254400.00",
+        "contractObjectKey": "ProcurementContract:CGHT20230135-SHXY-001"
+      }
+    ],
+    "deliveryMilestones": [],
+    "serviceLevelCommitments": [
+      {
+        "commitmentId": "SLA_CGHT20230135-SHXY-001_001",
+        "name": "P1生产中断响应",
+        "condition": "EAP/MES/CIM任一核心链路导致生产中断",
+        "responseHours": "0.25",
+        "resolveHours": "4",
+        "onsiteHours": "24",
+        "trainingSessions": "2",
+        "warrantyMonths": "24"
+      },
+      {
+        "commitmentId": "SLA_CGHT20230135-SHXY-001_002",
+        "name": "P2关键接口异常响应",
+        "condition": "关键接口积压或MES过站失败影响局部生产",
+        "responseHours": "0.5",
+        "resolveHours": "8",
+        "onsiteHours": "24",
+        "trainingSessions": "2",
+        "warrantyMonths": "24"
+      },
+      {
+        "commitmentId": "SLA_CGHT20230135-SHXY-001_003",
+        "name": "P3一般问题响应",
+        "condition": "报表、字段映射、非阻断配置问题",
+        "responseHours": "2",
+        "resolveHours": "48",
+        "onsiteHours": "24",
+        "trainingSessions": "2",
+        "warrantyMonths": "24"
+      }
+    ],
+    "clauseFacts": [
+      {
+        "factType": "service",
+        "title": "SLA服务等级",
+        "value": "P1 15分钟响应4小时恢复；P2 30分钟响应8小时恢复；P3 2小时响应48小时处理。",
+        "party": "乙方",
+        "deadline": "",
+        "amount": "",
+        "confidence": 0.96,
+        "evidence": "售后协议SLA条款",
+        "requiresReview": false
+      },
+      {
+        "factType": "operations",
+        "title": "运行摘要回流",
+        "value": "稳定接入18类设备，MES活跃批次约224，接口健康度92.5%。",
+        "party": "乙方",
+        "deadline": "",
+        "amount": "",
+        "confidence": 0.94,
+        "evidence": "EAP/MES/CIM运行摘要表",
+        "requiresReview": false
+      },
+      {
+        "factType": "service",
+        "title": "售后运行摘要",
+        "value": "接口健康度92.5%，SLA月度达标率约94.2%，EAP稳定接入18/18类设备。",
+        "party": "乙方",
+        "deadline": "",
+        "amount": "254400.00",
+        "confidence": 0.93,
+        "evidence": "module_run_snapshots 与 system_integrations 运行摘要",
+        "requiresReview": false
+      }
+    ],
+    "changeEvents": [],
+    "risks": [
+      {
+        "riskType": "sla",
+        "title": "SLA扣款风险",
+        "severity": "medium",
+        "reason": "量产爬坡期接口异常集中，P1/P2超时可能触发服务扣减。",
+        "evidence": "售后协议SLA条款",
+        "recommendation": "上线后首月安排接口监控日报和应急值守。",
+        "reviewKey": "SLA_SEEYA"
+      },
+      {
+        "riskType": "sla",
+        "title": "售后SLA和接口积压联动风险",
+        "severity": "medium",
+        "reason": "接口队列积压、EAP断线重连、MES过站延迟会共同影响P1/P2响应与恢复时限。",
+        "evidence": "sla_attainment_rate=94.2; interface_health_score=92.5",
+        "recommendation": "将接口积压、EAP重连次数、MES过站延迟纳入售后周报和SLA月度复盘。",
+        "reviewKey": "SERVICE_SLA_QUEUE_SEEYA"
+      }
+    ],
+    "reviewWarnings": [
+      {
+        "code": "SERVICE_SCOPE_VS_OPEN_ISSUES",
+        "message": "售后协议覆盖维保服务，但上线/补充验收遗留项与维保范围边界需要在服务报告中持续标注。",
+        "evidence": "acceptance_records conditional_pass 与 service_tickets open/reopened 并存",
+        "severity": "medium",
+        "reviewKey": "SERVICE_SCOPE_VS_OPEN_ISSUES_SEEYA"
+      }
+    ],
+    "verification": {
+      "checks": [
+        {
+          "code": "MOCK_DATA_READY",
+          "status": "passed",
+          "message": "半导体行业样例合同字段齐备",
+          "evidence": "客户、项目、合同编号、金额、交付和质保字段均已生成"
+        },
+        {
+          "code": "BUSINESS_IDENTITY_JOIN_OK",
+          "status": "passed",
+          "message": "客户、项目、主合同号与业务数据种子保持同一身份链路。",
+          "evidence": "customer=合肥视涯显示科技有限公司; primaryContractNo=CGHT20230135"
+        }
+      ]
+    },
+    "smartCoreFields": [
+      {
+        "field": "contractId",
+        "label": "合同编号",
+        "value": "CGHT20230135-SHXY-001",
+        "confidence": 0.96,
+        "evidence": "样例合同字段：合同编号"
+      },
+      {
+        "field": "contractName",
+        "label": "合同名称",
+        "value": "CIM/EAP/MES数据对接项目售后技术服务协议",
+        "confidence": 0.96,
+        "evidence": "样例合同字段：合同名称"
+      },
+      {
+        "field": "projectName",
+        "label": "项目名称",
+        "value": "CIM/EAP/MES数据对接项目",
+        "confidence": 0.96,
+        "evidence": "样例合同字段：项目名称"
+      },
+      {
+        "field": "buyerName",
+        "label": "甲方",
+        "value": "合肥视涯显示科技有限公司",
+        "confidence": 0.96,
+        "evidence": "样例合同字段：甲方"
+      },
+      {
+        "field": "supplierName",
+        "label": "乙方",
+        "value": "北京珂阳科技有限公司",
+        "confidence": 0.96,
+        "evidence": "样例合同字段：乙方"
+      },
+      {
+        "field": "totalTaxIncludedAmount",
+        "label": "含税金额",
+        "value": "254400.00",
+        "confidence": 0.96,
+        "evidence": "样例合同字段：含税金额"
+      },
+      {
+        "field": "warrantyMonths",
+        "label": "质保月数",
+        "value": "24",
+        "confidence": 0.96,
+        "evidence": "样例合同字段：质保月数"
+      }
+    ]
+  },
+  "llmExtraction": {
+    "status": "Mocked",
+    "provider": "local-seed",
+    "summary": "半导体制造行业合同样例数据，已按北京珂阳乙方口径生成。"
+  },
+  "links": [
+    {
+      "targetType": "Supplier",
+      "targetKey": "Supplier_SUP_KEYANG",
+      "targetLabel": "北京珂阳科技有限公司",
+      "status": "matched",
+      "confidence": 0.99,
+      "reason": "公司用户作为乙方固定匹配",
+      "source": "contract.supplierName",
+      "sourceValue": "北京珂阳科技有限公司"
+    },
+    {
+      "targetType": "Customer",
+      "targetKey": "Customer_SEEYA",
+      "targetLabel": "合肥视涯显示科技有限公司",
+      "status": "matched",
+      "confidence": 0.96,
+      "reason": "按客户名称匹配业务对象",
+      "source": "contract.buyerName",
+      "sourceValue": "合肥视涯显示科技有限公司"
+    },
+    {
+      "targetType": "Material",
+      "targetKey": "Material_MAT_item",
+      "targetLabel": "基础维保包",
+      "status": "create_candidate",
+      "confidence": 0.82,
+      "reason": "按合同明细生成软件/接口模块物料",
+      "source": "line.CL_CGHT20230135-SHXY-001_001.moduleName",
+      "sourceValue": "基础维保包"
+    },
+    {
+      "targetType": "Material",
+      "targetKey": "Material_MAT_item",
+      "targetLabel": "季度健康巡检",
+      "status": "create_candidate",
+      "confidence": 0.82,
+      "reason": "按合同明细生成软件/接口模块物料",
+      "source": "line.CL_CGHT20230135-SHXY-001_002.moduleName",
+      "sourceValue": "季度健康巡检"
+    },
+    {
+      "targetType": "Material",
+      "targetKey": "Material_MAT_item",
+      "targetLabel": "应急驻场支持",
+      "status": "create_candidate",
+      "confidence": 0.82,
+      "reason": "按合同明细生成软件/接口模块物料",
+      "source": "line.CL_CGHT20230135-SHXY-001_003.moduleName",
+      "sourceValue": "应急驻场支持"
+    }
+  ],
+  "relationCandidates": [
+    {
+      "relationId": "REL_DOC_SEEYA_SERVICE_extendsServiceOf_DOC_SEEYA_MAIN",
+      "relationType": "extendsServiceOf",
+      "sourceDocumentId": "DOC_SEEYA_SERVICE",
+      "sourceDocumentName": "CIM/EAP/MES数据对接项目售后技术服务协议",
+      "sourceDocumentType": "ServiceAgreement",
+      "targetDocumentId": "DOC_SEEYA_MAIN",
+      "targetDocumentName": "CIM/EAP/MES数据对接项目软件采购主合同",
+      "targetDocumentType": "MainContract",
+      "bundleId": "CB_CGHT20230135",
+      "confidence": 0.96,
+      "evidence": [
+        "原合同编号匹配：CGHT20230135",
+        "客户一致：合肥视涯显示科技有限公司",
+        "供应商一致：北京珂阳科技有限公司",
+        "项目一致：CIM/EAP/MES数据对接项目"
+      ],
+      "status": "Confirmed",
+      "confirmedBy": "local-admin",
+      "confirmedAt": "2026-05-20T21:20:00+08:00"
+    }
+  ],
+  "relations": [
+    {
+      "relationId": "REL_DOC_SEEYA_SERVICE_extendsServiceOf_DOC_SEEYA_MAIN",
+      "relationType": "extendsServiceOf",
+      "sourceDocumentId": "DOC_SEEYA_SERVICE",
+      "sourceDocumentName": "CIM/EAP/MES数据对接项目售后技术服务协议",
+      "sourceDocumentType": "ServiceAgreement",
+      "targetDocumentId": "DOC_SEEYA_MAIN",
+      "targetDocumentName": "CIM/EAP/MES数据对接项目软件采购主合同",
+      "targetDocumentType": "MainContract",
+      "bundleId": "CB_CGHT20230135",
+      "confidence": 0.96,
+      "evidence": [
+        "原合同编号匹配：CGHT20230135",
+        "客户一致：合肥视涯显示科技有限公司",
+        "供应商一致：北京珂阳科技有限公司",
+        "项目一致：CIM/EAP/MES数据对接项目"
+      ],
+      "status": "Confirmed",
+      "confirmedBy": "local-admin",
+      "confirmedAt": "2026-05-20T21:20:00+08:00"
+    }
+  ]
+}

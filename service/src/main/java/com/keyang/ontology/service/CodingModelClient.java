@@ -77,22 +77,39 @@ public class CodingModelClient {
     }
 
     public String chat(String provider, String systemPrompt, String userPrompt) {
+        return chat(provider, systemPrompt, userPrompt, 0, false, 90, false);
+    }
+
+    public String chat(String provider, String systemPrompt, String userPrompt, int maxTokens, boolean jsonMode, int timeoutSeconds) {
+        return chat(provider, systemPrompt, userPrompt, maxTokens, jsonMode, timeoutSeconds, false);
+    }
+
+    public String chat(String provider, String systemPrompt, String userPrompt, int maxTokens, boolean jsonMode, int timeoutSeconds, boolean enableThinking) {
         ModelConfig config = resolve(provider);
         if (config.apiKey().isBlank()) {
             throw new IllegalStateException(config.name() + " API Key 未配置。请设置对应环境变量后重启服务。");
         }
 
         try {
-            Map<String, Object> payload = Map.of(
-                    "model", config.model(),
-                    "temperature", config.temperature(),
-                    "messages", List.of(
-                            Map.of("role", "system", "content", systemPrompt),
-                            Map.of("role", "user", "content", userPrompt)));
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("model", config.model());
+            payload.put("temperature", config.temperature());
+            if ("bailian".equals(config.provider()) || config.baseUrl().contains("dashscope")) {
+                payload.put("enable_thinking", enableThinking);
+            }
+            if (maxTokens > 0) {
+                payload.put("max_tokens", maxTokens);
+            }
+            if (jsonMode) {
+                payload.put("response_format", Map.of("type", "json_object"));
+            }
+            payload.put("messages", List.of(
+                    Map.of("role", "system", "content", systemPrompt),
+                    Map.of("role", "user", "content", userPrompt)));
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(config.baseUrl() + "/chat/completions"))
-                    .timeout(Duration.ofSeconds(90))
+                    .timeout(Duration.ofSeconds(Math.max(30, timeoutSeconds)))
                     .header("Authorization", "Bearer " + config.apiKey())
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))

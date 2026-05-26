@@ -307,6 +307,135 @@ public class PlatformDataSourceService {
         return response;
     }
 
+    public Map<String, Object> foreignKeys(String id) {
+        Map<String, Object> source = resolve(id);
+        String database = stringValue(source.get("database"));
+        List<Map<String, Object>> rows = new ArrayList<>();
+        String sql = """
+                SELECT CONSTRAINT_NAME, TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME
+                FROM information_schema.KEY_COLUMN_USAGE
+                WHERE TABLE_SCHEMA = ? AND REFERENCED_TABLE_NAME IS NOT NULL
+                ORDER BY TABLE_NAME, ORDINAL_POSITION
+                """;
+        try (Connection connection = connect(source);
+             var statement = connection.prepareStatement(sql)) {
+            statement.setString(1, database);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("constraintName", result.getString("CONSTRAINT_NAME"));
+                    row.put("sourceTable", result.getString("TABLE_NAME"));
+                    row.put("sourceColumn", result.getString("COLUMN_NAME"));
+                    row.put("targetTable", result.getString("REFERENCED_TABLE_NAME"));
+                    row.put("targetColumn", result.getString("REFERENCED_COLUMN_NAME"));
+                    rows.add(row);
+                }
+            }
+        } catch (Exception exc) {
+            throw new IllegalStateException("读取外键关系失败: " + exc.getMessage(), exc);
+        }
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("dataSource", publicSource(source));
+        response.put("foreignKeys", rows);
+        response.put("foreignKeyCount", rows.size());
+        return response;
+    }
+
+    public Map<String, Object> findByOntologyLabel(String id, String targetType, String rdfProperty, String label, Integer requestedLimit) {
+        if (label == null || label.isBlank()) {
+            return Map.of(
+                    "dataSource", publicSource(resolve(id)),
+                    "targetType", targetType,
+                    "rdfProperty", rdfProperty,
+                    "label", "",
+                    "rows", List.of(),
+                    "rowCount", 0);
+        }
+        Map<String, Object> source = resolve(id);
+        Map<String, Object> objectConfig = objectConfig(targetType);
+        String table = stringValue(objectConfig.get("table"));
+        String pk = stringValue(objectConfig.get("pk"));
+        String labelColumn = labelColumn(objectConfig, rdfProperty);
+        if (table.isBlank() || pk.isBlank() || labelColumn.isBlank()) {
+            return Map.of(
+                    "dataSource", publicSource(source),
+                    "targetType", targetType,
+                    "rdfProperty", rdfProperty,
+                    "label", label,
+                    "rows", List.of(),
+                    "rowCount", 0,
+                    "reason", "对象模型未配置可查询源表或标签字段。");
+        }
+        ensureKnownTable(source, table);
+        int limit = requestedLimit == null || requestedLimit <= 0 ? 5 : Math.min(requestedLimit, 20);
+        String sql = "SELECT * FROM " + quoteIdentifier(table)
+                + " WHERE " + quoteIdentifier(labelColumn) + " = ? OR " + quoteIdentifier(labelColumn) + " LIKE ?"
+                + " LIMIT " + limit;
+        List<Map<String, Object>> rows = new ArrayList<>();
+        try (Connection connection = connect(source);
+             var statement = connection.prepareStatement(sql)) {
+            statement.setString(1, label);
+            statement.setString(2, "%" + label + "%");
+            try (ResultSet result = statement.executeQuery()) {
+                ResultSetMetaData meta = result.getMetaData();
+                while (result.next()) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    for (int i = 1; i <= meta.getColumnCount(); i++) {
+                        row.put(meta.getColumnLabel(i), cleanValue(result.getObject(i)));
+                    }
+                    Object pkValue = row.get(pk);
+                    row.put("objectKey", targetType + ":" + stringValue(pkValue));
+                    row.put("targetLabel", row.get(labelColumn));
+                    rows.add(row);
+                }
+            }
+        } catch (Exception exc) {
+            throw new IllegalStateException("按对象标签查询数据源失败: " + exc.getMessage(), exc);
+        }
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("dataSource", publicSource(source));
+        response.put("targetType", targetType);
+        response.put("rdfProperty", rdfProperty);
+        response.put("label", label);
+        response.put("table", table);
+        response.put("labelColumn", labelColumn);
+        response.put("rows", rows);
+        response.put("rowCount", rows.size());
+        return response;
+    }
+
+    private Map<String, Object> objectConfig(String targetType) {
+        try {
+            Map<String, Object> root = mapValue(new Yaml().load(Files.readString(ontologyMappingPath, StandardCharsets.UTF_8)));
+            Map<String, Object> objects = new LinkedHashMap<>();
+            objects.putAll(mapValue(root.get("objects")));
+            objects.putAll(mapValue(root.get("document_objects")));
+            Map<String, Object> direct = mapValue(objects.get(targetType));
+            if (!direct.isEmpty()) {
+                return direct;
+            }
+            for (var entry : objects.entrySet()) {
+                Map<String, Object> candidate = mapValue(entry.getValue());
+                if (targetType.equals(candidate.get("rdf_class"))) {
+                    return candidate;
+                }
+            }
+        } catch (Exception exc) {
+            throw new IllegalStateException("读取对象映射失败: " + exc.getMessage(), exc);
+        }
+        return new LinkedHashMap<>();
+    }
+
+    private String labelColumn(Map<String, Object> objectConfig, String rdfProperty) {
+        for (Map<String, Object> property : listOfMaps(mapValue(objectConfig.get("properties")).values().stream().toList())) {
+            if (rdfProperty.equals(property.get("rdf_property"))) {
+                return stringValue(property.get("column"));
+            }
+        }
+        return "";
+    }
+
     private void ensureKnownTable(Map<String, Object> source, String table) {
         if (table == null || table.isBlank()) {
             throw new IllegalArgumentException("源表名不能为空。");
@@ -487,7 +616,7 @@ public class PlatformDataSourceService {
             source.put("user", firstNonBlank(stringValue(mysql.get("user")), "root"));
             source.put("password", stringValue(mysql.get("password")));
             source.put("jdbcUrl", "");
-            source.put("description", "从 ontology_mapping.yaml 自动发现的当前采购供应链源库。");
+            source.put("description", "从 ontology_mapping.yaml 自动发现的当前合同知识源库。");
             source.put("workspaceId", WorkspaceService.ACTIVE_WORKSPACE_ID);
             source.put("status", "bootstrap");
             source.put("updatedAt", "");
@@ -521,6 +650,13 @@ public class PlatformDataSourceService {
             result.put(String.valueOf(entry.getKey()), entry.getValue());
         }
         return result;
+    }
+
+    private Map<String, Object> mapValue(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            return stringMap(map);
+        }
+        return new LinkedHashMap<>();
     }
 
     private List<Map<String, Object>> listOfMaps(Object value) {

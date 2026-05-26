@@ -64,6 +64,7 @@ public class SemanticGraphService {
                 "startup-default",
                 this.defaultOntologyPath,
                 this.defaultInstancesPath,
+                null,
                 "loaded_at_startup");
     }
 
@@ -73,14 +74,22 @@ public class SemanticGraphService {
             Map<String, Object> workspace = workspaceService.activeWorkspace();
             String workspaceId = stringValue(workspace.get("id"));
             String runId = stringValue(workspace.get("lastPublishRunId"));
-            if (!workspaceId.isBlank()
-                    && !WorkspaceService.ACTIVE_WORKSPACE_ID.equals(workspaceId)
-                    && !runId.isBlank()) {
+            if (!workspaceId.isBlank() && !runId.isBlank()) {
                 activatePublishedRun(workspaceId, runId, "restored_active");
+            } else {
+                reloadDefault();
             }
         } catch (Exception exc) {
             currentGraph.put("restoreStatus", "failed");
             currentGraph.put("restoreError", exc.getMessage());
+            try {
+                reloadDefault();
+                currentGraph.put("restoreStatus", "fallback_default");
+                currentGraph.put("restoreError", exc.getMessage());
+            } catch (Exception fallbackExc) {
+                currentGraph.put("fallbackStatus", "failed");
+                currentGraph.put("fallbackError", fallbackExc.getMessage());
+            }
         }
     }
 
@@ -93,7 +102,8 @@ public class SemanticGraphService {
         Path normalizedInstancesPath = normalizePath(instancesPath);
         ensurePublishedOrDefaultPath(normalizedOntologyPath, "ontologyPath");
         ensurePublishedOrDefaultPath(normalizedInstancesPath, "instancesPath");
-        return reloadInternal(workspaceId, versionId, normalizedOntologyPath, normalizedInstancesPath, "active");
+        Path contractInstancesPath = discoverRunScopedContractInstancesPath(workspaceId, versionId, normalizedInstancesPath);
+        return reloadInternal(workspaceId, versionId, normalizedOntologyPath, normalizedInstancesPath, contractInstancesPath, "active");
     }
 
     public synchronized Map<String, Object> activatePublishedRun(String workspaceId, String runId) {
@@ -104,9 +114,7 @@ public class SemanticGraphService {
         Map<String, Object> workspace = workspaceService.activeWorkspace();
         String workspaceId = stringValue(workspace.get("id"));
         String runId = stringValue(workspace.get("lastPublishRunId"));
-        if (!workspaceId.isBlank()
-                && !WorkspaceService.ACTIVE_WORKSPACE_ID.equals(workspaceId)
-                && !runId.isBlank()) {
+        if (!workspaceId.isBlank() && !runId.isBlank()) {
             return activatePublishedRun(workspaceId, runId);
         }
         return reloadDefault();
@@ -114,44 +122,47 @@ public class SemanticGraphService {
 
     private Map<String, Object> activatePublishedRun(String workspaceId, String runId, String status) {
         PublishedGraph graph = resolvePublishedGraph(workspaceId, runId);
-        return reloadInternal(graph.workspaceId(), graph.runId(), graph.ontologyPath(), graph.instancesPath(), status);
+        return reloadInternal(graph.workspaceId(), graph.runId(), graph.ontologyPath(), graph.instancesPath(), graph.contractInstancesPath(), status);
     }
 
-    private Map<String, Object> reloadInternal(String workspaceId, String versionId, Path ontologyPath, Path instancesPath, String status) {
-        validateGraphFiles(ontologyPath, instancesPath);
-        parseGraphIntoTemporaryRepository(ontologyPath, instancesPath);
+    private Map<String, Object> reloadInternal(String workspaceId, String versionId, Path ontologyPath, Path instancesPath, Path contractInstancesPath, String status) {
+        validateGraphFiles(ontologyPath, instancesPath, contractInstancesPath);
+        parseGraphIntoTemporaryRepository(ontologyPath, instancesPath, contractInstancesPath);
         try (var connection = repository.getConnection()) {
             connection.clear();
-            addGraphFiles(connection, ontologyPath, instancesPath);
+            addGraphFiles(connection, ontologyPath, instancesPath, contractInstancesPath);
         } catch (Exception exc) {
-            throw new IllegalStateException("刷新 RDF4J 图谱失败: " + exc.getMessage(), exc);
+            throw new IllegalStateException("刷新关系图谱失败: " + exc.getMessage(), exc);
         }
         ontologySchemaService.ifAvailable(OntologySchemaService::clearCache);
         sparqlValidator.ifAvailable(SparqlValidator::clearCache);
         askService.ifAvailable(AskService::clearCache);
-        currentGraph = graphInfo(workspaceId, versionId, ontologyPath, instancesPath, status);
+        currentGraph = graphInfo(workspaceId, versionId, ontologyPath, instancesPath, contractInstancesPath, status);
         return currentGraph();
     }
 
     public synchronized Map<String, Object> reloadDefault() {
-        return reloadInternal(WorkspaceService.ACTIVE_WORKSPACE_ID, "startup-default", defaultOntologyPath, defaultInstancesPath, "active");
+        return reloadInternal(WorkspaceService.ACTIVE_WORKSPACE_ID, "startup-default", defaultOntologyPath, defaultInstancesPath, null, "active");
     }
 
-    private void parseGraphIntoTemporaryRepository(Path ontologyPath, Path instancesPath) {
+    private void parseGraphIntoTemporaryRepository(Path ontologyPath, Path instancesPath, Path contractInstancesPath) {
         Repository probe = new SailRepository(new MemoryStore());
         probe.init();
         try (var connection = probe.getConnection()) {
-            addGraphFiles(connection, ontologyPath, instancesPath);
+            addGraphFiles(connection, ontologyPath, instancesPath, contractInstancesPath);
         } catch (Exception exc) {
-            throw new IllegalStateException("RDF 图谱文件校验失败: " + exc.getMessage(), exc);
+            throw new IllegalStateException("关系图谱文件校验失败: " + exc.getMessage(), exc);
         } finally {
             probe.shutDown();
         }
     }
 
-    private void addGraphFiles(org.eclipse.rdf4j.repository.RepositoryConnection connection, Path ontologyPath, Path instancesPath) throws Exception {
+    private void addGraphFiles(org.eclipse.rdf4j.repository.RepositoryConnection connection, Path ontologyPath, Path instancesPath, Path contractInstancesPath) throws Exception {
         connection.add(new File(ontologyPath.toString()), "", RDFFormat.RDFXML);
         connection.add(new File(instancesPath.toString()), "", RDFFormat.TURTLE);
+        if (contractInstancesPath != null && Files.isRegularFile(contractInstancesPath)) {
+            connection.add(new File(contractInstancesPath.toString()), "", RDFFormat.TURTLE);
+        }
     }
 
     private PublishedGraph resolvePublishedGraph(String workspaceId, String runId) {
@@ -179,9 +190,13 @@ public class SemanticGraphService {
         Map<String, Object> artifacts = mapValue(run.get("artifacts"));
         Path ontologyPath = resolveArtifactPath(run, runWorkspaceId, normalizedRunId, "ontology.owl", artifacts.get("ontology.owl"));
         Path instancesPath = resolveArtifactPath(run, runWorkspaceId, normalizedRunId, "business-instances.ttl", artifacts.get("business-instances.ttl"));
+        Path contractInstancesPath = resolveOptionalArtifactPath(run, runWorkspaceId, normalizedRunId, "contract-instances.ttl", artifacts.get("contract-instances.ttl"));
         ensurePublishedPath(ontologyPath, "ontologyPath");
         ensurePublishedPath(instancesPath, "instancesPath");
-        return new PublishedGraph(runWorkspaceId, normalizedRunId, ontologyPath, instancesPath);
+        if (contractInstancesPath != null) {
+            ensurePublishedPath(contractInstancesPath, "contractInstancesPath");
+        }
+        return new PublishedGraph(runWorkspaceId, normalizedRunId, ontologyPath, instancesPath, contractInstancesPath);
     }
 
     private Path resolveArtifactPath(Map<String, Object> run, String workspaceId, String runId, String fileName, Object configuredPath) {
@@ -202,6 +217,30 @@ public class SemanticGraphService {
             }
         }
         return candidates.get(candidates.size() - 1);
+    }
+
+    private Path resolveOptionalArtifactPath(Map<String, Object> run, String workspaceId, String runId, String fileName, Object configuredPath) {
+        String configured = stringValue(configuredPath);
+        if (!configured.isBlank()) {
+            Path path = resolvePath(configured);
+            ensurePublishedPath(path, fileName);
+            ensureReadableFile(path, fileName);
+            return path;
+        }
+
+        String runDir = stringValue(run.get("runDir"));
+        List<Path> candidates = new ArrayList<>();
+        if (!runDir.isBlank()) {
+            candidates.add(resolvePath(runDir).resolve(fileName).toAbsolutePath().normalize());
+        }
+        candidates.add(publishRoot.resolve(safePath(workspaceId)).resolve(runId).resolve(fileName).toAbsolutePath().normalize());
+
+        for (Path candidate : candidates) {
+            if (Files.isRegularFile(candidate)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private List<Map<String, Object>> readRuns() {
@@ -230,14 +269,20 @@ public class SemanticGraphService {
         }
     }
 
-    private void validateGraphFiles(Path ontologyPath, Path instancesPath) {
+    private void validateGraphFiles(Path ontologyPath, Path instancesPath, Path contractInstancesPath) {
         ensureReadableFile(ontologyPath, "ontologyPath");
         ensureReadableFile(instancesPath, "instancesPath");
+        if (contractInstancesPath != null) {
+            ensureReadableFile(contractInstancesPath, "contractInstancesPath");
+        }
         if (!ontologyPath.getFileName().toString().endsWith(".owl")) {
             throw new IllegalArgumentException("ontologyPath 必须指向 .owl 文件。");
         }
         if (!instancesPath.getFileName().toString().endsWith(".ttl")) {
             throw new IllegalArgumentException("instancesPath 必须指向 .ttl 文件。");
+        }
+        if (contractInstancesPath != null && !contractInstancesPath.getFileName().toString().endsWith(".ttl")) {
+            throw new IllegalArgumentException("contractInstancesPath 必须指向 .ttl 文件。");
         }
     }
 
@@ -260,6 +305,19 @@ public class SemanticGraphService {
             return path.toAbsolutePath().normalize();
         }
         return projectRoot.resolve(path).toAbsolutePath().normalize();
+    }
+
+    private Path discoverRunScopedContractInstancesPath(String workspaceId, String versionId, Path instancesPath) {
+        Path parent = instancesPath.getParent();
+        if (parent == null || !parent.startsWith(publishRoot)) {
+            return null;
+        }
+        Path candidate = parent.resolve("contract-instances.ttl").toAbsolutePath().normalize();
+        if (!Files.isRegularFile(candidate)) {
+            return null;
+        }
+        ensurePublishedPath(candidate, "contractInstancesPath");
+        return candidate;
     }
 
     private String safePath(String value) {
@@ -285,17 +343,40 @@ public class SemanticGraphService {
         return value == null ? "" : String.valueOf(value).trim();
     }
 
-    private Map<String, Object> graphInfo(String workspaceId, String versionId, Path ontologyPath, Path instancesPath, String status) {
+    private Map<String, Object> graphInfo(String workspaceId, String versionId, Path ontologyPath, Path instancesPath, Path contractInstancesPath, String status) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("workspaceId", workspaceId);
         row.put("versionId", versionId);
         row.put("ontologyPath", ontologyPath.toString());
         row.put("instancesPath", instancesPath.toString());
+        row.put("businessInstancesPath", instancesPath.toString());
+        row.put("contractInstancesPath", contractInstancesPath == null ? null : contractInstancesPath.toString());
+        row.put("contractInstancesLoaded", contractInstancesPath != null);
+        row.put("loadedFiles", loadedFiles(ontologyPath, instancesPath, contractInstancesPath));
+        row.put("graphManifest", graphManifest(ontologyPath, instancesPath, contractInstancesPath));
         row.put("status", status);
         row.put("loadedAt", OffsetDateTime.now().toString());
         return row;
     }
 
-    private record PublishedGraph(String workspaceId, String runId, Path ontologyPath, Path instancesPath) {
+    private List<Map<String, Object>> loadedFiles(Path ontologyPath, Path instancesPath, Path contractInstancesPath) {
+        List<Map<String, Object>> files = new ArrayList<>();
+        files.add(Map.of("role", "ontology", "path", ontologyPath.toString(), "format", "RDFXML"));
+        files.add(Map.of("role", "businessInstances", "path", instancesPath.toString(), "format", "TURTLE"));
+        if (contractInstancesPath != null) {
+            files.add(Map.of("role", "contractInstances", "path", contractInstancesPath.toString(), "format", "TURTLE"));
+        }
+        return files;
+    }
+
+    private Map<String, Object> graphManifest(Path ontologyPath, Path instancesPath, Path contractInstancesPath) {
+        Map<String, Object> manifest = new LinkedHashMap<>();
+        manifest.put("ontologyPath", ontologyPath.toString());
+        manifest.put("businessInstancesPath", instancesPath.toString());
+        manifest.put("contractInstancesPath", contractInstancesPath == null ? null : contractInstancesPath.toString());
+        return manifest;
+    }
+
+    private record PublishedGraph(String workspaceId, String runId, Path ontologyPath, Path instancesPath, Path contractInstancesPath) {
     }
 }

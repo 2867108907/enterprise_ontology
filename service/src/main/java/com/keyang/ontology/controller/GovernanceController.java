@@ -28,25 +28,25 @@ public class GovernanceController {
     }
 
     @GetMapping("/ontology-impact/{objectType}")
-    public Map<String, Object> ontologyImpact(@PathVariable String objectType) {
+    public Map<String, Object> ontologyImpact(@PathVariable("objectType") String objectType) {
         return governanceService.ontologyImpact(objectType);
     }
 
     @GetMapping("/rule-findings")
     public List<Map<String, Object>> ruleFindings(
-            @RequestParam(required = false) String severity,
-            @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "50") int limit) {
+            @RequestParam(name = "severity", required = false) String severity,
+            @RequestParam(name = "status", required = false) String status,
+            @RequestParam(name = "limit", defaultValue = "50") int limit) {
         return governanceService.ruleFindings(severity, status, limit);
     }
 
     @PutMapping("/rule-findings/{findingId}")
-    public Map<String, Object> updateFinding(@PathVariable String findingId, @RequestBody Map<String, Object> payload) {
+    public Map<String, Object> updateFinding(@PathVariable("findingId") String findingId, @RequestBody Map<String, Object> payload) {
         return governanceService.updateFinding(findingId, payload);
     }
 
     @GetMapping("/audit-log")
-    public List<Map<String, Object>> auditLog(@RequestParam(defaultValue = "20") int limit) {
+    public List<Map<String, Object>> auditLog(@RequestParam(name = "limit", defaultValue = "20") int limit) {
         return governanceService.auditLog(limit);
     }
 

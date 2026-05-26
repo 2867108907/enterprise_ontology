@@ -1,60 +1,161 @@
-# 1. Count objects by type
+# 1. Count current object classes by type
 PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
 
 SELECT ?type (COUNT(?s) AS ?count)
 WHERE {
   ?s a ?type .
-  FILTER (?type IN (bm:PurchaseOrder, bm:Material, bm:Supplier, bm:Delivery, bm:Approval, bm:QCReport))
+  FILTER (?type IN (
+    bm:Customer,
+    bm:Project,
+    bm:Contract,
+    bm:ContractLine,
+    bm:PaymentMilestone,
+    bm:DeliveryMilestone,
+    bm:AcceptanceRecord,
+    bm:Invoice,
+    bm:ProductModule,
+    bm:ModuleRunSnapshot,
+    bm:ServiceTicket,
+    bm:RuleFinding
+  ))
 }
 GROUP BY ?type
+ORDER BY ?type
 
 ---
 
-# 2. Overdue deliveries with order, supplier and material
+# 2. Contract delivery and payment overdue risks
 PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-SELECT ?orderId ?supplierName ?materialName ?deliveryId ?promisedDate ?actualDate
+SELECT ?riskType ?contractNo ?projectName ?riskObject ?plannedDate ?actualDate ?status ?riskReason
 WHERE {
-  ?delivery a bm:Delivery ;
-            bm:hasDeliveryId ?deliveryId ;
-            bm:belongsToOrder ?order ;
-            bm:hasSupplier ?supplier ;
-            bm:hasMaterial ?material ;
-            bm:hasIsOverdue true ;
-            bm:hasDeliveryPromisedDate ?promisedDate ;
-            bm:hasActualDate ?actualDate .
-  ?order bm:hasOrderId ?orderId .
-  ?supplier bm:hasSupplierName ?supplierName .
-  ?material bm:hasMaterialName ?materialName .
-}
-ORDER BY ?actualDate
-LIMIT 20
-
----
-
-# 3. Settled orders without passed QC report
-PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
-
-SELECT ?orderId ?supplierName ?materialName
-WHERE {
-  ?order a bm:PurchaseOrder ;
-         bm:hasOrderId ?orderId ;
-         bm:hasStatus bm:status_settled ;
-         bm:hasSupplier ?supplier ;
-         bm:hasMaterial ?material .
-  ?supplier bm:hasSupplierName ?supplierName .
-  ?material bm:hasMaterialName ?materialName .
-  FILTER NOT EXISTS {
-    ?order bm:hasDelivery ?delivery .
-    ?delivery bm:hasQCReport ?qc .
-    ?qc bm:hasQCDecision bm:qc_pass .
+  {
+    ?milestone a bm:DeliveryMilestone ;
+               bm:hasProject ?project ;
+               bm:hasMilestoneName ?riskObject ;
+               bm:hasPlannedDate ?plannedDate ;
+               bm:hasMilestoneStatus ?status .
+    ?project bm:hasProjectName ?projectName .
+    OPTIONAL { ?milestone bm:hasSourceContractNo ?contractNo . }
+    OPTIONAL { ?milestone bm:hasActualDate ?actualDate . }
+    OPTIONAL { ?milestone bm:hasSlippageReason ?riskReason . }
+    FILTER(
+      (BOUND(?actualDate) && ?actualDate > ?plannedDate)
+      || (!BOUND(?actualDate)
+          && ?plannedDate < "2026-05-21"^^xsd:date
+          && STR(?status) != "completed"
+          && STR(?status) != "conditional_accepted")
+    )
+    BIND("交付节点逾期" AS ?riskType)
+  }
+  UNION
+  {
+    ?payment a bm:PaymentMilestone ;
+             bm:hasContract ?contract ;
+             bm:hasPaymentId ?riskObject ;
+             bm:hasDueDate ?plannedDate ;
+             bm:hasPaymentStatus ?status .
+    ?contract bm:hasContractNo ?contractNo .
+    OPTIONAL {
+      ?contract bm:hasProject ?project .
+      ?project bm:hasProjectName ?projectName .
+    }
+    OPTIONAL { ?payment bm:hasMismatchNote ?riskReason . }
+    FILTER(
+      ?plannedDate < "2026-05-21"^^xsd:date
+      && STR(?status) != "collected"
+      && STR(?status) != "paid"
+      && STR(?status) != "closed"
+      && STR(?status) != "not_due"
+    )
+    BIND("付款节点逾期" AS ?riskType)
   }
 }
+ORDER BY ?contractNo ?riskType ?plannedDate
 LIMIT 50
 
 ---
 
-# 5. Rule finding summary
+# 3. Contract bundle documents and current effective terms
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?bundleName ?documentName ?documentType ?termType ?currentValue
+WHERE {
+  ?bundle a bm:ContractBundle ;
+          bm:hasBundleName ?bundleName ;
+          bm:hasDocument ?document ;
+          bm:hasEffectiveTerm ?term .
+  ?document bm:hasDocumentName ?documentName ;
+            bm:hasDocumentType ?documentType .
+  ?term bm:hasTermType ?termType ;
+        bm:hasCurrentValue ?currentValue .
+}
+ORDER BY ?bundleName ?documentType ?termType
+LIMIT 50
+
+---
+
+# 4. Payment and collection risks
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?contractNo ?paymentId ?sequence ?trigger ?amount ?paymentStatus ?invoiceNo ?invoiceStatus ?collectedAmount ?mismatchNote
+WHERE {
+  ?payment a bm:PaymentMilestone ;
+           bm:hasPaymentId ?paymentId ;
+           bm:hasSequenceNo ?sequence ;
+           bm:hasTriggerCondition ?trigger ;
+           bm:hasPlannedAmount ?amount ;
+           bm:hasPaymentStatus ?paymentStatus ;
+           bm:hasContract ?contract .
+  ?contract bm:hasContractNo ?contractNo .
+  OPTIONAL { ?payment bm:hasMismatchNote ?mismatchNote . }
+  OPTIONAL {
+    ?invoice a bm:Invoice ;
+             bm:hasPayment ?payment ;
+             bm:hasInvoiceNo ?invoiceNo ;
+             bm:hasInvoiceStatus ?invoiceStatus ;
+             bm:hasCollectedAmount ?collectedAmount .
+  }
+  FILTER(
+    STR(?paymentStatus) != "collected"
+    || (BOUND(?invoiceStatus) && STR(?invoiceStatus) != "closed")
+  )
+}
+ORDER BY ?contractNo ?sequence
+LIMIT 50
+
+---
+
+# 5. Contract module runtime health
+PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+
+SELECT ?contractNo ?moduleCode ?moduleName ?moduleStatus ?metric ?metricValue ?metricUnit ?healthStatus ?summaryNote
+WHERE {
+  ?line a bm:ContractLine ;
+        bm:hasContract ?contract ;
+        bm:hasModule ?module .
+  ?contract bm:hasContractNo ?contractNo .
+  ?module a bm:ProductModule ;
+          bm:hasModuleCode ?moduleCode ;
+          bm:hasModuleName ?moduleName ;
+          bm:hasModuleStatus ?moduleStatus .
+  OPTIONAL {
+    ?snapshot a bm:ModuleRunSnapshot ;
+              bm:hasModule ?module ;
+              bm:hasBusinessMetric ?metric ;
+              bm:hasMetricValue ?metricValue ;
+              bm:hasMetricUnit ?metricUnit ;
+              bm:hasHealthStatus ?healthStatus ;
+              bm:hasSummaryNote ?summaryNote .
+  }
+}
+ORDER BY ?contractNo ?moduleCode
+LIMIT 100
+
+---
+
+# 6. Rule finding summary
 PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
 
 SELECT ?ruleCode ?ruleName ?severity (COUNT(?finding) AS ?hits)
@@ -68,53 +169,3 @@ WHERE {
 GROUP BY ?ruleCode ?ruleName ?severity
 ORDER BY DESC(?hits)
 LIMIT 20
-
----
-
-# 6. Settlement risk rule findings
-PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
-
-SELECT ?orderId ?supplierName ?materialName ?severity ?evidence ?recommendation
-WHERE {
-  ?finding a bm:RuleFinding ;
-           bm:triggeredRule ?rule ;
-           bm:affectsObject ?order ;
-           bm:hasSeverity ?severity ;
-           bm:hasEvidence ?evidence ;
-           bm:hasRecommendation ?recommendation .
-  ?rule bm:hasRuleCode ?ruleCode .
-  FILTER(STR(?ruleCode) = "R008")
-  ?order bm:hasOrderId ?orderId ;
-         bm:hasSupplier ?supplier ;
-         bm:hasMaterial ?material .
-  ?supplier bm:hasSupplierName ?supplierName .
-  ?material bm:hasMaterialName ?materialName .
-}
-ORDER BY ?orderId
-LIMIT 50
-
----
-
-# 4. A-class material supplier compliance candidates
-PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-
-SELECT ?orderId ?supplierName ?rating ?certification ?expire
-WHERE {
-  ?order a bm:PurchaseOrder ;
-         bm:hasOrderId ?orderId ;
-         bm:hasMaterial ?material ;
-         bm:hasSupplier ?supplier .
-  ?material bm:hasCategory bm:cat_a .
-  ?supplier bm:hasSupplierName ?supplierName ;
-            bm:hasRating ?rating ;
-            bm:hasCertification ?certification ;
-            bm:hasCertExpireDate ?expire .
-  FILTER (
-    ?rating = bm:rating_c ||
-    ?certification = bm:cert_none ||
-    (?certification != bm:cert_iso9001 && ?certification != bm:cert_iso9001_iso14001) ||
-    ?expire < "2026-05-11"^^xsd:date
-  )
-}
-LIMIT 50

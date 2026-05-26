@@ -138,7 +138,7 @@ public class AdminConfigService {
         rule.put("code", code);
         rule.put("name", stringValue(payload.getOrDefault("name", code)));
         rule.put("domain", stringValue(payload.getOrDefault("domain", "General")));
-        rule.put("targetType", stringValue(payload.getOrDefault("targetType", "PurchaseOrder")));
+        rule.put("targetType", stringValue(payload.getOrDefault("targetType", "Contract")));
         rule.put("severity", stringValue(payload.getOrDefault("severity", "warning")));
         rule.put("status", stringValue(payload.getOrDefault("status", "Draft")));
         rule.put("version", stringValue(payload.getOrDefault("version", "v1.0")));
@@ -216,7 +216,7 @@ public class AdminConfigService {
     private Map<String, Object> objectConfig(Map<String, Object> objects, String objectType) {
         Object raw = objects.get(objectType);
         if (!(raw instanceof Map<?, ?> map)) {
-            throw new IllegalArgumentException("本体类不存在: " + objectType);
+            throw new IllegalArgumentException("对象不存在: " + objectType);
         }
         Map<String, Object> result = new LinkedHashMap<>();
         for (var entry : map.entrySet()) {

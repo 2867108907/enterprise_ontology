@@ -3,6 +3,7 @@ package com.keyang.ontology.service;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -19,7 +20,10 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DashboardService {
-    private static final String PREFIX = "PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>\n";
+    private static final String PREFIX = """
+            PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+            """;
 
     private final Repository repository;
     private final AdminConfigService adminConfigService;
@@ -65,42 +69,66 @@ public class DashboardService {
 
         int foundryObjects = intValue(foundry.get("objectCount"), sumValues(objectsByType));
         int rdfTriples = parseReportNumber(activeRdfReportPath, "实例三元组数", (int) count("?s ?p ?o"));
-        int purchaseOrders = intValue(objectsByType.get("PurchaseOrder"), (int) countClass("PurchaseOrder"));
-        int suppliers = intValue(objectsByType.get("Supplier"), (int) countClass("Supplier"));
+        int contracts = intValue(objectsByType.get("Contract"), (int) countClass("Contract"));
+        int contractDocuments = intValue(objectsByType.get("ContractDocument"), (int) countClass("ContractDocument"));
+        int paymentMilestones = intValue(objectsByType.get("PaymentMilestone"), (int) countClass("PaymentMilestone"));
+        int deliveryMilestones = intValue(objectsByType.get("DeliveryMilestone"), (int) countClass("DeliveryMilestone"));
+        int serviceTickets = intValue(objectsByType.get("ServiceTicket"), (int) countClass("ServiceTicket"));
         int ruleFindings = intValue(ruleSummary.get("findingCount"), (int) countClass("RuleFinding"));
         int blockingFindings = intValue(bySeverity.get("blocking"), (int) count("""
                 ?finding a bm:RuleFinding ;
                          bm:hasSeverity "blocking" .
                 """));
-        int overdueDeliveries = (int) count("""
-                ?delivery a bm:Delivery ;
-                          bm:hasIsOverdue true .
-                """);
-        int settlementRisks = intValue(byRule.get("R008"), (int) count("""
-                ?finding a bm:RuleFinding ;
-                         bm:triggeredRule ?rule .
-                ?rule bm:hasRuleCode ?ruleCode .
-                FILTER(STR(?ruleCode) = "R008")
-                """));
+        String today = LocalDate.now().toString();
+        int overdueRisks = (int) count("""
+                {
+                  ?milestone a bm:DeliveryMilestone ;
+                             bm:hasPlannedDate ?plannedDate ;
+                             bm:hasMilestoneStatus ?status .
+                  OPTIONAL { ?milestone bm:hasActualDate ?actualDate . }
+                  FILTER(
+                    (BOUND(?actualDate) && ?actualDate > ?plannedDate)
+                    || (!BOUND(?actualDate)
+                        && ?plannedDate < "%s"^^xsd:date
+                        && STR(?status) != "completed"
+                        && STR(?status) != "conditional_accepted")
+                  )
+                }
+                UNION
+                {
+                  ?payment a bm:PaymentMilestone ;
+                           bm:hasDueDate ?plannedDate ;
+                           bm:hasPaymentStatus ?status .
+                  FILTER(
+                    ?plannedDate < "%s"^^xsd:date
+                    && STR(?status) != "collected"
+                    && STR(?status) != "paid"
+                    && STR(?status) != "closed"
+                    && STR(?status) != "not_due"
+                  )
+                }
+                """.formatted(today, today));
 
         Map<String, Object> counts = new LinkedHashMap<>();
         counts.put("foundryObjects", foundryObjects);
         counts.put("rdfTriples", rdfTriples);
-        counts.put("purchaseOrders", purchaseOrders);
-        counts.put("suppliers", suppliers);
+        counts.put("contracts", contracts);
+        counts.put("contractDocuments", contractDocuments);
+        counts.put("paymentMilestones", paymentMilestones);
+        counts.put("deliveryMilestones", deliveryMilestones);
+        counts.put("serviceTickets", serviceTickets);
         counts.put("ruleFindings", ruleFindings);
         counts.put("blockingFindings", blockingFindings);
-        counts.put("overdueDeliveries", overdueDeliveries);
-        counts.put("settlementRisks", settlementRisks);
+        counts.put("overdueRisks", overdueRisks);
         counts.put("ontologyClasses", activeWorkspaceObjectCount(workspace, ontology));
         counts.put("decisionRules", activeWorkspaceRuleCount(workspace, decisionModels));
 
         Map<String, Object> system = new LinkedHashMap<>();
-        system.put("repository", "rdf4j-memory");
+        system.put("repository", "关系图谱内存仓库");
         system.put("workspaceId", workspace.getOrDefault("id", WorkspaceService.ACTIVE_WORKSPACE_ID));
         system.put("workspaceName", workspace.getOrDefault("displayName", ontology.getOrDefault("domain", "-")));
         system.put("workspaceStatus", workspace.getOrDefault("runtimeStatus", "-"));
-        system.put("ontologyVersion", ontology.getOrDefault("version", "-"));
+        system.put("objectModelVersion", ontology.getOrDefault("version", "-"));
         system.put("domain", ontology.getOrDefault("domain", "-"));
         system.put("configStatus", decisionModels.getOrDefault("status", "Published"));
         system.put("lastRefresh", foundry.getOrDefault("generatedAt", "-"));
@@ -109,14 +137,16 @@ public class DashboardService {
         system.put("rdfReportPath", activeRdfReportPath.toString());
 
         List<Map<String, Object>> metrics = List.of(
-                metric("foundryObjects", "业务对象", foundryObjects, "对象层治理规模", "normal"),
-                metric("rdfTriples", "RDF 三元组", rdfTriples, "实例图谱", "normal"),
-                metric("purchaseOrders", "采购订单", purchaseOrders, "PurchaseOrder", "normal"),
-                metric("suppliers", "供应商", suppliers, "Supplier", "normal"),
+                metric("foundryObjects", "业务对象", foundryObjects, "提取数据层规模", "normal"),
+                metric("rdfTriples", "关系图谱事实", rdfTriples, "实例图谱", "normal"),
+                metric("contracts", "业务合同", contracts, "Contract", "normal"),
+                metric("contractDocuments", "合同文件", contractDocuments, "ContractDocument", "normal"),
+                metric("paymentMilestones", "付款节点", paymentMilestones, "PaymentMilestone", "normal"),
+                metric("deliveryMilestones", "交付节点", deliveryMilestones, "DeliveryMilestone", "normal"),
+                metric("serviceTickets", "售后工单", serviceTickets, "ServiceTicket", "warn"),
                 metric("ruleFindings", "风险发现", ruleFindings, "规则命中事实", "warn"),
                 metric("blockingFindings", "Blocking 风险", blockingFindings, "需优先处理", "risk"),
-                metric("overdueDeliveries", "超期交付", overdueDeliveries, "Delivery overdue", "warn"),
-                metric("settlementRisks", "结算前置异常", settlementRisks, "R008", "risk"));
+                metric("overdueRisks", "合同逾期风险", overdueRisks, "交付/付款节点", "risk"));
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("businessDate", "2026-05-11");

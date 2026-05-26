@@ -1,15 +1,27 @@
 server:
   port: 8080
+  tomcat:
+    max-swallow-size: 100MB
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 60MB
 
 platform:
   projectRoot: "${PLATFORM_PROJECT_ROOT:${user.dir}/..}"
   workspacesPath: "${PLATFORM_WORKSPACES_PATH:${platform.projectRoot}/config/platform_workspaces.json}"
   dataSourcesPath: "${PLATFORM_DATA_SOURCES_PATH:${platform.projectRoot}/config/platform_data_sources.json}"
   publishRunsPath: "${PLATFORM_PUBLISH_RUNS_PATH:${platform.projectRoot}/config/platform_publish_runs.json}"
+  contractStorageDir: "${PLATFORM_CONTRACT_STORAGE_DIR:${platform.projectRoot}/data/contracts}"
+  contractCatalogPath: "${PLATFORM_CONTRACT_CATALOG_PATH:${platform.projectRoot}/data/contracts/contract_catalog.json}"
+  contractExtractionSchemaPath: "${PLATFORM_CONTRACT_SCHEMA_PATH:${platform.projectRoot}/config/contract_extraction_schema.yaml}"
 
 semantic:
   ontologyPath: "${SEMANTIC_ONTOLOGY_PATH:${platform.projectRoot}/ontology/business-mock-ontology-v2.owl}"
   instancesPath: "${SEMANTIC_INSTANCES_PATH:${platform.projectRoot}/output/business-instances.ttl}"
+  contractInstancesPath: "${SEMANTIC_CONTRACT_INSTANCES_PATH:${platform.projectRoot}/output/contract-instances.ttl}"
   namespace: "http://www.semanticweb.org/business-mock/ontology#"
 
 admin:

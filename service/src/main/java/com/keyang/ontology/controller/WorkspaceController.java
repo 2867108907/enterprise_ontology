@@ -82,6 +82,16 @@ public class WorkspaceController {
         return workspaceService.createObjectFromTable(workspaceId, payload);
     }
 
+    @PostMapping("/workspaces/{workspaceId}/ontology/suggestions")
+    public Map<String, Object> suggestOntology(@PathVariable String workspaceId, @RequestBody Map<String, Object> payload) {
+        return workspaceService.suggestOntology(workspaceId, payload);
+    }
+
+    @PostMapping("/workspaces/{workspaceId}/ontology/apply")
+    public Map<String, Object> applyOntologySuggestions(@PathVariable String workspaceId, @RequestBody Map<String, Object> payload) {
+        return workspaceService.applyOntologySuggestions(workspaceId, payload);
+    }
+
     @PostMapping("/workspaces/{workspaceId}/value-sets")
     public Map<String, Object> createValueSet(@PathVariable String workspaceId, @RequestBody Map<String, Object> payload) {
         return workspaceService.upsertValueSet(workspaceId, "", payload);
