@@ -12,8 +12,13 @@ __pycache__/
 *.jar
 logs/*.pid
 logs/*.log
+logs/
 output/publish/
+output/
+data/
+tmp/
 service/src/main/resources/static/console/
+service/src/main/resources/static/
 service/target/
 scripts/__pycache__/
 tools/apache-maven-3.9.9/

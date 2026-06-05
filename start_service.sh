@@ -5,6 +5,8 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVICE_DIR="$PROJECT_DIR/service"
 PID_FILE="$PROJECT_DIR/logs/service.pid"
 LOG_FILE="$PROJECT_DIR/logs/service.log"
+PORT=8080
+LOCAL_MAVEN="$PROJECT_DIR/tools/apache-maven-3.9.9/bin/mvn"
 
 mkdir -p "$PROJECT_DIR/logs"
 
@@ -17,8 +19,24 @@ fi
 
 export PLATFORM_PROJECT_ROOT="${PLATFORM_PROJECT_ROOT:-$PROJECT_DIR}"
 
-if command -v screen >/dev/null 2>&1; then
-  screen -S ontology-service -X quit >/dev/null 2>&1 || true
+if [[ "${SKIP_CONSOLE_BUILD:-0}" != "1" ]]; then
+  echo "building console static assets..."
+  npm --prefix "$PROJECT_DIR/console" run build
+fi
+
+if [[ "${SKIP_SERVICE_BUILD:-0}" != "1" ]]; then
+  if [[ -n "${MAVEN_CMD:-}" ]]; then
+    maven_cmd="$MAVEN_CMD"
+  elif [[ -x "$LOCAL_MAVEN" ]]; then
+    maven_cmd="$LOCAL_MAVEN"
+  elif command -v mvn >/dev/null 2>&1; then
+    maven_cmd="mvn"
+  else
+    echo "Maven not found. Install Maven, set MAVEN_CMD, or keep tools/apache-maven-3.9.9 available."
+    exit 1
+  fi
+  echo "building service jar..."
+  "$maven_cmd" -f "$SERVICE_DIR/pom.xml" -q -DskipTests package
 fi
 
 if [[ -f "$PID_FILE" ]]; then
@@ -37,28 +55,51 @@ if [[ -f "$PID_FILE" ]]; then
   fi
 fi
 
-cd "$SERVICE_DIR"
-if command -v screen >/dev/null 2>&1; then
-  : > "$LOG_FILE"
-  screen -dmS ontology-service bash -lc "cd '$SERVICE_DIR' && exec java -jar target/semantic-search-service-0.1.0.jar >> '$LOG_FILE' 2>&1"
-  for _ in {1..30}; do
-    new_pid="$(lsof -tiTCP:8080 -sTCP:LISTEN 2>/dev/null | head -1 || true)"
-    if [[ -n "$new_pid" ]]; then
-      printf '%s' "$new_pid" > "$PID_FILE"
-      echo "semantic-search-service started: pid=$new_pid"
-      echo "log: $LOG_FILE"
-      exit 0
-    fi
-    sleep 1
-  done
-  echo "semantic-search-service failed to start. Recent log:"
-  tail -120 "$LOG_FILE"
+port_pid="$(lsof -tiTCP:$PORT -sTCP:LISTEN 2>/dev/null | head -1 || true)"
+if [[ -n "$port_pid" ]]; then
+  echo "port $PORT is already in use by pid=$port_pid"
+  echo "stop or reuse the existing service; this project does not fall back to another port by default."
   exit 1
-else
-  nohup java -jar target/semantic-search-service-0.1.0.jar > "$LOG_FILE" 2>&1 &
-  new_pid="$!"
-  printf '%s' "$new_pid" > "$PID_FILE"
 fi
 
-echo "semantic-search-service started: pid=$new_pid"
-echo "log: $LOG_FILE"
+cd "$SERVICE_DIR"
+: > "$LOG_FILE"
+new_pid="$(
+  SERVICE_DIR="$SERVICE_DIR" LOG_FILE="$LOG_FILE" PORT="$PORT" python3 - <<'PY'
+import os
+import subprocess
+
+service_dir = os.environ["SERVICE_DIR"]
+log_file = os.environ["LOG_FILE"]
+port = os.environ["PORT"]
+log = open(log_file, "ab", buffering=0)
+process = subprocess.Popen(
+    ["java", "-jar", "target/semantic-search-service-0.1.0.jar", f"--server.port={port}"],
+    cwd=service_dir,
+    stdin=subprocess.DEVNULL,
+    stdout=log,
+    stderr=subprocess.STDOUT,
+    start_new_session=True,
+)
+print(process.pid)
+PY
+)"
+
+for _ in {1..30}; do
+  port_pid="$(lsof -tiTCP:$PORT -sTCP:LISTEN 2>/dev/null | head -1 || true)"
+  if [[ "$port_pid" == "$new_pid" ]]; then
+    printf '%s' "$new_pid" > "$PID_FILE"
+    echo "semantic-search-service started: pid=$new_pid"
+    echo "url: http://localhost:$PORT"
+    echo "log: $LOG_FILE"
+    exit 0
+  fi
+  if ! kill -0 "$new_pid" 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
+
+echo "semantic-search-service failed to start on port $PORT. Recent log:"
+tail -120 "$LOG_FILE"
+exit 1

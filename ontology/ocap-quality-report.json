@@ -1,0 +1,237 @@
+{
+  "schemaVersion": "ocap-ontology-mvp-v1",
+  "ontologyId": "wafer-ocap-ontology",
+  "label": "晶圆厂MES OCAP本体",
+  "namespace": "http://www.semanticweb.org/ocap/ontology#",
+  "sourceOfTruth": "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/ontology/domain/ocap-mvp-v1.yaml",
+  "summary": {
+    "classCount": 38,
+    "objectPropertyCount": 34,
+    "datatypePropertyCount": 29,
+    "competencyQuestionCount": 4,
+    "competencyQuestionPassCount": 4,
+    "validationCheckCount": 8,
+    "validationPassCount": 8,
+    "ontologyTripleCount": 1499,
+    "shaclTripleCount": 589,
+    "instanceTripleCount": 576,
+    "status": "pass"
+  },
+  "validationChecks": [
+    {
+      "id": "owl_parse",
+      "label": "OWL/RDFXML 可生成并可解析",
+      "status": "pass",
+      "message": "通过",
+      "items": [
+        "1499 triples"
+      ]
+    },
+    {
+      "id": "shacl_parse",
+      "label": "SHACL shapes 可生成并可解析",
+      "status": "pass",
+      "message": "通过",
+      "items": [
+        "589 triples"
+      ]
+    },
+    {
+      "id": "class_hierarchy_acyclic",
+      "label": "类层级没有继承环",
+      "status": "pass",
+      "message": "通过",
+      "items": []
+    },
+    {
+      "id": "object_property_endpoints",
+      "label": "对象属性 domain/range 均指向已声明类",
+      "status": "pass",
+      "message": "通过",
+      "items": []
+    },
+    {
+      "id": "property_chain_axiom",
+      "label": "Property chain 指向已声明对象属性",
+      "status": "pass",
+      "message": "通过",
+      "items": [
+        "eventRelatedToLimit: eventBasedOnMeasurement -> measurementComparedWithLimit",
+        "eventTriggersPlan: eventViolatesRule -> ruleHandledByPlan",
+        "caseExecutesPlan: caseTriggeredByEvent -> eventTriggersPlan",
+        "caseRequiresAction: caseExecutesPlan -> planRequiresAction"
+      ]
+    },
+    {
+      "id": "inverse_of_present",
+      "label": "对象属性均声明 inverseOf",
+      "status": "pass",
+      "message": "通过",
+      "items": []
+    },
+    {
+      "id": "cardinality_present",
+      "label": "对象属性和字面量属性均声明基数",
+      "status": "pass",
+      "message": "通过",
+      "items": []
+    },
+    {
+      "id": "reasoning_profile",
+      "label": "推理配置",
+      "status": "info",
+      "message": "当前生成脚本提供 asserted hierarchy 与传递闭包检查；完整 OWL DL reasoner 后续可接 HermiT/ELK。",
+      "items": [
+        "taxonomy-closure"
+      ]
+    }
+  ],
+  "competencyQuestions": [
+    {
+      "id": "CQ-OCAP-TRIGGER",
+      "question": "OOC001为什么触发CMP膜厚OCAP计划？",
+      "intent": "验证异常事件通过OCAP触发规则关联到OCAP计划，并能展示量测值、控制限和触发关系。",
+      "status": "pass",
+      "missingClasses": [],
+      "missingObjectProperties": [],
+      "missingDatatypeProperties": [],
+      "evidence": [
+        {
+          "subject": "OutOfControlEventOOC001",
+          "predicate": "eventViolatesRule",
+          "object": "OCAPTriggerRuleCMPFilmThicknessHigh",
+          "present": true
+        },
+        {
+          "subject": "OCAPTriggerRuleCMPFilmThicknessHigh",
+          "predicate": "ruleHandledByPlan",
+          "object": "OCAPPlanCMPThicknessHigh",
+          "present": true
+        },
+        {
+          "subject": "OutOfControlEventOOC001",
+          "predicate": "eventTriggersPlan",
+          "object": "OCAPPlanCMPThicknessHigh",
+          "present": true
+        }
+      ],
+      "sampleSparql": "PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>\nSELECT DISTINCT ?event ?rule ?plan ?measurement ?limit\nWHERE {\n  ?event a ocap:OutOfControlEvent ;\n    ocap:eventBasedOnMeasurement ?measurement ;\n    ocap:measurementComparedWithLimit|ocap:eventRelatedToLimit ?limit ;\n    ocap:eventViolatesRule ?rule ;\n    ocap:eventTriggersPlan ?plan .\n  ?rule ocap:ruleHandledByPlan ?plan .\n  FILTER(?event = ocap:OutOfControlEventOOC001)\n}",
+      "sampleResult": {
+        "status": "pass",
+        "rowCount": 1,
+        "message": "1 rows"
+      }
+    },
+    {
+      "id": "CQ-OCAP-REQUIRED-ACTIONS",
+      "question": "OCAP001当前必须执行哪些遏制和调查动作？",
+      "intent": "验证OCAP case能从触发事件和计划得到必需动作，并能区分动作定义与动作执行状态。",
+      "status": "pass",
+      "missingClasses": [],
+      "missingObjectProperties": [],
+      "missingDatatypeProperties": [],
+      "evidence": [
+        {
+          "subject": "OCAPCaseOCAP001",
+          "predicate": "caseExecutesPlan",
+          "object": "OCAPPlanCMPThicknessHigh",
+          "present": true
+        },
+        {
+          "subject": "OCAPPlanCMPThicknessHigh",
+          "predicate": "planRequiresAction",
+          "object": "LotHoldActionCMPThicknessHigh",
+          "present": true
+        },
+        {
+          "subject": "OCAPCaseOCAP001",
+          "predicate": "caseRequiresAction",
+          "object": "LotHoldActionCMPThicknessHigh",
+          "present": true
+        },
+        {
+          "subject": "ActionExecutionOCAP001HoldLot",
+          "predicate": "executionImplementsAction",
+          "object": "LotHoldActionCMPThicknessHigh",
+          "present": true
+        }
+      ],
+      "sampleSparql": "PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>\nSELECT DISTINCT ?case ?action ?execution ?status ?lot ?equipment\nWHERE {\n  ?case a ocap:OCAPCase ;\n    ocap:caseRequiresAction ?action ;\n    ocap:caseHasActionExecution ?execution .\n  ?execution ocap:executionImplementsAction ?action ;\n    ocap:hasActionStatus ?status .\n  OPTIONAL { ?execution ocap:actionAppliesToLot ?lot . }\n  OPTIONAL { ?execution ocap:actionAppliesToEquipment ?equipment . }\n  FILTER(?case = ocap:OCAPCaseOCAP001)\n}",
+      "sampleResult": {
+        "status": "pass",
+        "rowCount": 6,
+        "message": "6 rows"
+      }
+    },
+    {
+      "id": "CQ-OCAP-DISPOSITION-EVIDENCE",
+      "question": "OCAP001为什么可以release？",
+      "intent": "验证处置结论由case、处置决策、证据和复测量测结果共同支撑。",
+      "status": "pass",
+      "missingClasses": [],
+      "missingObjectProperties": [],
+      "missingDatatypeProperties": [],
+      "evidence": [
+        {
+          "subject": "OCAPCaseOCAP001",
+          "predicate": "caseHasDisposition",
+          "object": "DispositionDecisionReleaseOCAP001",
+          "present": true
+        },
+        {
+          "subject": "DispositionDecisionReleaseOCAP001",
+          "predicate": "decisionSupportedByEvidence",
+          "object": "EvidenceArtifactRemeasureOCAP001",
+          "present": true
+        },
+        {
+          "subject": "EvidenceArtifactRemeasureOCAP001",
+          "predicate": "evidenceDerivedFromMeasurement",
+          "object": "MeasurementResultMR001Remeasure",
+          "present": true
+        }
+      ],
+      "sampleSparql": "PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>\nSELECT DISTINCT ?case ?decision ?code ?evidence ?measurement\nWHERE {\n  ?case ocap:caseHasDisposition ?decision ;\n    ocap:caseHasEvidence ?evidence .\n  ?decision ocap:hasDispositionCode ?code ;\n    ocap:decisionSupportedByEvidence ?evidence .\n  ?evidence ocap:evidenceDerivedFromMeasurement ?measurement .\n  FILTER(?case = ocap:OCAPCaseOCAP001)\n}",
+      "sampleResult": {
+        "status": "pass",
+        "rowCount": 1,
+        "message": "1 rows"
+      }
+    },
+    {
+      "id": "CQ-OCAP-ESCALATION",
+      "question": "哪些高严重度OCAP case需要升级给设备负责人？",
+      "intent": "验证严重度、升级动作、角色和责任人能构成局部责任链。",
+      "status": "pass",
+      "missingClasses": [],
+      "missingObjectProperties": [],
+      "missingDatatypeProperties": [],
+      "evidence": [
+        {
+          "subject": "OCAPCaseOCAP003",
+          "predicate": "caseTriggeredByEvent",
+          "object": "EquipmentAlarmEventALM001",
+          "present": true
+        },
+        {
+          "subject": "OCAPCaseOCAP003",
+          "predicate": "caseEscalatedTo",
+          "object": "OCAPRoleEquipmentManager",
+          "present": true
+        },
+        {
+          "subject": "OCAPRoleEquipmentManager",
+          "predicate": "roleAssignedToActor",
+          "object": "OCAPActorZhangWei",
+          "present": true
+        }
+      ],
+      "sampleSparql": "PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>\nSELECT DISTINCT ?case ?event ?role ?actor\nWHERE {\n  ?case a ocap:OCAPCase ;\n    ocap:caseTriggeredByEvent ?event ;\n    ocap:caseEscalatedTo ?role .\n  ?event ocap:hasSeverity \"CRITICAL\" .\n  ?role ocap:roleAssignedToActor ?actor .\n}",
+      "sampleResult": {
+        "status": "pass",
+        "rowCount": 1,
+        "message": "1 rows"
+      }
+    }
+  ]
+}

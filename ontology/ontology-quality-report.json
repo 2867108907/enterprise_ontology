@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "mes-ontology-workbench-v1",
+  "ontologyId": "mes-ontology-workbench",
+  "label": "MES语义建模与推理查询工作台",
+  "namespace": "http://www.semanticweb.org/business-mock/ontology#",
+  "sourceOfTruth": "/Users/yuhang/Documents/北京珂阳科技有限公司/Ontology/semantic-search-mvp/ontology/domain/mes-traceability-mvp-v1.yaml",
+  "summary": {
+    "classCount": 14,
+    "objectPropertyCount": 15,
+    "datatypePropertyCount": 28,
+    "competencyQuestionCount": 3,
+    "competencyQuestionPassCount": 3,
+    "validationCheckCount": 8,
+    "validationPassCount": 8,
+    "ontologyTripleCount": 879,
+    "shaclTripleCount": 282,
+    "instanceTripleCount": 144,
+    "status": "pass"
+  },
+  "validationChecks": [
+    {
+      "id": "owl_parse",
+      "label": "OWL/RDFXML 可生成并可解析",
+      "status": "pass",
+      "message": "通过",
+      "items": [
+        "879 triples"
+      ]
+    },
+    {
+      "id": "shacl_parse",
+      "label": "SHACL shapes 可生成并可解析",
+      "status": "pass",
+      "message": "通过",
+      "items": [
+        "282 triples"
+      ]
+    },
+    {
+      "id": "class_hierarchy_acyclic",
+      "label": "类层级没有继承环",
+      "status": "pass",
+      "message": "通过",
+      "items": []
+    },
+    {
+      "id": "object_property_endpoints",
+      "label": "对象属性 domain/range 均指向已声明类",
+      "status": "pass",
+      "message": "通过",
+      "items": []
+    },
+    {
+      "id": "property_chain_axiom",
+      "label": "Property chain 指向已声明对象属性",
+      "status": "pass",
+      "message": "通过",
+      "items": [
+        "mayAffect: consumedByWorkOrder -> producesProduct"
+      ]
+    },
+    {
+      "id": "inverse_of_present",
+      "label": "对象属性均声明 inverseOf",
+      "status": "pass",
+      "message": "通过",
+      "items": []
+    },
+    {
+      "id": "cardinality_present",
+      "label": "对象属性和字面量属性均声明基数",
+      "status": "pass",
+      "message": "通过",
+      "items": []
+    },
+    {
+      "id": "reasoning_profile",
+      "label": "推理配置",
+      "status": "info",
+      "message": "当前生成脚本提供 asserted hierarchy 与传递闭包检查；完整 OWL DL reasoner 后续可接 HermiT/ELK。",
+      "items": [
+        "taxonomy-closure"
+      ]
+    }
+  ],
+  "competencyQuestions": [
+    {
+      "id": "CQ-MES-MATERIAL-IMPACT",
+      "question": "物料批次 M001 为什么可能影响成品批次 PB001？",
+      "intent": "验证系统能从 Mapping 生成的显式事实 WorkOrder consumesMaterial MaterialBatch 与 WorkOrder producesProduct ProductBatch，物化推出 MaterialBatch mayAffect ProductBatch，并解释规则和证据链。",
+      "status": "pass",
+      "missingClasses": [],
+      "missingObjectProperties": [],
+      "missingDatatypeProperties": [],
+      "evidence": [
+        {
+          "subject": "WorkOrderWO001",
+          "predicate": "consumesMaterial",
+          "object": "MaterialBatchM001",
+          "present": true
+        },
+        {
+          "subject": "WorkOrderWO001",
+          "predicate": "producesProduct",
+          "object": "ProductBatchPB001",
+          "present": true
+        },
+        {
+          "subject": "MaterialBatchM001",
+          "predicate": "mayAffect",
+          "object": "ProductBatchPB001",
+          "present": true
+        },
+        {
+          "subject": "EvidenceM001PB001",
+          "predicate": "evidenceGeneratedByRule",
+          "object": "RuleMaterialImpact",
+          "present": true
+        }
+      ],
+      "sampleSparql": "PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>\nSELECT DISTINCT ?material ?workOrder ?product ?rule ?evidence\nWHERE {\n  ?workOrder bm:consumesMaterial ?material ;\n    bm:producesProduct ?product .\n  ?material bm:mayAffect ?product .\n  ?evidence bm:evidenceForMaterialBatch ?material ;\n    bm:evidenceForWorkOrder ?workOrder ;\n    bm:evidenceForProductBatch ?product ;\n    bm:evidenceGeneratedByRule ?rule .\n}",
+      "sampleResult": {
+        "status": "pass",
+        "rowCount": 1,
+        "message": "1 rows"
+      }
+    },
+    {
+      "id": "CQ-MES-MAPPING-SEPARATION",
+      "question": "哪些 MES 源记录通过 Mapping 生成本体对象、属性和关系？",
+      "intent": "验证 Mapping 是独立配置对象，能表达数据源、源查询、IRI 模板、目标模式和转换策略，而不是把数据库表直接等同于本体类。",
+      "status": "pass",
+      "missingClasses": [],
+      "missingObjectProperties": [],
+      "missingDatatypeProperties": [],
+      "evidence": [
+        {
+          "subject": "MappingWorkOrderClass",
+          "predicate": "mappingBelongsToProject",
+          "object": "MappingProjectTraceabilityV1",
+          "present": true
+        },
+        {
+          "subject": "MappingConsumptionRelation",
+          "predicate": "mappingUsesSource",
+          "object": "DataSourceMesFeeding",
+          "present": true
+        }
+      ],
+      "sampleSparql": "PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>\nSELECT DISTINCT ?mapping ?project ?source ?sourceEntity ?targetPattern\nWHERE {\n  ?mapping a bm:MappingRule ;\n    bm:mappingBelongsToProject ?project ;\n    bm:mappingUsesSource ?source ;\n    bm:hasSourceEntity ?sourceEntity ;\n    bm:hasTargetPattern ?targetPattern .\n}",
+      "sampleResult": {
+        "status": "pass",
+        "rowCount": 5,
+        "message": "5 rows"
+      }
+    },
+    {
+      "id": "CQ-MES-QUERY-EXPLANATION",
+      "question": "自然语言问题如何被转换为可审计查询并得到解释？",
+      "intent": "验证 LLM 只负责编排查询意图、生成 SPARQL 和解释结果，事实判断来自 RDF、Mapping、规则和推理证据。",
+      "status": "pass",
+      "missingClasses": [],
+      "missingObjectProperties": [],
+      "missingDatatypeProperties": [],
+      "evidence": [
+        {
+          "subject": "QueryLogM001Impact",
+          "predicate": "queryUsesPlan",
+          "object": "LLMPlanMaterialImpact",
+          "present": true
+        },
+        {
+          "subject": "QueryLogM001Impact",
+          "predicate": "queryExplainsEvidence",
+          "object": "EvidenceM001PB001",
+          "present": true
+        }
+      ],
+      "sampleSparql": "PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>\nSELECT DISTINCT ?query ?plan ?evidence ?question ?sparql ?answer\nWHERE {\n  ?query a bm:QueryLog ;\n    bm:queryUsesPlan ?plan ;\n    bm:queryExplainsEvidence ?evidence ;\n    bm:hasNaturalLanguageQuestion ?question ;\n    bm:hasGeneratedSparql ?sparql ;\n    bm:hasAnswerSummary ?answer .\n  ?plan bm:hasLLMBoundary ?boundary ;\n    bm:hasToolCallPlan ?toolPlan .\n}",
+      "sampleResult": {
+        "status": "pass",
+        "rowCount": 1,
+        "message": "1 rows"
+      }
+    }
+  ]
+}

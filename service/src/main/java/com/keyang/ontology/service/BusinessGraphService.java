@@ -1,66 +1,40 @@
 package com.keyang.ontology.service;
 
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import com.keyang.ontology.dto.OntologySchemaResponse;
-import org.eclipse.rdf4j.query.QueryLanguage;
-import org.eclipse.rdf4j.repository.Repository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.yaml.snakeyaml.Yaml;
 
 @Service
 public class BusinessGraphService {
-    private final Repository repository;
-    private final WorkspaceService workspaceService;
-    private final OntologySchemaService ontologySchemaService;
-    private final SemanticGraphService semanticGraphService;
-    private final String namespace;
-    private final Yaml yaml = new Yaml();
+    private final DomainOntologyService domainOntologyService;
 
-    public BusinessGraphService(
-            Repository repository,
-            WorkspaceService workspaceService,
-            OntologySchemaService ontologySchemaService,
-            SemanticGraphService semanticGraphService,
-            @Value("${semantic.namespace}") String namespace) {
-        this.repository = repository;
-        this.workspaceService = workspaceService;
-        this.ontologySchemaService = ontologySchemaService;
-        this.semanticGraphService = semanticGraphService;
-        this.namespace = namespace;
+    public BusinessGraphService(DomainOntologyService domainOntologyService) {
+        this.domainOntologyService = domainOntologyService;
     }
 
     public Map<String, Object> graph() {
-        Map<String, Object> workspace = workspaceService.activeWorkspace();
-        Map<String, Object> currentGraph = semanticGraphService.currentGraph();
-        Map<String, Object> publishedMapping = publishedMapping(currentGraph);
-        OntologySchemaResponse schema = ontologySchemaService.schema();
+        Map<String, Object> workspace = domainOntologyService.workspace();
+        List<Map<String, Object>> classRows = domainOntologyService.classes();
+        List<Map<String, Object>> objectPropertyRows = domainOntologyService.objectProperties();
+        List<Map<String, Object>> datatypePropertyRows = domainOntologyService.datatypeProperties();
+        List<Map<String, Object>> diagnostics = domainOntologyService.diagnostics();
+
         Map<String, NodeDraft> nodes = new LinkedHashMap<>();
         Map<String, EdgeDraft> edges = new LinkedHashMap<>();
+        ingestClasses(classRows, nodes, edges);
+        ingestObjectProperties(objectPropertyRows, nodes, edges);
 
-        boolean publishedMappingMissing = publishedMapping.isEmpty();
-        if (!publishedMappingMissing) {
-            ingestPublishedModel(publishedMapping, nodes, edges);
-        }
-        Set<String> modelNodeIds = new LinkedHashSet<>(nodes.keySet());
-        Set<String> modelEdgeIds = new LinkedHashSet<>(edges.keySet());
-        RuntimeOverlay runtimeOverlay = publishedMappingMissing
-                ? RuntimeOverlay.empty()
-                : ingestRuntime(modelNodeIds, modelEdgeIds, nodes, edges);
-        ingestSchema(schema, new LinkedHashSet<>(nodes.keySet()), new LinkedHashSet<>(edges.keySet()), nodes, edges);
-
+        List<NodeDraft> visibleNodes = nodes.values().stream()
+                .map(NodeDraft::finalizeStatus)
+                .sorted(Comparator.comparingInt((NodeDraft node) -> groupOrder(node.group)).thenComparing(node -> node.id))
+                .toList();
         List<EdgeDraft> visibleEdges = edges.values().stream()
                 .map(EdgeDraft::finalizeStatus)
                 .filter(edge -> nodes.containsKey(edge.source) && nodes.containsKey(edge.target))
@@ -69,297 +43,145 @@ public class BusinessGraphService {
                         .thenComparing(edge -> edge.target)
                         .thenComparing(edge -> edge.property))
                 .toList();
-        Set<String> connectedNodeIds = new LinkedHashSet<>();
-        for (EdgeDraft edge : visibleEdges) {
-            connectedNodeIds.add(edge.source);
-            connectedNodeIds.add(edge.target);
-        }
-        List<NodeDraft> visibleNodes = nodes.values().stream()
-                .map(NodeDraft::finalizeStatus)
-                .filter(node -> connectedNodeIds.contains(node.id))
-                .sorted(Comparator.comparingInt((NodeDraft node) -> groupOrder(node.group)).thenComparing(node -> node.id))
-                .toList();
-        List<Map<String, Object>> nodeRows = visibleNodes.stream()
-                .map(NodeDraft::toMap)
-                .toList();
-        List<Map<String, Object>> edgeRows = visibleEdges.stream()
-                .map(EdgeDraft::toMap)
-                .toList();
 
-        List<Map<String, Object>> diagnostics = diagnostics(nodes, edges, runtimeOverlay, connectedNodeIds, publishedMappingMissing);
+        List<Map<String, Object>> nodeRows = visibleNodes.stream().map(NodeDraft::toMap).toList();
+        List<Map<String, Object>> edgeRows = visibleEdges.stream().map(EdgeDraft::toMap).toList();
+
         Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("architectureConstructCount", nodeRows.size());
+        summary.put("upperConceptCount", countGroup(visibleNodes, "upper_domain"));
+        summary.put("actorConceptCount", countGroup(visibleNodes, "industry_actor"));
+        summary.put("mappingConceptCount", countGroup(visibleNodes, "deployment_asset"));
+        summary.put("semanticServiceConceptCount", countGroup(visibleNodes, "software_system"));
+        summary.put("reasoningConceptCount", countGroup(visibleNodes, "capability"));
+        summary.put("executionObjectCount", countGroup(visibleNodes, "execution_object"));
+        summary.put("contextConceptCount", countGroup(visibleNodes, "implementation_context"));
+        summary.put("requirementConceptCount", countGroup(visibleNodes, "requirement_context"));
+        summary.put("domainConceptCount", nodeRows.size());
         summary.put("classCount", nodeRows.size());
+        summary.put("classConstructCount", nodeRows.size());
+        summary.put("objectPropertyCount", objectPropertyRows.size());
+        summary.put("datatypePropertyCount", datatypePropertyRows.size());
+        summary.put("individualCount", numberValue(workspace.get("individualCount")));
+        summary.put("axiomCount", edgeRows.size() + datatypePropertyRows.size() + cardinalityAxiomCount(objectPropertyRows, datatypePropertyRows));
+        summary.put("shapeCount", nodeRows.size());
+        summary.put("namedGraphCount", 1);
         summary.put("relationCount", edgeRows.size());
-        summary.put("runtimeClassCount", visibleNodes.stream().filter(node -> node.instanceCount > 0).count());
-        summary.put("runtimeRelationCount", visibleEdges.stream().filter(edge -> edge.runtimeCount > 0).count());
-        summary.put("modelClassCount", nodes.values().stream().filter(node -> node.configured).count());
-        summary.put("modelRelationCount", edges.values().stream().filter(edge -> edge.configured).count());
-        summary.put("isolatedModelClassCount", nodes.values().stream().filter(node -> node.configured && !connectedNodeIds.contains(node.id)).count());
+        summary.put("ontologyConceptCount", nodeRows.size());
+        summary.put("semanticRelationCount", objectPropertyRows.size());
         summary.put("attentionCount", diagnostics.size());
         summary.put("issueCount", diagnostics.stream().filter(row -> !"info".equals(row.get("severity"))).count());
+        summary.put("sourceOfTruth", workspace.getOrDefault("sourceOfTruth", "domain-yaml"));
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("workspaceId", workspace.getOrDefault("id", ""));
         response.put("workspaceName", workspace.getOrDefault("displayName", ""));
-        response.put("runId", currentGraph.getOrDefault("versionId", currentGraph.getOrDefault("runId", "")));
-        response.put("graphStatus", currentGraph.getOrDefault("status", ""));
         response.put("generatedAt", OffsetDateTime.now().toString());
-        response.put("mode", "published_model_topology");
-        response.put("modelSource", publishedMappingMissing ? "published-run-mapping-missing" : "published-run-mapping");
+        response.put("mode", "domain_ontology_model");
+        response.put("modelSource", "domain-yaml");
+        response.put("ontologySource", workspace.getOrDefault("sourcePath", ""));
         response.put("summary", summary);
         response.put("groups", groupsFor(nodeRows));
         response.put("nodes", nodeRows);
         response.put("edges", edgeRows);
         response.put("diagnostics", diagnostics);
         response.put("warnings", diagnostics.stream().filter(row -> !"info".equals(row.get("severity"))).toList());
-        response.put("graph", currentGraph);
         return response;
     }
 
-    private void ingestPublishedModel(Map<String, Object> mapping, Map<String, NodeDraft> nodes, Map<String, EdgeDraft> edges) {
-        for (var entry : mapValue(mapping.get("objects")).entrySet()) {
-            String id = stringValue(entry.getKey());
-            Map<String, Object> object = mapValue(entry.getValue());
+    private void ingestClasses(List<Map<String, Object>> classRows, Map<String, NodeDraft> nodes, Map<String, EdgeDraft> edges) {
+        for (Map<String, Object> row : classRows) {
+            String id = text(row, "id");
             if (id.isBlank()) {
                 continue;
             }
             NodeDraft node = nodes.computeIfAbsent(id, NodeDraft::new);
-            node.configured = true;
-            node.label = firstNonBlank(stringValue(object.get("label")), node.label, id);
-            node.sourceTable = stringValue(object.get("table"));
-            node.sources.add("published-model");
-
-            for (var relationEntry : mapValue(object.get("relations")).entrySet()) {
-                Map<String, Object> relation = mapValue(relationEntry.getValue());
-                String target = stringValue(relation.get("target_type"));
-                String property = firstNonBlank(stringValue(relation.get("rdf_property")), "has" + pascalName(stringValue(relationEntry.getKey())));
-                if (target.isBlank() || property.isBlank()) {
-                    continue;
-                }
-                nodes.computeIfAbsent(target, NodeDraft::new).sources.add("published-model");
-                nodes.get(target).configured = true;
-                EdgeDraft edge = edges.computeIfAbsent(edgeId(id, property, target), ignored -> new EdgeDraft(id, property, target));
-                edge.configured = true;
-                edge.sourceColumn = stringValue(relation.get("column"));
-                edge.relationName = stringValue(relationEntry.getKey());
-                edge.sources.add("published-model");
+            node.ontologyConcept = true;
+            node.abstractConcept = Boolean.TRUE.equals(row.get("abstractConcept"));
+            node.label = firstNonBlank(text(row, "label"), id);
+            node.group = firstNonBlank(text(row, "group"), "other");
+            node.status = node.group;
+            node.conceptKind = firstNonBlank(text(row, "conceptKind"), "class");
+            node.semanticRole = "ontology-concept";
+            node.definition = text(row, "definition");
+            node.sources.add("domain-yaml");
+            node.sources.add(text(row, "source"));
+            node.axioms.addAll(stringList(row.get("synonyms")).stream().map(value -> "synonym " + value).toList());
+            String parent = text(row, "subClassOf");
+            if (!parent.isBlank()) {
+                node.axioms.add("subClassOf " + parent);
+                nodes.computeIfAbsent(parent, NodeDraft::new).sources.add("domain-yaml");
+                EdgeDraft edge = edges.computeIfAbsent(edgeId(id, "subTypeOf", parent), ignored -> new EdgeDraft(id, "subTypeOf", parent));
+                edge.ontologyDefined = true;
+                edge.relationName = "属于";
+                edge.relationKind = "taxonomy";
+                edge.semanticMeaning = node.label + " 是 " + parent + " 的下位概念。";
+                edge.cardinality = "exactly-one";
+                edge.sources.add("domain-yaml");
             }
         }
     }
 
-    private void ingestSchema(OntologySchemaResponse schema, Set<String> modelNodeIds, Set<String> modelEdgeIds, Map<String, NodeDraft> nodes, Map<String, EdgeDraft> edges) {
-        for (Map<String, String> row : schema.classes()) {
-            String id = stringValue(row.get("name"));
-            if (id.isBlank() || !modelNodeIds.contains(id)) {
-                continue;
-            }
-            NodeDraft node = nodes.get(id);
-            node.declared = true;
-            node.label = preferredLabel(node.label, row.get("label"), id);
-            node.sources.add("schema");
-        }
-
-        for (Map<String, String> row : schema.objectProperties()) {
-            String source = stringValue(row.get("domain"));
-            String target = stringValue(row.get("range"));
-            String property = stringValue(row.get("name"));
-            String id = edgeId(source, property, target);
-            if (source.isBlank() || target.isBlank() || property.isBlank() || !modelEdgeIds.contains(id)) {
-                continue;
-            }
-            nodes.get(source).sources.add("schema");
-            nodes.get(target).sources.add("schema");
-            EdgeDraft edge = edges.get(id);
-            edge.declared = true;
-            edge.sources.add("schema");
-        }
-    }
-
-    private RuntimeOverlay ingestRuntime(Set<String> modelNodeIds, Set<String> modelEdgeIds, Map<String, NodeDraft> nodes, Map<String, EdgeDraft> edges) {
-        List<String> classesOutsideModel = new ArrayList<>();
-        List<String> relationsOutsideModel = new ArrayList<>();
-        for (Map<String, String> row : queryRows(classCountQuery())) {
-            String id = localName(row.get("class"));
-            if (id.isBlank()) {
-                continue;
-            }
-            if (!modelNodeIds.contains(id)) {
-                classesOutsideModel.add(id + " (" + longValue(row.get("count")) + ")");
-                continue;
-            }
-            NodeDraft node = nodes.get(id);
-            node.instanceCount = longValue(row.get("count"));
-            node.sources.add("runtime");
-        }
-
-        for (Map<String, String> row : queryRows(relationCountQuery())) {
-            String source = localName(row.get("sourceClass"));
-            String target = localName(row.get("targetClass"));
-            String property = localName(row.get("property"));
+    private void ingestObjectProperties(List<Map<String, Object>> propertyRows, Map<String, NodeDraft> nodes, Map<String, EdgeDraft> edges) {
+        for (Map<String, Object> row : propertyRows) {
+            String source = text(row, "domain");
+            String target = text(row, "range");
+            String property = text(row, "id");
             if (source.isBlank() || target.isBlank() || property.isBlank()) {
                 continue;
             }
-            String id = edgeId(source, property, target);
-            if (!modelEdgeIds.contains(id)) {
-                relationsOutsideModel.add(source + " -" + property + "-> " + target + " (" + longValue(row.get("edgeCount")) + ")");
-                continue;
+            nodes.computeIfAbsent(source, NodeDraft::new).sources.add("domain-yaml");
+            nodes.computeIfAbsent(target, NodeDraft::new).sources.add("domain-yaml");
+            EdgeDraft edge = edges.computeIfAbsent(edgeId(source, property, target), ignored -> new EdgeDraft(source, property, target));
+            edge.ontologyDefined = true;
+            edge.relationName = firstNonBlank(text(row, "label"), property);
+            edge.relationKind = firstNonBlank(text(row, "relationKind"), "semantic-relation");
+            edge.semanticMeaning = text(row, "notes");
+            edge.inverseOf = text(row, "inverseOf");
+            edge.direction = text(row, "direction");
+            edge.cardinality = text(row, "cardinality");
+            edge.minCardinality = text(row, "minCardinality");
+            edge.maxCardinality = text(row, "maxCardinality");
+            edge.sources.add("domain-yaml");
+        }
+    }
+
+    private long countGroup(List<NodeDraft> nodes, String group) {
+        return nodes.stream().filter(node -> group.equals(node.group)).count();
+    }
+
+    private long cardinalityAxiomCount(List<Map<String, Object>> objectProperties, List<Map<String, Object>> datatypeProperties) {
+        long count = 0;
+        for (Map<String, Object> row : objectProperties) {
+            if (!text(row, "minCardinality").isBlank()) {
+                count++;
             }
-            nodes.get(source).sources.add("runtime");
-            nodes.get(target).sources.add("runtime");
-            EdgeDraft edge = edges.get(id);
-            edge.runtimeCount = longValue(row.get("edgeCount"));
-            edge.sources.add("runtime");
-        }
-        return new RuntimeOverlay(classesOutsideModel.stream().sorted().toList(), relationsOutsideModel.stream().sorted().toList());
-    }
-
-    private List<Map<String, Object>> diagnostics(Map<String, NodeDraft> nodes, Map<String, EdgeDraft> edges, RuntimeOverlay runtimeOverlay, Set<String> connectedNodeIds, boolean publishedMappingMissing) {
-        List<Map<String, Object>> rows = new ArrayList<>();
-        addDiagnostic(rows, "PUBLISHED_MAPPING_MISSING", "warning", "当前发布 run 缺少对象映射快照", publishedMappingMissing ? List.of("ontology_mapping.yaml") : List.of(),
-                "关系图谱不会读取未发布草稿；请重新发布业务域，生成 run-local ontology_mapping.yaml 后再查看。");
-
-        List<String> isolatedModelObjects = nodes.values().stream()
-                .filter(node -> node.configured && !connectedNodeIds.contains(node.id))
-                .map(node -> node.id)
-                .sorted()
-                .toList();
-        addDiagnostic(rows, "PUBLISHED_MODEL_OBJECT_WITHOUT_RELATION", "info", "发布对象未参与关系拓扑", isolatedModelObjects,
-                "这些对象属于当前发布模型，但没有入边或出边；关系图谱画布已隐藏它们，避免把孤立对象误认为业务关系。");
-
-        List<String> runtimeClassesWithoutDeclaration = nodes.values().stream()
-                .filter(node -> node.instanceCount > 0 && !node.declared)
-                .map(node -> node.id)
-                .sorted()
-                .toList();
-        addDiagnostic(rows, "PUBLISHED_CLASS_WITHOUT_SCHEMA_DECLARATION", "info", "发布图谱对象缺少本体类声明", runtimeClassesWithoutDeclaration,
-                "这些对象已经属于当前发布图谱并已展示；建议后续把稳定合同知识类补齐到本体声明中。");
-
-        List<String> modelRelationsWithoutRuntime = edges.values().stream()
-                .filter(edge -> edge.configured && edge.runtimeCount == 0)
-                .map(edge -> edge.source + " -" + edge.property + "-> " + edge.target)
-                .sorted()
-                .toList();
-        addDiagnostic(rows, "PUBLISHED_RELATION_WITHOUT_RUNTIME", "info", "发布模型关系当前没有实例边", modelRelationsWithoutRuntime,
-                "检查数据源外键、字段映射或发布数据范围；没有实例不一定是错误。");
-
-        List<String> runtimeRelationsWithoutDeclaration = edges.values().stream()
-                .filter(edge -> edge.runtimeCount > 0 && !edge.declared)
-                .map(edge -> edge.source + " -" + edge.property + "-> " + edge.target + " (" + edge.runtimeCount + ")")
-                .sorted()
-                .toList();
-        addDiagnostic(rows, "PUBLISHED_RELATION_WITHOUT_SCHEMA_DECLARATION", "info", "发布图谱关系缺少本体关系声明", runtimeRelationsWithoutDeclaration,
-                "这些关系已经属于当前发布图谱并已展示；建议后续把稳定合同关系补齐为本体 ObjectProperty。");
-
-        addDiagnostic(rows, "RUNTIME_FACT_NOT_IN_MODEL_TOPOLOGY", "info", "运行图谱事实未进入发布对象模型", runtimeOverlay.classesOutsideModel(),
-                "这些类存在于当前发布 run 的 RDF 中，但不属于已发布对象模型；抽取中间结果、变更识别、复核/校验和风险发现应进入分析或治理视图，不进入主模型关系图。");
-        addDiagnostic(rows, "RUNTIME_RELATION_NOT_IN_MODEL_TOPOLOGY", "info", "运行图谱关系未进入发布对象模型", runtimeOverlay.relationsOutsideModel(),
-                "这些关系存在于当前发布 run 的 RDF 中，但不是已发布对象模型关系；主画布只展示对象模型定义，分析/治理关系留在诊断、规则风险或合同分析视图。");
-
-        return rows;
-    }
-
-    private void addDiagnostic(List<Map<String, Object>> rows, String code, String severity, String message, List<String> items, String suggestion) {
-        if (items.isEmpty()) {
-            return;
-        }
-        Map<String, Object> row = new LinkedHashMap<>();
-        row.put("code", code);
-        row.put("severity", severity);
-        row.put("message", message);
-        row.put("count", items.size());
-        row.put("items", items.stream().limit(12).toList());
-        row.put("suggestion", suggestion);
-        rows.add(row);
-    }
-
-    private List<Map<String, String>> queryRows(String query) {
-        List<Map<String, String>> rows = new ArrayList<>();
-        try (var connection = repository.getConnection()) {
-            var tupleQuery = connection.prepareTupleQuery(QueryLanguage.SPARQL, query);
-            try (var result = tupleQuery.evaluate()) {
-                var names = result.getBindingNames();
-                while (result.hasNext()) {
-                    var bindingSet = result.next();
-                    Map<String, String> row = new LinkedHashMap<>();
-                    for (String name : names) {
-                        var value = bindingSet.getValue(name);
-                        row.put(name, value == null ? "" : value.stringValue());
-                    }
-                    rows.add(row);
-                }
+            if (!text(row, "maxCardinality").isBlank()) {
+                count++;
             }
         }
-        return rows;
-    }
-
-    private Map<String, Object> publishedMapping(Map<String, Object> currentGraph) {
-        Path mappingPath = publishedMappingPath(currentGraph);
-        if (mappingPath == null || !Files.isRegularFile(mappingPath)) {
-            return Map.of();
+        for (Map<String, Object> row : datatypeProperties) {
+            if (!text(row, "minCardinality").isBlank()) {
+                count++;
+            }
+            if (!text(row, "maxCardinality").isBlank()) {
+                count++;
+            }
         }
-        try (InputStream input = Files.newInputStream(mappingPath)) {
-            Object loaded = yaml.load(input);
-            return mapValue(loaded);
-        } catch (Exception exc) {
-            return Map.of();
-        }
-    }
-
-    private Path publishedMappingPath(Map<String, Object> currentGraph) {
-        String businessInstancesPath = firstNonBlank(
-                stringValue(currentGraph.get("businessInstancesPath")),
-                stringValue(currentGraph.get("instancesPath")));
-        if (businessInstancesPath.isBlank()) {
-            return null;
-        }
-        Path parent = Path.of(businessInstancesPath).toAbsolutePath().normalize().getParent();
-        return parent == null ? null : parent.resolve("ontology_mapping.yaml");
-    }
-
-    private String classCountQuery() {
-        return prefixes() + """
-                SELECT ?class (COUNT(?instance) AS ?count)
-                WHERE {
-                  ?instance a ?class .
-                  FILTER(STRSTARTS(STR(?class), STR(bm:)))
-                }
-                GROUP BY ?class
-                ORDER BY DESC(?count)
-                LIMIT 500
-                """;
-    }
-
-    private String relationCountQuery() {
-        return prefixes() + """
-                PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-                SELECT ?sourceClass ?property ?targetClass (COUNT(*) AS ?edgeCount)
-                WHERE {
-                  ?s a ?sourceClass ;
-                     ?property ?o .
-                  ?o a ?targetClass .
-                  FILTER(STRSTARTS(STR(?sourceClass), STR(bm:)))
-                  FILTER(STRSTARTS(STR(?targetClass), STR(bm:)))
-                  FILTER(STRSTARTS(STR(?property), STR(bm:)))
-                  FILTER(?property != rdf:type)
-                }
-                GROUP BY ?sourceClass ?property ?targetClass
-                ORDER BY DESC(?edgeCount)
-                LIMIT 1000
-                """;
-    }
-
-    private String prefixes() {
-        return "PREFIX bm: <" + namespace + ">\n";
+        return count;
     }
 
     private List<Map<String, Object>> groups() {
         return List.of(
-                group("master_data", "主数据", 1),
-                group("contract_knowledge", "合同知识", 2),
-                group("fulfillment", "履约事实", 3),
-                group("governance", "风险治理", 4),
-                group("other", "其他对象", 5),
-                group("schema", "本体声明", 6));
+                group("upper_domain", "OCAP根类", 1),
+                group("industry_actor", "责任角色", 2),
+                group("deployment_asset", "配置对象", 3),
+                group("software_system", "系统对象", 4),
+                group("capability", "OCAP流程对象", 5),
+                group("execution_object", "制造上下文", 6),
+                group("requirement_context", "能力问题", 7),
+                group("implementation_context", "OCAP上下文", 8),
+                group("other", "其他对象", 9));
     }
 
     private List<Map<String, Object>> groupsFor(List<Map<String, Object>> nodeRows) {
@@ -389,32 +211,24 @@ public class BusinessGraphService {
 
     private int groupOrder(String group) {
         return switch (group) {
-            case "master_data" -> 1;
-            case "contract_knowledge" -> 2;
-            case "fulfillment" -> 3;
-            case "governance" -> 4;
-            case "other" -> 5;
-            case "schema" -> 6;
+            case "upper_domain" -> 1;
+            case "industry_actor" -> 2;
+            case "deployment_asset" -> 3;
+            case "software_system" -> 4;
+            case "capability" -> 5;
+            case "execution_object" -> 6;
+            case "requirement_context" -> 7;
+            case "implementation_context" -> 8;
+            case "other" -> 9;
             default -> 9;
         };
     }
 
     private int edgeStatusOrder(String status) {
         return switch (status) {
-            case "published_relation" -> 1;
-            case "structure_relation" -> 2;
-            case "schema" -> 3;
+            case "semantic_relation" -> 1;
+            case "schema" -> 4;
             default -> 9;
-        };
-    }
-
-    private String semanticGroup(String id) {
-        return switch (id) {
-            case "Customer", "ProductModule" -> "master_data";
-            case "Project", "Contract", "ContractLine", "ContractBundle", "ContractDocument", "ProcurementContract" -> "contract_knowledge";
-            case "DeliveryMilestone", "AcceptanceRecord", "PaymentMilestone", "Invoice", "ModuleRunSnapshot",
-                    "ServiceTicket", "ServiceLevelCommitment" -> "fulfillment";
-            default -> "other";
         };
     }
 
@@ -422,59 +236,24 @@ public class BusinessGraphService {
         return source + ":" + property + ":" + target;
     }
 
-    private String pascalName(String value) {
-        StringBuilder result = new StringBuilder();
-        for (String part : stringValue(value).split("[^A-Za-z0-9]+")) {
-            if (part.isBlank()) {
-                continue;
-            }
-            result.append(part.substring(0, 1).toUpperCase(Locale.ROOT)).append(part.substring(1));
-        }
-        return result.toString();
+    private String text(Map<String, Object> row, String key) {
+        return stringValue(row.get(key));
     }
 
-    private String preferredLabel(String current, String candidate, String id) {
-        String value = stringValue(candidate);
-        if (value.isBlank() || value.equals(id)) {
-            return firstNonBlank(current, id);
+    private List<String> stringList(Object value) {
+        if (value instanceof List<?> list) {
+            return list.stream().map(this::stringValue).filter(item -> !item.isBlank()).toList();
         }
-        String existing = stringValue(current);
-        return existing.isBlank() || existing.equals(id) ? value : existing;
-    }
-
-    private String localName(String value) {
         String text = stringValue(value);
-        if (text.startsWith(namespace)) {
-            return text.substring(namespace.length());
-        }
-        int hash = text.lastIndexOf('#');
-        if (hash >= 0) {
-            return text.substring(hash + 1);
-        }
-        int slash = text.lastIndexOf('/');
-        return slash >= 0 ? text.substring(slash + 1) : text;
+        return text.isBlank() ? List.of() : List.of(text);
     }
 
-    private long longValue(Object value) {
-        if (value instanceof Number number) {
-            return number.longValue();
-        }
+    private int numberValue(Object value) {
         try {
-            return value == null ? 0L : Long.parseLong(String.valueOf(value));
+            return Integer.parseInt(stringValue(value));
         } catch (NumberFormatException exc) {
-            return 0L;
+            return 0;
         }
-    }
-
-    private Map<String, Object> mapValue(Object value) {
-        if (value instanceof Map<?, ?> map) {
-            Map<String, Object> row = new LinkedHashMap<>();
-            for (var entry : map.entrySet()) {
-                row.put(String.valueOf(entry.getKey()), entry.getValue());
-            }
-            return row;
-        }
-        return Map.of();
     }
 
     private String firstNonBlank(String... values) {
@@ -491,22 +270,23 @@ public class BusinessGraphService {
         return value == null ? "" : String.valueOf(value).trim();
     }
 
-    private record RuntimeOverlay(List<String> classesOutsideModel, List<String> relationsOutsideModel) {
-        private static RuntimeOverlay empty() {
-            return new RuntimeOverlay(List.of(), List.of());
-        }
-    }
-
     private class NodeDraft {
         private final String id;
         private String label;
-        private String group = "schema";
-        private String status = "schema";
-        private String sourceTable = "";
+        private String group = "other";
+        private String status = "other";
+        private String conceptKind = "";
+        private String definition = "";
+        private String semanticRole = "";
+        private String realizesConcept = "";
         private boolean configured;
-        private boolean declared;
+        private boolean declared = true;
+        private boolean ontologyConcept;
+        private boolean abstractConcept;
+        private boolean mappingRecommended;
         private long instanceCount;
         private final Set<String> sources = new LinkedHashSet<>();
+        private final List<String> axioms = new ArrayList<>();
 
         private NodeDraft(String id) {
             this.id = id;
@@ -514,17 +294,15 @@ public class BusinessGraphService {
         }
 
         private NodeDraft finalizeStatus() {
-            String semanticLabel = semanticLabel(id);
-            if (!semanticLabel.isBlank() && (label == null || label.isBlank() || label.equals(id))) {
-                label = semanticLabel;
-            }
-            if (configured || instanceCount > 0) {
-                status = semanticGroup(id);
-                group = status;
+            if (ontologyConcept) {
+                status = group;
+                semanticRole = firstNonBlank(semanticRole, "ontology-concept");
             } else {
                 status = "schema";
                 group = "schema";
+                semanticRole = firstNonBlank(semanticRole, "schema-declaration");
             }
+            sources.remove("");
             return this;
         }
 
@@ -535,12 +313,19 @@ public class BusinessGraphService {
             row.put("group", group);
             row.put("groupLabel", groupLabel(group));
             row.put("status", status);
-            row.put("kind", "class");
+            row.put("kind", firstNonBlank(conceptKind, "class"));
+            row.put("nodeKind", firstNonBlank(conceptKind, "class"));
+            row.put("conceptKind", conceptKind);
+            row.put("definition", definition);
+            row.put("semanticRole", semanticRole);
+            row.put("realizesConcept", realizesConcept);
+            row.put("axioms", axioms);
             row.put("instanceCount", instanceCount);
             row.put("configured", configured);
             row.put("declared", declared);
-            row.put("runtime", instanceCount > 0);
-            row.put("sourceTable", sourceTable);
+            row.put("ontologyConcept", ontologyConcept);
+            row.put("abstractConcept", abstractConcept);
+            row.put("mappingRecommended", mappingRecommended);
             row.put("sources", new ArrayList<>(sources));
             return row;
         }
@@ -551,11 +336,17 @@ public class BusinessGraphService {
         private final String property;
         private final String target;
         private String relationName = "";
-        private String sourceColumn = "";
         private String status = "schema";
+        private String relationKind = "";
+        private String semanticMeaning = "";
+        private String inverseOf = "";
+        private String direction = "";
+        private String cardinality = "";
+        private String minCardinality = "";
+        private String maxCardinality = "";
         private boolean configured;
-        private boolean declared;
-        private long runtimeCount;
+        private boolean declared = true;
+        private boolean ontologyDefined;
         private final Set<String> sources = new LinkedHashSet<>();
 
         private EdgeDraft(String source, String property, String target) {
@@ -565,13 +356,8 @@ public class BusinessGraphService {
         }
 
         private EdgeDraft finalizeStatus() {
-            if (runtimeCount > 0) {
-                status = "published_relation";
-            } else if (configured || declared) {
-                status = "structure_relation";
-            } else {
-                status = "schema";
-            }
+            status = ontologyDefined ? "semantic_relation" : "schema";
+            sources.remove("");
             return this;
         }
 
@@ -582,12 +368,17 @@ public class BusinessGraphService {
             row.put("target", target);
             row.put("label", firstNonBlank(relationName, property));
             row.put("property", property);
-            row.put("sourceColumn", sourceColumn);
+            row.put("relationKind", relationKind);
+            row.put("semanticMeaning", semanticMeaning);
+            row.put("inverseOf", inverseOf);
+            row.put("direction", direction);
+            row.put("cardinality", cardinality);
+            row.put("minCardinality", minCardinality);
+            row.put("maxCardinality", maxCardinality);
             row.put("status", status);
-            row.put("runtimeCount", runtimeCount);
             row.put("configured", configured);
             row.put("declared", declared);
-            row.put("runtime", runtimeCount > 0);
+            row.put("ontologyDefined", ontologyDefined);
             row.put("sources", new ArrayList<>(sources));
             return row;
         }
@@ -595,34 +386,17 @@ public class BusinessGraphService {
 
     private String groupLabel(String group) {
         return switch (group) {
-            case "master_data" -> "主数据";
-            case "contract_knowledge" -> "合同知识";
-            case "fulfillment" -> "履约事实";
-            case "governance" -> "风险治理";
+            case "upper_domain" -> "OCAP根类";
+            case "industry_actor" -> "责任角色";
+            case "deployment_asset" -> "配置对象";
+            case "software_system" -> "系统对象";
+            case "capability" -> "OCAP流程对象";
+            case "execution_object" -> "制造上下文";
+            case "implementation_context" -> "OCAP上下文";
+            case "requirement_context" -> "能力问题";
             case "other" -> "其他对象";
             case "schema" -> "本体声明";
             default -> group;
-        };
-    }
-
-    private String semanticLabel(String id) {
-        return switch (id) {
-            case "Customer" -> "客户";
-            case "ProductModule" -> "产品模块";
-            case "Project" -> "项目";
-            case "Contract" -> "业务合同";
-            case "ContractLine" -> "合同明细";
-            case "ContractBundle" -> "合同组";
-            case "ContractDocument" -> "合同文件";
-            case "ProcurementContract" -> "采购合同";
-            case "DeliveryMilestone" -> "交付节点";
-            case "AcceptanceRecord" -> "验收记录";
-            case "PaymentMilestone" -> "付款节点";
-            case "Invoice" -> "发票/回款";
-            case "ModuleRunSnapshot" -> "模块运行快照";
-            case "ServiceTicket" -> "售后工单";
-            case "ServiceLevelCommitment" -> "服务等级承诺";
-            default -> "";
         };
     }
 }

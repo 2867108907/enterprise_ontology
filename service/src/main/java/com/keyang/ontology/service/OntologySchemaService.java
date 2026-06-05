@@ -171,56 +171,89 @@ public class OntologySchemaService {
 
     private String prefixes() {
         return """
-                PREFIX bm: <http://www.semanticweb.org/business-mock/ontology#>
+                PREFIX bm: <%s>
                 PREFIX owl: <http://www.w3.org/2002/07/owl#>
                 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-                """;
+                """.formatted(namespace);
     }
 
     private String classesQuery() {
         return prefixes() + """
-                SELECT ?name ?label
+                SELECT ?name
+                       (SAMPLE(?rawLabel) AS ?label)
+                       (SAMPLE(?rawComment) AS ?comment)
+                       (SAMPLE(?rawLayer) AS ?layer)
+                       (SAMPLE(?rawStatus) AS ?status)
+                       (SAMPLE(?rawSource) AS ?source)
+                       (GROUP_CONCAT(DISTINCT STR(?rawSynonym); separator="|") AS ?synonyms)
                 WHERE {
                   ?class a owl:Class .
                   FILTER(STRSTARTS(STR(?class), STR(bm:)))
-                  OPTIONAL { ?class rdfs:label ?label . }
+                  FILTER NOT EXISTS { ?class bm:valueSetClass true . }
+                  OPTIONAL { ?class rdfs:label ?rawLabel . }
+                  OPTIONAL { ?class rdfs:comment ?rawComment . }
+                  OPTIONAL { ?class bm:domainLayer ?rawLayer . }
+                  OPTIONAL { ?class bm:domainStatus ?rawStatus . }
+                  OPTIONAL { ?class bm:domainSource ?rawSource . }
+                  OPTIONAL { ?class bm:synonym ?rawSynonym . }
                   BIND(REPLACE(STR(?class), STR(bm:), "") AS ?name)
                 }
+                GROUP BY ?name
                 ORDER BY ?name
                 """;
     }
 
     private String objectPropertiesQuery() {
         return prefixes() + """
-                SELECT ?name ?domain ?range
+                SELECT ?name
+                       (SAMPLE(?rawLabel) AS ?label)
+                       (SAMPLE(?rawDomain) AS ?domain)
+                       (SAMPLE(?rawRange) AS ?range)
+                       (SAMPLE(?rawInverseOf) AS ?inverseOf)
+                       (SAMPLE(?rawDirection) AS ?direction)
+                       (SAMPLE(?rawCardinality) AS ?cardinality)
+                       (SAMPLE(?rawRelationKind) AS ?relationKind)
                 WHERE {
                   ?p a owl:ObjectProperty .
                   FILTER(STRSTARTS(STR(?p), STR(bm:)))
-                  OPTIONAL { ?p rdfs:domain ?domain . }
-                  OPTIONAL { ?p rdfs:range ?range . }
+                  OPTIONAL { ?p rdfs:label ?rawLabel . }
+                  OPTIONAL { ?p rdfs:domain ?rawDomain . }
+                  OPTIONAL { ?p rdfs:range ?rawRange . }
+                  OPTIONAL { ?p owl:inverseOf ?rawInverseOf . }
+                  OPTIONAL { ?p bm:relationshipDirection ?rawDirection . }
+                  OPTIONAL { ?p bm:cardinality ?rawCardinality . }
+                  OPTIONAL { ?p bm:relationKind ?rawRelationKind . }
                   BIND(REPLACE(STR(?p), STR(bm:), "") AS ?name)
                 }
-                ORDER BY ?name ?domain ?range
+                GROUP BY ?name
+                ORDER BY ?name
                 """;
     }
 
     private String datatypePropertiesQuery() {
         return prefixes() + """
-                SELECT ?name ?domain ?range
+                SELECT ?name
+                       (SAMPLE(?rawLabel) AS ?label)
+                       (SAMPLE(?rawDomain) AS ?domain)
+                       (SAMPLE(?rawRange) AS ?range)
+                       (SAMPLE(?rawCardinality) AS ?cardinality)
                 WHERE {
                   ?p a owl:DatatypeProperty .
                   FILTER(STRSTARTS(STR(?p), STR(bm:)))
-                  OPTIONAL { ?p rdfs:domain ?domain . }
-                  OPTIONAL { ?p rdfs:range ?range . }
+                  OPTIONAL { ?p rdfs:label ?rawLabel . }
+                  OPTIONAL { ?p rdfs:domain ?rawDomain . }
+                  OPTIONAL { ?p rdfs:range ?rawRange . }
+                  OPTIONAL { ?p bm:cardinality ?rawCardinality . }
                   BIND(REPLACE(STR(?p), STR(bm:), "") AS ?name)
                 }
-                ORDER BY ?name ?domain ?range
+                GROUP BY ?name
+                ORDER BY ?name
                 """;
     }
 
     private String enumsQuery() {
         return prefixes() + """
-                SELECT ?enumClass ?name ?label
+                SELECT DISTINCT ?enumClass ?name ?label
                 WHERE {
                   ?individual a owl:NamedIndividual ;
                               a ?class .

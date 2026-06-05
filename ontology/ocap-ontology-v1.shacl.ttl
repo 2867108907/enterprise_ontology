@@ -1,0 +1,416 @@
+@prefix bm: <http://www.semanticweb.org/ocap/ontology#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+bm:AbnormalEventShape a sh:NodeShape ;
+    rdfs:label "异常事件"@zh ;
+    sh:property [ rdfs:label "事件时间"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasTimestamp ],
+        [ rdfs:label "异常关联Recipe"@zh ;
+            sh:class bm:Recipe ;
+            sh:maxCount 1 ;
+            sh:path bm:eventUsesRecipe ],
+        [ rdfs:label "异常发生于晶圆"@zh ;
+            sh:class bm:Wafer ;
+            sh:path bm:eventObservedOnWafer ],
+        [ rdfs:label "异常发生于工艺步骤"@zh ;
+            sh:class bm:ProcessStep ;
+            sh:maxCount 1 ;
+            sh:path bm:eventAtProcessStep ],
+        [ rdfs:label "严重度"@zh ;
+            sh:datatype xsd:string ;
+            sh:in ( "Critical" "CRITICAL" "High" "HIGH" "Medium" "MEDIUM" "Low" "LOW" ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasSeverity ],
+        [ rdfs:label "异常触发OCAP计划"@zh ;
+            sh:class bm:OCAPPlan ;
+            sh:path bm:eventTriggersPlan ],
+        [ rdfs:label "异常基于量测结果"@zh ;
+            sh:class bm:MeasurementResult ;
+            sh:path bm:eventBasedOnMeasurement ],
+        [ rdfs:label "异常违反触发规则"@zh ;
+            sh:class bm:OCAPTriggerRule ;
+            sh:minCount 1 ;
+            sh:path bm:eventViolatesRule ],
+        [ rdfs:label "异常关联控制限"@zh ;
+            sh:class bm:ControlLimit ;
+            sh:path bm:eventRelatedToLimit ],
+        [ rdfs:label "异常编码"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasEventCode ],
+        [ rdfs:label "异常发生于批次"@zh ;
+            sh:class bm:Lot ;
+            sh:path bm:eventObservedOnLot ],
+        [ rdfs:label "异常类型"@zh ;
+            sh:datatype xsd:string ;
+            sh:in ( "SPC OOC" "SPC_OOC" "OOS" "Equipment Alarm" "EQUIPMENT_ALARM" "Recipe Mismatch" "RECIPE_MISMATCH" ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasEventType ],
+        [ rdfs:label "违规类型"@zh ;
+            sh:datatype xsd:string ;
+            sh:in ( "Upper Control Limit" "UPPER_CONTROL_LIMIT" "Lower Control Limit" "LOWER_CONTROL_LIMIT" "Western Electric Rule" "WESTERN_ELECTRIC" "Nelson Rule" "NELSON_RULE" "Specification Limit" "SPEC_LIMIT" "Alarm Code" "ALARM_CODE" ) ;
+            sh:maxCount 1 ;
+            sh:path bm:hasViolationType ],
+        [ rdfs:label "异常发生于腔体"@zh ;
+            sh:class bm:Chamber ;
+            sh:path bm:eventObservedOnChamber ],
+        [ rdfs:label "异常发生于设备"@zh ;
+            sh:class bm:Equipment ;
+            sh:path bm:eventObservedOnEquipment ] ;
+    sh:targetClass bm:AbnormalEvent .
+
+bm:ActionExecutionShape a sh:NodeShape ;
+    rdfs:label "动作执行"@zh ;
+    sh:property [ rdfs:label "执行实现动作"@zh ;
+            sh:class bm:OCAPAction ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:executionImplementsAction ],
+        [ rdfs:label "动作状态"@zh ;
+            sh:datatype xsd:string ;
+            sh:in ( "Required" "REQUIRED" "In Progress" "IN_PROGRESS" "Completed" "COMPLETED" "Waived" "WAIVED" "Overdue" "OVERDUE" ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasActionStatus ],
+        [ rdfs:label "动作作用于批次"@zh ;
+            sh:class bm:Lot ;
+            sh:path bm:actionAppliesToLot ],
+        [ rdfs:label "动作作用于设备"@zh ;
+            sh:class bm:Equipment ;
+            sh:path bm:actionAppliesToEquipment ],
+        [ rdfs:label "动作由人员执行"@zh ;
+            sh:class bm:OCAPActor ;
+            sh:maxCount 1 ;
+            sh:path bm:actionPerformedBy ],
+        [ rdfs:label "动作作用于腔体"@zh ;
+            sh:class bm:Chamber ;
+            sh:path bm:actionAppliesToChamber ],
+        [ rdfs:label "截止时间"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:path bm:hasDueAt ] ;
+    sh:targetClass bm:ActionExecution .
+
+bm:ChamberShape a sh:NodeShape ;
+    rdfs:label "腔体"@zh ;
+    sh:targetClass bm:Chamber .
+
+bm:ContainmentActionShape a sh:NodeShape ;
+    rdfs:label "遏制动作"@zh ;
+    sh:targetClass bm:ContainmentAction .
+
+bm:ControlLimitShape a sh:NodeShape ;
+    rdfs:label "控制限"@zh ;
+    sh:property [ rdfs:label "控制下限"@zh ;
+            sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:path bm:hasLowerControlLimit ],
+        [ rdfs:label "目标值"@zh ;
+            sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:path bm:hasTargetValue ],
+        [ rdfs:label "控制上限"@zh ;
+            sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:path bm:hasUpperControlLimit ] ;
+    sh:targetClass bm:ControlLimit .
+
+bm:CorrectiveActionShape a sh:NodeShape ;
+    rdfs:label "纠正措施"@zh ;
+    sh:targetClass bm:CorrectiveAction .
+
+bm:DispositionActionShape a sh:NodeShape ;
+    rdfs:label "处置动作"@zh ;
+    sh:targetClass bm:DispositionAction .
+
+bm:DispositionDecisionShape a sh:NodeShape ;
+    rdfs:label "处置决策"@zh ;
+    sh:property [ rdfs:label "处置代码"@zh ;
+            sh:datatype xsd:string ;
+            sh:in ( "Release" "RELEASE" "Remeasure" "REMEASURE" "Rework" "REWORK" "Scrap" "SCRAP" "Split" "SPLIT" "Continue Hold" "CONTINUE_HOLD" ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasDispositionCode ],
+        [ rdfs:label "处置由证据支撑"@zh ;
+            sh:class bm:EvidenceArtifact ;
+            sh:minCount 1 ;
+            sh:path bm:decisionSupportedByEvidence ],
+        [ rdfs:label "处置适用于批次"@zh ;
+            sh:class bm:Lot ;
+            sh:path bm:decisionAppliesToLot ] ;
+    sh:targetClass bm:DispositionDecision .
+
+bm:EquipmentAlarmEventShape a sh:NodeShape ;
+    rdfs:label "设备报警事件"@zh ;
+    sh:targetClass bm:EquipmentAlarmEvent .
+
+bm:EquipmentHoldActionShape a sh:NodeShape ;
+    rdfs:label "Hold设备动作"@zh ;
+    sh:targetClass bm:EquipmentHoldAction .
+
+bm:EquipmentShape a sh:NodeShape ;
+    rdfs:label "设备"@zh ;
+    sh:property [ rdfs:label "设备号"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasEquipmentIdentifier ] ;
+    sh:targetClass bm:Equipment .
+
+bm:EscalationActionShape a sh:NodeShape ;
+    rdfs:label "升级动作"@zh ;
+    sh:targetClass bm:EscalationAction .
+
+bm:EvidenceArtifactShape a sh:NodeShape ;
+    rdfs:label "证据"@zh ;
+    sh:property [ rdfs:label "证据来源于量测"@zh ;
+            sh:class bm:MeasurementResult ;
+            sh:path bm:evidenceDerivedFromMeasurement ] ;
+    sh:targetClass bm:EvidenceArtifact .
+
+bm:InvestigationActionShape a sh:NodeShape ;
+    rdfs:label "调查动作"@zh ;
+    sh:targetClass bm:InvestigationAction .
+
+bm:LotHoldActionShape a sh:NodeShape ;
+    rdfs:label "Hold批次动作"@zh ;
+    sh:targetClass bm:LotHoldAction .
+
+bm:LotShape a sh:NodeShape ;
+    rdfs:label "批次"@zh ;
+    sh:property [ rdfs:label "批次号"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasLotIdentifier ] ;
+    sh:targetClass bm:Lot .
+
+bm:MeasurementParameterShape a sh:NodeShape ;
+    rdfs:label "量测参数"@zh ;
+    sh:property [ rdfs:label "参数名称"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasParameterName ] ;
+    sh:targetClass bm:MeasurementParameter .
+
+bm:MeasurementResultShape a sh:NodeShape ;
+    rdfs:label "量测结果"@zh ;
+    sh:property [ rdfs:label "实测值"@zh ;
+            sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:path bm:hasMeasuredValue ],
+        [ rdfs:label "单位"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:path bm:hasUnit ],
+        [ rdfs:label "量测对应参数"@zh ;
+            sh:class bm:MeasurementParameter ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:measurementForParameter ],
+        [ rdfs:label "量测对比控制限"@zh ;
+            sh:class bm:ControlLimit ;
+            sh:path bm:measurementComparedWithLimit ] ;
+    sh:targetClass bm:MeasurementResult .
+
+bm:NotificationActionShape a sh:NodeShape ;
+    rdfs:label "通知动作"@zh ;
+    sh:targetClass bm:NotificationAction .
+
+bm:OCAPActionShape a sh:NodeShape ;
+    rdfs:label "OCAP动作"@zh ;
+    sh:property [ rdfs:label "动作类型"@zh ;
+            sh:datatype xsd:string ;
+            sh:in ( "Hold Lot" "HOLD_LOT" "Hold Equipment" "HOLD_EQUIPMENT" "Notify" "NOTIFY" "Remeasure" "REMEASURE" "Investigate" "INVESTIGATE" "Release" "RELEASE" "Rework" "REWORK" "Scrap" "SCRAP" "Escalate" "ESCALATE" ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasActionType ],
+        [ rdfs:label "动作编码"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasActionCode ] ;
+    sh:targetClass bm:OCAPAction .
+
+bm:OCAPActorShape a sh:NodeShape ;
+    rdfs:label "OCAP处理人"@zh ;
+    sh:property [ rdfs:label "人员拥有角色"@zh ;
+            sh:class bm:OCAPRole ;
+            sh:minCount 1 ;
+            sh:path bm:actorHasRole ] ;
+    sh:targetClass bm:OCAPActor .
+
+bm:OCAPCaseShape a sh:NodeShape ;
+    rdfs:label "OCAP案例"@zh ;
+    sh:property [ rdfs:label "Case升级给角色"@zh ;
+            sh:class bm:OCAPRole ;
+            sh:path bm:caseEscalatedTo ],
+        [ rdfs:label "Case拥有动作执行"@zh ;
+            sh:class bm:ActionExecution ;
+            sh:path bm:caseHasActionExecution ],
+        [ rdfs:label "Case拥有预防措施"@zh ;
+            sh:class bm:PreventiveAction ;
+            sh:path bm:caseHasPreventiveAction ],
+        [ rdfs:label "Case执行计划"@zh ;
+            sh:class bm:OCAPPlan ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:caseExecutesPlan ],
+        [ rdfs:label "Case关闭时间"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:path bm:hasClosedAt ],
+        [ rdfs:label "Case拥有处置决策"@zh ;
+            sh:class bm:DispositionDecision ;
+            sh:maxCount 1 ;
+            sh:path bm:caseHasDisposition ],
+        [ rdfs:label "Case要求动作"@zh ;
+            sh:class bm:OCAPAction ;
+            sh:path bm:caseRequiresAction ],
+        [ rdfs:label "Case打开时间"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasOpenedAt ],
+        [ rdfs:label "Case识别根因"@zh ;
+            sh:class bm:RootCause ;
+            sh:path bm:caseIdentifiesRootCause ],
+        [ rdfs:label "Case拥有证据"@zh ;
+            sh:class bm:EvidenceArtifact ;
+            sh:path bm:caseHasEvidence ],
+        [ rdfs:label "Case拥有纠正措施"@zh ;
+            sh:class bm:CorrectiveAction ;
+            sh:path bm:caseHasCorrectiveAction ],
+        [ rdfs:label "Case状态"@zh ;
+            sh:datatype xsd:string ;
+            sh:in ( "Opened" "OPENED" "Contained" "CONTAINED" "Investigating" "INVESTIGATING" "Dispositioned" "DISPOSITIONED" "Closed" "CLOSED" ) ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasCaseStatus ],
+        [ rdfs:label "Case由异常触发"@zh ;
+            sh:class bm:AbnormalEvent ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:caseTriggeredByEvent ] ;
+    sh:targetClass bm:OCAPCase .
+
+bm:OCAPContextEntityShape a sh:NodeShape ;
+    rdfs:label "OCAP上下文对象"@zh ;
+    sh:targetClass bm:OCAPContextEntity .
+
+bm:OCAPEntityShape a sh:NodeShape ;
+    rdfs:label "OCAP领域对象"@zh ;
+    sh:property [ rdfs:label "OCAP对象标识"@zh ;
+            sh:datatype xsd:string ;
+            sh:path bm:hasOcapIdentifier ],
+        [ rdfs:label "说明"@zh ;
+            sh:datatype xsd:string ;
+            sh:path bm:hasComment ] ;
+    sh:targetClass bm:OCAPEntity .
+
+bm:OCAPPlanShape a sh:NodeShape ;
+    rdfs:label "OCAP计划"@zh ;
+    sh:property [ rdfs:label "计划编码"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasPlanCode ],
+        [ rdfs:label "计划要求动作"@zh ;
+            sh:class bm:OCAPAction ;
+            sh:minCount 1 ;
+            sh:path bm:planRequiresAction ] ;
+    sh:targetClass bm:OCAPPlan .
+
+bm:OCAPRoleShape a sh:NodeShape ;
+    rdfs:label "OCAP角色"@zh ;
+    sh:property [ rdfs:label "角色分配给人员"@zh ;
+            sh:class bm:OCAPActor ;
+            sh:path bm:roleAssignedToActor ] ;
+    sh:targetClass bm:OCAPRole .
+
+bm:OCAPTriggerRuleShape a sh:NodeShape ;
+    rdfs:label "OCAP触发规则"@zh ;
+    sh:property [ rdfs:label "规则由计划处理"@zh ;
+            sh:class bm:OCAPPlan ;
+            sh:minCount 1 ;
+            sh:path bm:ruleHandledByPlan ],
+        [ rdfs:label "触发表达式"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasRuleExpression ],
+        [ rdfs:label "触发规则编码"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasRuleCode ] ;
+    sh:targetClass bm:OCAPTriggerRule .
+
+bm:OutOfControlEventShape a sh:NodeShape ;
+    rdfs:label "OOC事件"@zh ;
+    sh:targetClass bm:OutOfControlEvent .
+
+bm:OutOfSpecEventShape a sh:NodeShape ;
+    rdfs:label "OOS事件"@zh ;
+    sh:targetClass bm:OutOfSpecEvent .
+
+bm:PreventiveActionShape a sh:NodeShape ;
+    rdfs:label "预防措施"@zh ;
+    sh:targetClass bm:PreventiveAction .
+
+bm:ProcessStepShape a sh:NodeShape ;
+    rdfs:label "工艺步骤"@zh ;
+    sh:property [ rdfs:label "工艺步骤编码"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasProcessStepCode ] ;
+    sh:targetClass bm:ProcessStep .
+
+bm:RecipeShape a sh:NodeShape ;
+    rdfs:label "Recipe"@zh ;
+    sh:targetClass bm:Recipe .
+
+bm:ReleaseActionShape a sh:NodeShape ;
+    rdfs:label "放行动作"@zh ;
+    sh:targetClass bm:ReleaseAction .
+
+bm:RemeasureActionShape a sh:NodeShape ;
+    rdfs:label "复测动作"@zh ;
+    sh:targetClass bm:RemeasureAction .
+
+bm:ReworkActionShape a sh:NodeShape ;
+    rdfs:label "返工动作"@zh ;
+    sh:targetClass bm:ReworkAction .
+
+bm:RootCauseShape a sh:NodeShape ;
+    rdfs:label "根因"@zh ;
+    sh:property [ rdfs:label "根因代码"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:path bm:hasRootCauseCode ] ;
+    sh:targetClass bm:RootCause .
+
+bm:ScrapActionShape a sh:NodeShape ;
+    rdfs:label "报废动作"@zh ;
+    sh:targetClass bm:ScrapAction .
+
+bm:WaferShape a sh:NodeShape ;
+    rdfs:label "晶圆"@zh ;
+    sh:property [ rdfs:label "晶圆号"@zh ;
+            sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path bm:hasWaferIdentifier ] ;
+    sh:targetClass bm:Wafer .
+

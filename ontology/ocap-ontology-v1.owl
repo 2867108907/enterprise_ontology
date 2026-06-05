@@ -1,0 +1,2021 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:bm="http://www.semanticweb.org/ocap/ontology#"
+   xmlns:owl="http://www.w3.org/2002/07/owl#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#chamberTargetedByActionExecution">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">腔体被动作作用</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Chamber"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actionAppliesToChamber"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#measurementProvidesEvidence">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">量测提供证据</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#EvidenceArtifact"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#evidenceDerivedFromMeasurement"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasActionStatus">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">动作状态</rdfs:label>
+    <rdfs:comment xml:lang="zh">动作执行状态。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <bm:valueSet>action_status</bm:valueSet>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasUpperControlLimit">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">控制上限</rdfs:label>
+    <rdfs:comment xml:lang="zh">控制上限或规格上限。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ControlLimit"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventRelatedToLimit">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常关联控制限</rdfs:label>
+    <rdfs:comment xml:lang="zh">由异常事件关联量测结果、量测结果关联控制限推出。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>inferred-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ControlLimit"/>
+    <owl:propertyChainAxiom rdf:nodeID="N965dfdd537644e23bf10d5d1c5d05701"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#controlLimitRelatedToEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#InvestigationAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">调查动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">分析异常原因所需的检查、复测、设备诊断或工程review动作。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#Recipe">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">Recipe</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件关联的设备recipe或工艺recipe。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#rELEASE">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionCode"/>
+    <rdfs:label xml:lang="zh">Release</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#nELSON_RULE">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ViolationType"/>
+    <rdfs:label xml:lang="zh">Nelson Rule</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventUsesRecipe">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常关联Recipe</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件发生时使用的recipe。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Recipe"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#recipeUsedByEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#recipeUsedByEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">被异常事件关联</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Recipe"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventUsesRecipe"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#DispositionDecision">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">处置决策</rdfs:label>
+    <rdfs:comment xml:lang="zh">case调查后形成的release、rework、scrap、continue hold等处置结论。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="Nd26538231b674c1a845f73925a4ddc38"/>
+    <rdfs:subClassOf rdf:nodeID="N68a64392870346dd84e570583ab542db"/>
+    <rdfs:subClassOf rdf:nodeID="N39b21e0fbdfe4fe1af0b3d1e28540b9c"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#roleAssignedToActor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">角色分配给人员</rdfs:label>
+    <rdfs:comment xml:lang="zh">某责任角色当前分配给哪些处理人。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPRole"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPActor"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actorAssignedRole"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasPlanCode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">计划编码</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP计划编码。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne5c1fd89f7a0493fa6844cf83812d6bf">
+    <rdf:first rdf:resource="http://www.semanticweb.org/ocap/ontology#caseExecutesPlan"/>
+    <rdf:rest rdf:nodeID="N09686e6090fc46eb94c2f9584daccbbf"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N650071c84fde4f559309679b05ac1ada">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasParameterName"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#MeasurementResult">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">量测结果</rdfs:label>
+    <rdfs:comment xml:lang="zh">用于判断是否OOC/OOS或支撑处置结论的实际量测结果。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N36ee0d0d612b48709207a9e5da302695"/>
+    <rdfs:subClassOf rdf:nodeID="Nce3e5fde60d6470ca454d1bbcfcca422"/>
+    <rdfs:subClassOf rdf:nodeID="Nc0684abc5edd4fbe9418b07ccdbe1fa8"/>
+    <rdfs:subClassOf rdf:nodeID="Ncec558faf51845febcbcb3d08d5313d0"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N2ce340e1863a433aa957bddf023a6845">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#caseExecutesPlan"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#planTriggeredByEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">计划被异常触发</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>inferred-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventTriggersPlan"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasRuleCode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">触发规则编码</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP业务触发规则编码。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPTriggerRule"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N596cf5e7f3104080be21d4dd13a2de94">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasWaferIdentifier"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#lotHasDispositionDecision">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">批次拥有处置决策</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Lot"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionDecision"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#decisionAppliesToLot"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actionImplementedByExecution">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">动作由执行实现</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#executionImplementsAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ncddf4a955c294ec3a2079b3aca3a2436">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#executionImplementsAction"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#processStepHasAbnormalEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">工艺步骤发生异常</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ProcessStep"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventAtProcessStep"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#evidenceDerivedFromMeasurement">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">证据来源于量测</rdfs:label>
+    <rdfs:comment xml:lang="zh">证据由量测结果或复测结果生成。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#EvidenceArtifact"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#measurementProvidesEvidence"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasCaseStatus">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">Case状态</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP case当前状态。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <bm:valueSet>case_status</bm:valueSet>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#parameterHasMeasurement">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">参数拥有量测结果</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementParameter"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#measurementForParameter"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasComment">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">说明</rdfs:label>
+    <rdfs:comment xml:lang="zh">领域对象的补充说明或工程注释。</rdfs:comment>
+    <bm:cardinality>many</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OutOfControlEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OOC事件</rdfs:label>
+    <rdfs:comment xml:lang="zh">违反SPC控制限或趋势规则的异常事件。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na89cd49e02664d77932a01219be19f0b">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#eventViolatesRule"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPTriggerRule"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseHasEvidence">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case拥有证据</rdfs:label>
+    <rdfs:comment xml:lang="zh">case收集或引用的证据。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#EvidenceArtifact"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#evidenceBelongsToCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6ce5bf6fb5c841c4992271f707ea7ceb">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasOpenedAt"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0d80cf62472342ab8ec5ed1f41cd423e">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasActionType"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#controlLimitRelatedToEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">控制限关联异常</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>inferred-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ControlLimit"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventRelatedToLimit"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OCAPPlan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OCAP计划</rdfs:label>
+    <rdfs:comment xml:lang="zh">针对一类异常预定义的行动计划，包含必需动作、责任和处置约束。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N526793dc2e1d406383cb8f229788dead"/>
+    <rdfs:subClassOf rdf:nodeID="N8367f40be5d4409b84ae86179b354b11"/>
+    <rdfs:subClassOf rdf:nodeID="N242df91172af46bbb3b40749ac5ff000"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na0c0ae5f1e454f888f07fc0ea6bb3ca8">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasEventType"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#planRequiresAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">计划要求动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP计划中预定义的必需动作。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actionRequiredByPlan"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#decisionAppliesToLot">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">处置适用于批次</rdfs:label>
+    <rdfs:comment xml:lang="zh">处置决策适用的批次。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionDecision"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Lot"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#lotHasDispositionDecision"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ruleViolatedByEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">规则被异常违反</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPTriggerRule"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventViolatesRule"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventObservedOnChamber">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常发生于腔体</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件关联到多腔设备中的具体腔体。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Chamber"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#chamberHasAbnormalEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N66d6644d19784200b1a40894cd6730f0">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasSeverity"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#DispositionCode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">处置代码值域</rdfs:label>
+    <bm:valueSetClass rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:valueSetClass>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nedb353a42f3e4f559f3514ad48196224">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#caseTriggeredByEvent"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseExecutesPlan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case执行计划</rdfs:label>
+    <rdfs:comment xml:lang="zh">由case触发事件和事件触发OCAP计划推出。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>inferred-fact</bm:relationKind>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <owl:propertyChainAxiom rdf:nodeID="N81a7200191b2446ca163be3540d24f43"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#planExecutedByCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#AbnormalEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">异常事件</rdfs:label>
+    <rdfs:comment xml:lang="zh">由量测、SPC、设备报警或recipe校验产生的OCAP候选事件。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="Nfa13b638fa7f4c5999cf7a8e3e30b858"/>
+    <rdfs:subClassOf rdf:nodeID="Ne9a5d96eca2641dc8ca6aa3fd9922771"/>
+    <rdfs:subClassOf rdf:nodeID="Na89cd49e02664d77932a01219be19f0b"/>
+    <rdfs:subClassOf rdf:nodeID="N9457aa550e034ab3ac44a9cde0f66758"/>
+    <rdfs:subClassOf rdf:nodeID="Nb1a283f30de445e1afbacfc0d49fab48"/>
+    <rdfs:subClassOf rdf:nodeID="N98c90c83b17e4fac97b0a0b43c92d739"/>
+    <rdfs:subClassOf rdf:nodeID="Nb16643386cb64e129752430d1d51907c"/>
+    <rdfs:subClassOf rdf:nodeID="Na0c0ae5f1e454f888f07fc0ea6bb3ca8"/>
+    <rdfs:subClassOf rdf:nodeID="N7a47d5b0ac024b75b94bb79016806935"/>
+    <rdfs:subClassOf rdf:nodeID="N66d6644d19784200b1a40894cd6730f0"/>
+    <rdfs:subClassOf rdf:nodeID="N2bb2c9f2245548a1b7660e255ed8b1b7"/>
+    <rdfs:subClassOf rdf:nodeID="N6d2f7b22267146fdb93dcd5c2bbcb1ed"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#chamberHasAbnormalEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">腔体发生异常</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Chamber"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventObservedOnChamber"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasOcapIdentifier">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">OCAP对象标识</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP领域对象的稳定业务标识。</rdfs:comment>
+    <bm:cardinality>many</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc1cca043168449e5bdf181fedb03eb5b">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasRootCauseCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hOLD_EQUIPMENT">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdfs:label xml:lang="zh">Hold Equipment</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#executionImplementsAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">执行实现动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">动作执行记录对应的标准动作定义。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actionImplementedByExecution"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#evidenceBelongsToCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">证据属于Case</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#EvidenceArtifact"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseHasEvidence"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actorHasRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">人员拥有角色</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP处理人承担的流程角色。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPActor"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPRole"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#roleHeldByActor"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actionAppliesToChamber">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">动作作用于腔体</rdfs:label>
+    <rdfs:comment xml:lang="zh">动作执行所作用的腔体。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Chamber"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#chamberTargetedByActionExecution"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ActionExecution">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">动作执行</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP case中某个标准动作的实际执行记录，包含状态、责任人、目标对象和时间。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N7c62ac8396424b7fa5cc9e41e87937db"/>
+    <rdfs:subClassOf rdf:nodeID="Ncddf4a955c294ec3a2079b3aca3a2436"/>
+    <rdfs:subClassOf rdf:nodeID="Ncbd029b6fa3c40b288acc588a63ae1a2"/>
+    <rdfs:subClassOf rdf:nodeID="N664ac60cbd8043e2bd4c628db2aa32d8"/>
+    <rdfs:subClassOf rdf:nodeID="N56968e3431704d8ea8b69dbdca395f13"/>
+    <rdfs:subClassOf rdf:nodeID="N072258239e8842628057a59e05135847"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OCAPAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OCAP动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP计划要求执行的标准动作定义。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N8428e5cd7a884328b8f90ec4586cdb23"/>
+    <rdfs:subClassOf rdf:nodeID="Na52c5f98620b49abb36acd5dcb8a4ba2"/>
+    <rdfs:subClassOf rdf:nodeID="N5173694bb4a546af8c3f2ca4151fd297"/>
+    <rdfs:subClassOf rdf:nodeID="N0d80cf62472342ab8ec5ed1f41cd423e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N56968e3431704d8ea8b69dbdca395f13">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasActionStatus"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#Wafer">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">晶圆</rdfs:label>
+    <rdfs:comment xml:lang="zh">批次中的单片晶圆，用于记录局部量测或缺陷异常。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+    <rdfs:subClassOf rdf:nodeID="Nd93e28eaf90846718fd63b1594674f8f"/>
+    <rdfs:subClassOf rdf:nodeID="N596cf5e7f3104080be21d4dd13a2de94"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventTriggersPlan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常触发OCAP计划</rdfs:label>
+    <rdfs:comment xml:lang="zh">由异常违反触发规则、触发规则对应OCAP计划推出。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>inferred-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <owl:propertyChainAxiom rdf:nodeID="N4a697160ce3946d98bd5fdd47c5c85d3"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#planTriggeredByEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actionRequiredByCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">动作被Case要求</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>inferred-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseRequiresAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#Lot">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">批次</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP处置中被hold、放行、返工、报废或继续隔离的生产批次。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N203da56c299144708fb685b81eae0521"/>
+    <rdfs:subClassOf rdf:nodeID="N400ecadce0bc49758080e0e8a5ac8221"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Necdac9e14f78404a8a99bbfd0c43f172">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasProcessStepCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasEquipmentIdentifier">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">设备号</rdfs:label>
+    <rdfs:comment xml:lang="zh">设备业务编码。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Equipment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasEventCode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">异常编码</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件业务编码。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseHasPreventiveAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case拥有预防措施</rdfs:label>
+    <rdfs:comment xml:lang="zh">case中定义或执行的预防措施。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#PreventiveAction"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#preventiveActionBelongsToCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#iN_PROGRESS">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionStatus"/>
+    <rdfs:label xml:lang="zh">In Progress</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseHasCorrectiveAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case拥有纠正措施</rdfs:label>
+    <rdfs:comment xml:lang="zh">case中定义或执行的纠正措施。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#CorrectiveAction"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#correctiveActionBelongsToCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actorPerformedAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">人员执行动作</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPActor"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actionPerformedBy"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9657b5ad244e4257afdf3ba147b56eef">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasCaseStatus"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ViolationType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">违规类型值域</rdfs:label>
+    <bm:valueSetClass rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:valueSetClass>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#equipmentHasAbnormalEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">设备发生异常</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Equipment"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventObservedOnEquipment"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasRuleExpression">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">触发表达式</rdfs:label>
+    <rdfs:comment xml:lang="zh">业务可读的触发条件表达式。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPTriggerRule"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OutOfSpecEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OOS事件</rdfs:label>
+    <rdfs:comment xml:lang="zh">违反产品规格上下限的异常事件。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#EquipmentHoldAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">Hold设备动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">对异常设备或腔体执行hold、停机或限制生产的动作定义。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#ContainmentAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#cONTAINED">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#CaseStatus"/>
+    <rdfs:label xml:lang="zh">Contained</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OCAPCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OCAP案例</rdfs:label>
+    <rdfs:comment xml:lang="zh">某次异常触发后形成的可跟踪处置实例。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N3d35a6eeb1fa42929337f130e754e186"/>
+    <rdfs:subClassOf rdf:nodeID="Nedb353a42f3e4f559f3514ad48196224"/>
+    <rdfs:subClassOf rdf:nodeID="N2d7e081b6a574ab7b4789a8e112910bc"/>
+    <rdfs:subClassOf rdf:nodeID="N2ce340e1863a433aa957bddf023a6845"/>
+    <rdfs:subClassOf rdf:nodeID="Ne0bbdf643e9c4fd9a807912cc1e33a29"/>
+    <rdfs:subClassOf rdf:nodeID="N8ce5057dba56465c984907e0e6cd245e"/>
+    <rdfs:subClassOf rdf:nodeID="N6ce5bf6fb5c841c4992271f707ea7ceb"/>
+    <rdfs:subClassOf rdf:nodeID="N3e62a1a80f9844648baf4cf848039279"/>
+    <rdfs:subClassOf rdf:nodeID="N9657b5ad244e4257afdf3ba147b56eef"/>
+    <rdfs:subClassOf rdf:nodeID="Nda678ae3772f4c86a8d607a4cce57ed3"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ReworkAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">返工动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">对异常批次执行返工处置。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#oPENED">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#CaseStatus"/>
+    <rdfs:label xml:lang="zh">Opened</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6d2f7b22267146fdb93dcd5c2bbcb1ed">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasViolationType"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasSeverity">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">严重度</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件严重度。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <bm:valueSet>severity</bm:valueSet>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventOpenedCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常打开Case</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseTriggeredByEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasDispositionCode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">处置代码</rdfs:label>
+    <rdfs:comment xml:lang="zh">release、remeasure、rework、scrap、split或continue hold等处置代码。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <bm:valueSet>disposition_code</bm:valueSet>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionDecision"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventObservedOnEquipment">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常发生于设备</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件关联到生产、量测或报警设备。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Equipment"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#equipmentHasAbnormalEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasMeasuredValue">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">实测值</rdfs:label>
+    <rdfs:comment xml:lang="zh">量测实际数值。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasOpenedAt">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">Case打开时间</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP case打开时间。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N400ecadce0bc49758080e0e8a5ac8221">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasLotIdentifier"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasTargetValue">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">目标值</rdfs:label>
+    <rdfs:comment xml:lang="zh">参数目标值。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ControlLimit"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actionPerformedBy">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">动作由人员执行</rdfs:label>
+    <rdfs:comment xml:lang="zh">实际执行OCAP动作的人员或班组。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPActor"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actorPerformedAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#rootCauseIdentifiedByCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">根因由Case识别</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#RootCause"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseIdentifiesRootCause"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#LotHoldAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">Hold批次动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">对受影响批次执行hold或隔离的动作定义。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#ContainmentAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actionRequiredByPlan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">动作被计划要求</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#planRequiresAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actionAppliesToLot">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">动作作用于批次</rdfs:label>
+    <rdfs:comment xml:lang="zh">动作执行所作用的批次。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Lot"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#lotTargetedByActionExecution"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nab61ad1156c841e4810401d0e818ca16">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasLowerControlLimit"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ScrapAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">报废动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">对不可接受风险的晶圆或批次执行报废处置。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8ce5057dba56465c984907e0e6cd245e">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasOpenedAt"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasEventType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">异常类型</rdfs:label>
+    <rdfs:comment xml:lang="zh">OOC、OOS、设备报警或recipe不匹配等异常类型。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <bm:valueSet>event_type</bm:valueSet>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#measurementForParameter">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">量测对应参数</rdfs:label>
+    <rdfs:comment xml:lang="zh">量测结果对应的量测参数。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementParameter"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#parameterHasMeasurement"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#cRITICAL">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#Severity"/>
+    <rdfs:label xml:lang="zh">Critical</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actorAssignedRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">人员被分配角色</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPActor"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPRole"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#roleAssignedToActor"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#measurementSupportsEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">支撑异常事件</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventBasedOnMeasurement"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N22f3d9b345574f15bf477a95a32875f1">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasRuleCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#Equipment">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">设备</rdfs:label>
+    <rdfs:comment xml:lang="zh">发生异常或需要hold、检查、维修的生产或量测设备。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N68bf1b02b9aa4bc8b3ec1a3382b36f22"/>
+    <rdfs:subClassOf rdf:nodeID="Nfd7cf8a4f0be429f8b468c82e2fd7d3b"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#lotHasAbnormalEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">批次发生异常</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Lot"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventObservedOnLot"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#planHandlesRule">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">计划处理规则</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPTriggerRule"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#ruleHandledByPlan"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#roleReceivesEscalatedCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">角色收到升级Case</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPRole"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseEscalatedTo"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ContainmentAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">遏制动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">阻止异常继续扩散的动作，例如hold lot或hold equipment。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6c162467117c49579e802f4b4b2efe93">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasRuleExpression"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#DispositionAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">处置动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">放行、复测、返工、报废、拆批或继续hold等处置类动作定义。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#Chamber">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">腔体</rdfs:label>
+    <rdfs:comment xml:lang="zh">多腔设备中与异常事件直接相关的处理腔体。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#oVERDUE">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionStatus"/>
+    <rdfs:label xml:lang="zh">Overdue</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#RootCause">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">根因</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP调查识别出的设备、制程、量测、材料或人为原因。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="Nc1cca043168449e5bdf181fedb03eb5b"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#roleHeldByActor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">角色由人员拥有</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPRole"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPActor"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actorHasRole"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N7c62ac8396424b7fa5cc9e41e87937db">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#executionImplementsAction"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#sPC_OOC">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#EventType"/>
+    <rdfs:label xml:lang="zh">SPC OOC</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasActionType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">动作类型</rdfs:label>
+    <rdfs:comment xml:lang="zh">hold、notify、remeasure、release、rework、scrap或escalate等动作类型。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <bm:valueSet>action_type</bm:valueSet>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OCAPEntity">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OCAP领域对象</rdfs:label>
+    <rdfs:comment xml:lang="zh">晶圆厂MES中参与OCAP异常处置闭环的领域对象根类。</rdfs:comment>
+    <bm:domainLayer>upper</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <bm:isAbstractConcept rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:isAbstractConcept>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5173694bb4a546af8c3f2ca4151fd297">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasActionType"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#EscalationAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">升级动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">在严重度高或超时未处理时升级到更高责任角色的动作。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventObservedOnWafer">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常发生于晶圆</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件关联到具体晶圆。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Wafer"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#waferHasAbnormalEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#sCRAP">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionCode"/>
+    <rdfs:label xml:lang="zh">Scrap</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N68bf1b02b9aa4bc8b3ec1a3382b36f22">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasEquipmentIdentifier"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N4a697160ce3946d98bd5fdd47c5c85d3">
+    <rdf:first rdf:resource="http://www.semanticweb.org/ocap/ontology#eventViolatesRule"/>
+    <rdf:rest rdf:nodeID="Nb99193bdfef748b39135fc7573f79b2f"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasDueAt">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">截止时间</rdfs:label>
+    <rdfs:comment xml:lang="zh">动作执行截止时间。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventAtProcessStep">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常发生于工艺步骤</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件发生的制程步骤或站点。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ProcessStep"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#processStepHasAbnormalEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actionAppliesToEquipment">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">动作作用于设备</rdfs:label>
+    <rdfs:comment xml:lang="zh">动作执行所作用的设备。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Equipment"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#equipmentTargetedByActionExecution"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventBasedOnMeasurement">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常基于量测结果</rdfs:label>
+    <rdfs:comment xml:lang="zh">触发异常判断的量测结果。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#measurementSupportsEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N09686e6090fc46eb94c2f9584daccbbf">
+    <rdf:first rdf:resource="http://www.semanticweb.org/ocap/ontology#planRequiresAction"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb99193bdfef748b39135fc7573f79b2f">
+    <rdf:first rdf:resource="http://www.semanticweb.org/ocap/ontology#ruleHandledByPlan"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne1110554d23140ecb907212b28509123">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasProcessStepCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#evidenceSupportsDecision">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">证据支撑处置</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#EvidenceArtifact"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionDecision"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#decisionSupportedByEvidence"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc0684abc5edd4fbe9418b07ccdbe1fa8">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasMeasuredValue"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseHasDisposition">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case拥有处置决策</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP case最终或当前处置结论。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionDecision"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#dispositionBelongsToCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseIdentifiesRootCause">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case识别根因</rdfs:label>
+    <rdfs:comment xml:lang="zh">case调查得到的根因。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#RootCause"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#rootCauseIdentifiedByCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseTriggeredByEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case由异常触发</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP case的直接触发事件。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventOpenedCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#NotificationAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">通知动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">向制程、设备、生产或质量角色发送通知的动作。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#RemeasureAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">复测动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">对异常晶圆、批次或量测结果执行复测确认。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#InvestigationAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#decisionSupportedByEvidence">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">处置由证据支撑</rdfs:label>
+    <rdfs:comment xml:lang="zh">支撑处置结论的证据。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionDecision"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#EvidenceArtifact"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#evidenceSupportsDecision"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eQUIPMENT_ALARM">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#EventType"/>
+    <rdfs:label xml:lang="zh">Equipment Alarm</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ruleHandledByPlan">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">规则由计划处理</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP触发规则对应的标准行动计划。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPTriggerRule"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#planHandlesRule"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#cLOSED">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#CaseStatus"/>
+    <rdfs:label xml:lang="zh">Closed</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#cONTINUE_HOLD">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionCode"/>
+    <rdfs:label xml:lang="zh">Continue Hold</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#lOW">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#Severity"/>
+    <rdfs:label xml:lang="zh">Low</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#CorrectiveAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">纠正措施</rdfs:label>
+    <rdfs:comment xml:lang="zh">针对已发生异常采取的纠正措施。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#wAIVED">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionStatus"/>
+    <rdfs:label xml:lang="zh">Waived</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne0bbdf643e9c4fd9a807912cc1e33a29">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#caseHasDisposition"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionDecision"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasTimestamp">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">事件时间</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件发生或被检测到的时间。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd26538231b674c1a845f73925a4ddc38">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#decisionSupportedByEvidence"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#EvidenceArtifact"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N7a47d5b0ac024b75b94bb79016806935">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasEventType"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#iNVESTIGATING">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#CaseStatus"/>
+    <rdfs:label xml:lang="zh">Investigating</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+    <rdfs:label xml:lang="zh">晶圆厂MES OCAP本体</rdfs:label>
+    <rdfs:comment xml:lang="zh">纯OCAP领域本体，覆盖异常事件、触发规则、OCAP计划、case、动作执行、处置、证据和责任角色；不包含数据源、Mapping、RDF作业或LLM日志等平台配置对象。</rdfs:comment>
+    <owl:versionInfo>ocap-ontology-mvp-v1</owl:versionInfo>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8428e5cd7a884328b8f90ec4586cdb23">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasActionCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#sPLIT">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionCode"/>
+    <rdfs:label xml:lang="zh">Split</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N90801f21c3704ef397fdcab8f65b4e11">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasUpperControlLimit"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N36ee0d0d612b48709207a9e5da302695">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#measurementForParameter"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementParameter"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ActionStatus">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">动作状态值域</rdfs:label>
+    <bm:valueSetClass rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:valueSetClass>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#rEQUIRED">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionStatus"/>
+    <rdfs:label xml:lang="zh">Required</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OCAP上下文对象</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常发生时需要引用的制造上下文对象，只覆盖OCAP必要范围。</rdfs:comment>
+    <bm:domainLayer>upper</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <bm:isAbstractConcept rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:isAbstractConcept>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseRequiresAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case要求动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">由case执行计划和计划要求动作推出当前case必须执行的动作。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>inferred-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <owl:propertyChainAxiom rdf:nodeID="Ne5c1fd89f7a0493fa6844cf83812d6bf"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actionRequiredByCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6016f12c040c4e0cb5aca4fd792cee68">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasTargetValue"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#rECIPE_MISMATCH">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#EventType"/>
+    <rdfs:label xml:lang="zh">Recipe Mismatch</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseEscalatedTo">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case升级给角色</rdfs:label>
+    <rdfs:comment xml:lang="zh">高严重度或超时case升级到的责任角色。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPRole"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#roleReceivesEscalatedCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#relationshipDirection">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N34d2ecc1b72b437bad5c25007fd5f797">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#actorHasRole"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPRole"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasUnit">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">单位</rdfs:label>
+    <rdfs:comment xml:lang="zh">量测值单位。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3e62a1a80f9844648baf4cf848039279">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasClosedAt"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#planExecutedByCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">计划被Case执行</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>inferred-fact</bm:relationKind>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseExecutesPlan"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#uPPER_CONTROL_LIMIT">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ViolationType"/>
+    <rdfs:label xml:lang="zh">Upper Control Limit</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N526793dc2e1d406383cb8f229788dead">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#planRequiresAction"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N68a64392870346dd84e570583ab542db">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasDispositionCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#measurementComparedWithLimit">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">量测对比控制限</rdfs:label>
+    <rdfs:comment xml:lang="zh">量测结果用于对比的控制限或规格限。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ControlLimit"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#controlLimitComparedByMeasurement"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#preventiveActionBelongsToCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">预防措施属于Case</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#PreventiveAction"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseHasPreventiveAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#MeasurementParameter">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">量测参数</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP触发判断所使用的膜厚、overlay、CD、缺陷数等参数。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N841f211c9fdf4006b55ff3f7bf9c2f3d"/>
+    <rdfs:subClassOf rdf:nodeID="N650071c84fde4f559309679b05ac1ada"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OCAPTriggerRule">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OCAP触发规则</rdfs:label>
+    <rdfs:comment xml:lang="zh">业务上的异常触发规则，例如超控制限、趋势规则违规或设备报警规则；不是语义平台推理规则。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="Neb3f6a535abe4975b4923023a61265c1"/>
+    <rdfs:subClassOf rdf:nodeID="N22f3d9b345574f15bf477a95a32875f1"/>
+    <rdfs:subClassOf rdf:nodeID="N3379293e58704ac7b454ba679bf0bb87"/>
+    <rdfs:subClassOf rdf:nodeID="N1948a68d51884f149472628d309273cc"/>
+    <rdfs:subClassOf rdf:nodeID="N6c162467117c49579e802f4b4b2efe93"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nfa13b638fa7f4c5999cf7a8e3e30b858">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#eventAtProcessStep"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#ProcessStep"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb16643386cb64e129752430d1d51907c">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasEventCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#dispositionBelongsToCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">处置属于Case</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionDecision"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseHasDisposition"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#controlLimitComparedByMeasurement">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">被量测结果对比</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ControlLimit"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementResult"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#measurementComparedWithLimit"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#waferHasAbnormalEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">晶圆发生异常</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Wafer"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#eventObservedOnWafer"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ProcessStep">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">工艺步骤</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常发生或处置动作适用的制程站点或步骤。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+    <rdfs:subClassOf rdf:nodeID="Necdac9e14f78404a8a99bbfd0c43f172"/>
+    <rdfs:subClassOf rdf:nodeID="Ne1110554d23140ecb907212b28509123"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#equipmentTargetedByActionExecution">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">设备被动作作用</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Equipment"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actionAppliesToEquipment"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OCAPActor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OCAP处理人</rdfs:label>
+    <rdfs:comment xml:lang="zh">执行或审批OCAP动作的具体人员或班组。</rdfs:comment>
+    <bm:domainLayer>actor</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N34d2ecc1b72b437bad5c25007fd5f797"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ControlLimit">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">控制限</rdfs:label>
+    <rdfs:comment xml:lang="zh">量测参数对应的控制上限、控制下限或规格限。</rdfs:comment>
+    <bm:domainLayer>execution-object</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPContextEntity"/>
+    <rdfs:subClassOf rdf:nodeID="N6016f12c040c4e0cb5aca4fd792cee68"/>
+    <rdfs:subClassOf rdf:nodeID="N90801f21c3704ef397fdcab8f65b4e11"/>
+    <rdfs:subClassOf rdf:nodeID="Nab61ad1156c841e4810401d0e818ca16"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasLotIdentifier">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">批次号</rdfs:label>
+    <rdfs:comment xml:lang="zh">MES中的生产批次号。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Lot"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#CaseStatus">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">Case状态值域</rdfs:label>
+    <bm:valueSetClass rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:valueSetClass>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N072258239e8842628057a59e05135847">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasActionStatus"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#wESTERN_ELECTRIC">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ViolationType"/>
+    <rdfs:label xml:lang="zh">Western Electric Rule</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hIGH">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#Severity"/>
+    <rdfs:label xml:lang="zh">High</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#mEDIUM">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#Severity"/>
+    <rdfs:label xml:lang="zh">Medium</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ReleaseAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">放行动作</rdfs:label>
+    <rdfs:comment xml:lang="zh">在证据支持风险可接受后释放批次或设备。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na52c5f98620b49abb36acd5dcb8a4ba2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasActionCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N39b21e0fbdfe4fe1af0b3d1e28540b9c">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasDispositionCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Neb3f6a535abe4975b4923023a61265c1">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#ruleHandledByPlan"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#cOMPLETED">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionStatus"/>
+    <rdfs:label xml:lang="zh">Completed</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#correctiveActionBelongsToCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">纠正措施属于Case</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#CorrectiveAction"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseHasCorrectiveAction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#EventType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">异常类型值域</rdfs:label>
+    <bm:valueSetClass rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:valueSetClass>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#EquipmentAlarmEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">设备报警事件</rdfs:label>
+    <rdfs:comment xml:lang="zh">由设备报警、腔体故障或设备状态异常产生的OCAP事件。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nfd7cf8a4f0be429f8b468c82e2fd7d3b">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasEquipmentIdentifier"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasLowerControlLimit">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">控制下限</rdfs:label>
+    <rdfs:comment xml:lang="zh">控制下限或规格下限。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ControlLimit"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N2d7e081b6a574ab7b4789a8e112910bc">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#caseExecutesPlan"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPPlan"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasProcessStepCode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">工艺步骤编码</rdfs:label>
+    <rdfs:comment xml:lang="zh">制程步骤或站点编码。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ProcessStep"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#PreventiveAction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">预防措施</rdfs:label>
+    <rdfs:comment xml:lang="zh">防止类似异常再次发生的预防措施。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3379293e58704ac7b454ba679bf0bb87">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasRuleCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasActionCode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">动作编码</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP动作编码。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPAction"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#lOWER_CONTROL_LIMIT">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ViolationType"/>
+    <rdfs:label xml:lang="zh">Lower Control Limit</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#OCAPRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">OCAP角色</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP流程中的责任角色，例如制程工程师、设备工程师、生产主管、质量工程师。</rdfs:comment>
+    <bm:domainLayer>actor</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N203da56c299144708fb685b81eae0521">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasLotIdentifier"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#cardinality">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ncec558faf51845febcbcb3d08d5313d0">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasUnit"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N242df91172af46bbb3b40749ac5ff000">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasPlanCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasRootCauseCode">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">根因代码</rdfs:label>
+    <rdfs:comment xml:lang="zh">根因分类编码。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#RootCause"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#ActionType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">动作类型值域</rdfs:label>
+    <bm:valueSetClass rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:valueSetClass>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eSCALATE">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdfs:label xml:lang="zh">Escalate</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventViolatesRule">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常违反触发规则</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件满足某条OCAP触发规则。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>one-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPTriggerRule"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#ruleViolatedByEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nce3e5fde60d6470ca454d1bbcfcca422">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#measurementForParameter"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementParameter"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#caseHasActionExecution">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">Case拥有动作执行</rdfs:label>
+    <rdfs:comment xml:lang="zh">case中具体动作的执行记录。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actionExecutionBelongsToCase"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#Severity">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">严重度值域</rdfs:label>
+    <bm:valueSetClass rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</bm:valueSetClass>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nd93e28eaf90846718fd63b1594674f8f">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasWaferIdentifier"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N9457aa550e034ab3ac44a9cde0f66758">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasTimestamp"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#dISPOSITIONED">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#CaseStatus"/>
+    <rdfs:label xml:lang="zh">Dispositioned</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N2bb2c9f2245548a1b7660e255ed8b1b7">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasSeverity"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#eventObservedOnLot">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">异常发生于批次</rdfs:label>
+    <rdfs:comment xml:lang="zh">异常事件关联到受影响或被观察到的生产批次。</rdfs:comment>
+    <bm:relationshipDirection>subject-to-object</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#Lot"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#lotHasAbnormalEvent"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N81a7200191b2446ca163be3540d24f43">
+    <rdf:first rdf:resource="http://www.semanticweb.org/ocap/ontology#caseTriggeredByEvent"/>
+    <rdf:rest rdf:nodeID="N0c932757451d442592a61d2a2bf9d63e"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasViolationType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">违规类型</rdfs:label>
+    <rdfs:comment xml:lang="zh">超UCL、低于LCL、趋势规则、规格限或报警码等违规类型。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <bm:valueSet>violation_type</bm:valueSet>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#rEMEASURE">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionCode"/>
+    <rdfs:label xml:lang="zh">Remeasure</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#rEWORK">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#DispositionCode"/>
+    <rdfs:label xml:lang="zh">Rework</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#nOTIFY">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdfs:label xml:lang="zh">Notify</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#actionExecutionBelongsToCase">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">动作执行属于Case</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#caseHasActionExecution"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb1a283f30de445e1afbacfc0d49fab48">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasTimestamp"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nbcc449c9870244c7ab6421fdd2a12544">
+    <rdf:first rdf:resource="http://www.semanticweb.org/ocap/ontology#measurementComparedWithLimit"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N841f211c9fdf4006b55ff3f7bf9c2f3d">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasParameterName"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne9a5d96eca2641dc8ca6aa3fd9922771">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#eventUsesRecipe"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#Recipe"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#EvidenceArtifact">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="zh">证据</rdfs:label>
+    <rdfs:comment xml:lang="zh">支撑OCAP触发、动作完成或处置结论的量测、报警、工程记录或审查附件。</rdfs:comment>
+    <bm:domainLayer>capability</bm:domainLayer>
+    <bm:domainStatus>draft</bm:domainStatus>
+    <bm:domainSource>docs/ocap-ontology-modification-plan.md</bm:domainSource>
+    <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPEntity"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasClosedAt">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">Case关闭时间</rdfs:label>
+    <rdfs:comment xml:lang="zh">OCAP case关闭时间。</rdfs:comment>
+    <bm:cardinality>zero-or-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPCase"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N664ac60cbd8043e2bd4c628db2aa32d8">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasDueAt"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#oOS">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#EventType"/>
+    <rdfs:label xml:lang="zh">OOS</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#aLARM_CODE">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ViolationType"/>
+    <rdfs:label xml:lang="zh">Alarm Code</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#sPEC_LIMIT">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ViolationType"/>
+    <rdfs:label xml:lang="zh">Specification Limit</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hOLD_LOT">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdfs:label xml:lang="zh">Hold Lot</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#lotTargetedByActionExecution">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="zh">批次被动作作用</rdfs:label>
+    <bm:relationshipDirection>object-to-subject</bm:relationshipDirection>
+    <bm:relationKind>explicit-fact</bm:relationKind>
+    <bm:cardinality>zero-or-more</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Lot"/>
+    <rdfs:range rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionExecution"/>
+    <owl:inverseOf rdf:resource="http://www.semanticweb.org/ocap/ontology#actionAppliesToLot"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N1948a68d51884f149472628d309273cc">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasRuleExpression"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#valueSetClass">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#domainLayer">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8367f40be5d4409b84ae86179b354b11">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasPlanCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N98c90c83b17e4fac97b0a0b43c92d739">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasEventCode"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3d35a6eeb1fa42929337f130e754e186">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#caseTriggeredByEvent"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#AbnormalEvent"/>
+    <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasWaferIdentifier">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">晶圆号</rdfs:label>
+    <rdfs:comment xml:lang="zh">批次内晶圆标识。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#Wafer"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ncbd029b6fa3c40b288acc588a63ae1a2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#actionPerformedBy"/>
+    <owl:onClass rdf:resource="http://www.semanticweb.org/ocap/ontology#OCAPActor"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#hasParameterName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="zh">参数名称</rdfs:label>
+    <rdfs:comment xml:lang="zh">量测参数名称。</rdfs:comment>
+    <bm:cardinality>exactly-one</bm:cardinality>
+    <rdfs:domain rdf:resource="http://www.semanticweb.org/ocap/ontology#MeasurementParameter"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nda678ae3772f4c86a8d607a4cce57ed3">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://www.semanticweb.org/ocap/ontology#hasCaseStatus"/>
+    <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0c932757451d442592a61d2a2bf9d63e">
+    <rdf:first rdf:resource="http://www.semanticweb.org/ocap/ontology#eventTriggersPlan"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#isAbstractConcept">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#iNVESTIGATE">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
+    <rdf:type rdf:resource="http://www.semanticweb.org/ocap/ontology#ActionType"/>
+    <rdfs:label xml:lang="zh">Investigate</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#relationKind">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#domainStatus">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N965dfdd537644e23bf10d5d1c5d05701">
+    <rdf:first rdf:resource="http://www.semanticweb.org/ocap/ontology#eventBasedOnMeasurement"/>
+    <rdf:rest rdf:nodeID="Nbcc449c9870244c7ab6421fdd2a12544"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#domainSource">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.semanticweb.org/ocap/ontology#synonym">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+</rdf:RDF>

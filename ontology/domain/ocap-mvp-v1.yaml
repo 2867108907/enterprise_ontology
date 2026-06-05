@@ -1,0 +1,1031 @@
+version: ocap-ontology-mvp-v1
+id: wafer-ocap-ontology
+label: 晶圆厂MES OCAP本体
+description: 纯OCAP领域本体，覆盖异常事件、触发规则、OCAP计划、case、动作执行、处置、证据和责任角色；不包含数据源、Mapping、RDF作业或LLM日志等平台配置对象。
+namespace: http://www.semanticweb.org/ocap/ontology#
+status: draft
+source: docs/ocap-ontology-modification-plan.md
+defaultLanguage: zh
+qualityGate:
+  requireLabels: true
+  requireDefinitions: true
+  requirePropertyDirection: true
+  requirePropertyCardinality: true
+competencyQuestions:
+  - id: CQ-OCAP-TRIGGER
+    question: FOC20260300154为什么触发MEAS_RECIPE_WHOLE_LOT_GOF的OCAP计划？
+    intent: 验证异常事件通过OCAP触发规则关联到OCAP计划，并能展示量测值、控制限和触发关系。
+    requiredClasses:
+      - AbnormalEvent
+      - OutOfControlEvent
+      - OCAPTriggerRule
+      - OCAPPlan
+      - MeasurementResult
+      - ControlLimit
+    requiredObjectProperties:
+      - eventBasedOnMeasurement
+      - measurementComparedWithLimit
+      - eventViolatesRule
+      - ruleHandledByPlan
+      - eventTriggersPlan
+    requiredDatatypeProperties:
+      - hasEventCode
+      - hasSeverity
+      - hasMeasuredValue
+      - hasUpperControlLimit
+    evidenceTriples:
+      - subject: AbnormalEventEVTFOC20260300154
+        predicate: eventViolatesRule
+        object: OCAPTriggerRuleRMEASRECIPEWHOLELOTGOF
+      - subject: OCAPTriggerRuleRMEASRECIPEWHOLELOTGOF
+        predicate: ruleHandledByPlan
+        object: OCAPPlanPLANMEASRECIPEWHOLELOTGOF
+      - subject: AbnormalEventEVTFOC20260300154
+        predicate: eventTriggersPlan
+        object: OCAPPlanPLANMEASRECIPEWHOLELOTGOF
+    sampleSparql: |
+      PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>
+      SELECT DISTINCT ?event ?rule ?plan ?measurement ?limit
+      WHERE {
+        ?event a ocap:AbnormalEvent ;
+          ocap:eventBasedOnMeasurement ?measurement ;
+          ocap:eventRelatedToLimit ?limit ;
+          ocap:eventViolatesRule ?rule ;
+          ocap:eventTriggersPlan ?plan .
+        ?rule ocap:ruleHandledByPlan ?plan .
+        FILTER(?event = ocap:AbnormalEventEVTFOC20260300154)
+      }
+  - id: CQ-OCAP-REQUIRED-ACTIONS
+    question: FOC20260300154当前必须执行哪些遏制和调查动作？
+    intent: 验证OCAP case能从触发事件和计划得到必需动作，并能区分动作定义与动作执行状态。
+    requiredClasses:
+      - OCAPCase
+      - OCAPPlan
+      - OCAPAction
+      - ContainmentAction
+      - ActionExecution
+      - Lot
+      - Equipment
+    requiredObjectProperties:
+      - caseTriggeredByEvent
+      - caseExecutesPlan
+      - planRequiresAction
+      - caseRequiresAction
+      - caseHasActionExecution
+      - executionImplementsAction
+      - actionAppliesToLot
+      - actionAppliesToEquipment
+    requiredDatatypeProperties:
+      - hasCaseStatus
+      - hasActionCode
+      - hasActionStatus
+      - hasDueAt
+    evidenceTriples:
+      - subject: OCAPCaseFOC20260300154
+        predicate: caseExecutesPlan
+        object: OCAPPlanPLANMEASRECIPEWHOLELOTGOF
+      - subject: OCAPPlanPLANMEASRECIPEWHOLELOTGOF
+        predicate: planRequiresAction
+        object: OCAPActionHOLDLOT
+      - subject: ActionExecutionEXE1
+        predicate: executionImplementsAction
+        object: OCAPActionHOLDLOT
+    sampleSparql: |
+      PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>
+      SELECT DISTINCT ?case ?action ?execution ?lot ?equipment
+      WHERE {
+        ?case a ocap:OCAPCase ;
+          ocap:caseExecutesPlan ?plan ;
+          ocap:caseHasActionExecution ?execution .
+        ?plan ocap:planRequiresAction ?action .
+        ?execution ocap:executionImplementsAction ?action ;
+          ocap:actionAppliesToLot ?lot .
+        OPTIONAL { ?execution ocap:actionAppliesToEquipment ?equipment . }
+        FILTER(?case = ocap:OCAPCaseFOC20260300154)
+      }
+  - id: CQ-OCAP-DISPOSITION-EVIDENCE
+    question: FOC20260200089为什么可以形成处置结论？
+    intent: 验证处置结论由case、处置决策、证据和复测量测结果共同支撑。
+    requiredClasses:
+      - OCAPCase
+      - DispositionDecision
+      - EvidenceArtifact
+      - MeasurementResult
+      - ReleaseAction
+    requiredObjectProperties:
+      - caseHasDisposition
+      - decisionAppliesToLot
+      - decisionSupportedByEvidence
+      - caseHasEvidence
+      - evidenceDerivedFromMeasurement
+    requiredDatatypeProperties:
+      - hasDispositionCode
+      - hasComment
+    evidenceTriples:
+      - subject: OCAPCaseFOC20260200089
+        predicate: caseHasDisposition
+        object: DispositionDecisionDISP2
+      - subject: DispositionDecisionDISP2
+        predicate: decisionSupportedByEvidence
+        object: EvidenceArtifactEVIDDISP2
+      - subject: EvidenceArtifactEVIDDISP2
+        predicate: evidenceDerivedFromMeasurement
+        object: MeasurementResultMR2
+    sampleSparql: |
+      PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>
+      SELECT DISTINCT ?case ?decision ?evidence ?measurement
+      WHERE {
+        ?case ocap:caseHasDisposition ?decision ;
+          ocap:caseHasEvidence ?evidence .
+        ?decision ocap:decisionSupportedByEvidence ?evidence .
+        ?evidence ocap:evidenceDerivedFromMeasurement ?measurement .
+        FILTER(?case = ocap:OCAPCaseFOC20260200089)
+      }
+  - id: CQ-OCAP-ESCALATION
+    question: 哪些OCAP case已经分配到当前责任角色和处理人？
+    intent: 验证严重度、升级动作、角色和责任人能构成局部责任链。
+    requiredClasses:
+      - OCAPCase
+      - EquipmentAlarmEvent
+      - EscalationAction
+      - OCAPRole
+      - OCAPActor
+    requiredObjectProperties:
+      - caseTriggeredByEvent
+      - caseRequiresAction
+      - caseEscalatedTo
+      - roleAssignedToActor
+      - actorHasRole
+    requiredDatatypeProperties:
+      - hasSeverity
+      - hasCaseStatus
+      - hasActionStatus
+    evidenceTriples:
+      - subject: OCAPCaseFOC20260300154
+        predicate: caseTriggeredByEvent
+        object: AbnormalEventEVTFOC20260300154
+      - subject: OCAPCaseFOC20260300154
+        predicate: caseEscalatedTo
+        object: OCAPRoleMMTPE
+      - subject: OCAPRoleMMTPE
+        predicate: roleAssignedToActor
+        object: OCAPActorPE001
+    sampleSparql: |
+      PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>
+      SELECT DISTINCT ?case ?event ?role ?actor
+      WHERE {
+        ?case a ocap:OCAPCase ;
+          ocap:caseTriggeredByEvent ?event ;
+          ocap:caseEscalatedTo ?role .
+        ?role ocap:roleAssignedToActor ?actor .
+      }
+classes:
+  OCAPEntity:
+    label: OCAP领域对象
+    layer: upper
+    abstract: true
+    notes: 晶圆厂MES中参与OCAP异常处置闭环的领域对象根类。
+  OCAPContextEntity:
+    label: OCAP上下文对象
+    layer: upper
+    subClassOf: OCAPEntity
+    abstract: true
+    notes: 异常发生时需要引用的制造上下文对象，只覆盖OCAP必要范围。
+  Lot:
+    label: 批次
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: OCAP处置中被hold、放行、返工、报废或继续隔离的生产批次。
+  Wafer:
+    label: 晶圆
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: 批次中的单片晶圆，用于记录局部量测或缺陷异常。
+  Equipment:
+    label: 设备
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: 发生异常或需要hold、检查、维修的生产或量测设备。
+  Chamber:
+    label: 腔体
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: 多腔设备中与异常事件直接相关的处理腔体。
+  ProcessStep:
+    label: 工艺步骤
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: 异常发生或处置动作适用的制程站点或步骤。
+  Recipe:
+    label: Recipe
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: 异常事件关联的设备recipe或工艺recipe。
+  MeasurementParameter:
+    label: 量测参数
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: OCAP触发判断所使用的膜厚、overlay、CD、缺陷数等参数。
+  MeasurementResult:
+    label: 量测结果
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: 用于判断是否OOC/OOS或支撑处置结论的实际量测结果。
+  ControlLimit:
+    label: 控制限
+    layer: execution-object
+    subClassOf: OCAPContextEntity
+    notes: 量测参数对应的控制上限、控制下限或规格限。
+  OCAPTriggerRule:
+    label: OCAP触发规则
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: 业务上的异常触发规则，例如超控制限、趋势规则违规或设备报警规则；不是语义平台推理规则。
+  AbnormalEvent:
+    label: 异常事件
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: 由量测、SPC、设备报警或recipe校验产生的OCAP候选事件。
+  OutOfControlEvent:
+    label: OOC事件
+    layer: capability
+    subClassOf: AbnormalEvent
+    notes: 违反SPC控制限或趋势规则的异常事件。
+  OutOfSpecEvent:
+    label: OOS事件
+    layer: capability
+    subClassOf: AbnormalEvent
+    notes: 违反产品规格上下限的异常事件。
+  EquipmentAlarmEvent:
+    label: 设备报警事件
+    layer: capability
+    subClassOf: AbnormalEvent
+    notes: 由设备报警、腔体故障或设备状态异常产生的OCAP事件。
+  OCAPPlan:
+    label: OCAP计划
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: 针对一类异常预定义的行动计划，包含必需动作、责任和处置约束。
+  OCAPCase:
+    label: OCAP案例
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: 某次异常触发后形成的可跟踪处置实例。
+  OCAPAction:
+    label: OCAP动作
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: OCAP计划要求执行的标准动作定义。
+  ContainmentAction:
+    label: 遏制动作
+    layer: capability
+    subClassOf: OCAPAction
+    notes: 阻止异常继续扩散的动作，例如hold lot或hold equipment。
+  InvestigationAction:
+    label: 调查动作
+    layer: capability
+    subClassOf: OCAPAction
+    notes: 分析异常原因所需的检查、复测、设备诊断或工程review动作。
+  NotificationAction:
+    label: 通知动作
+    layer: capability
+    subClassOf: OCAPAction
+    notes: 向制程、设备、生产或质量角色发送通知的动作。
+  DispositionAction:
+    label: 处置动作
+    layer: capability
+    subClassOf: OCAPAction
+    notes: 放行、复测、返工、报废、拆批或继续hold等处置类动作定义。
+  EscalationAction:
+    label: 升级动作
+    layer: capability
+    subClassOf: OCAPAction
+    notes: 在严重度高或超时未处理时升级到更高责任角色的动作。
+  LotHoldAction:
+    label: Hold批次动作
+    layer: capability
+    subClassOf: ContainmentAction
+    notes: 对受影响批次执行hold或隔离的动作定义。
+  EquipmentHoldAction:
+    label: Hold设备动作
+    layer: capability
+    subClassOf: ContainmentAction
+    notes: 对异常设备或腔体执行hold、停机或限制生产的动作定义。
+  RemeasureAction:
+    label: 复测动作
+    layer: capability
+    subClassOf: InvestigationAction
+    notes: 对异常晶圆、批次或量测结果执行复测确认。
+  ReleaseAction:
+    label: 放行动作
+    layer: capability
+    subClassOf: DispositionAction
+    notes: 在证据支持风险可接受后释放批次或设备。
+  ReworkAction:
+    label: 返工动作
+    layer: capability
+    subClassOf: DispositionAction
+    notes: 对异常批次执行返工处置。
+  ScrapAction:
+    label: 报废动作
+    layer: capability
+    subClassOf: DispositionAction
+    notes: 对不可接受风险的晶圆或批次执行报废处置。
+  ActionExecution:
+    label: 动作执行
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: OCAP case中某个标准动作的实际执行记录，包含状态、责任人、目标对象和时间。
+  DispositionDecision:
+    label: 处置决策
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: case调查后形成的release、rework、scrap、continue hold等处置结论。
+  EvidenceArtifact:
+    label: 证据
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: 支撑OCAP触发、动作完成或处置结论的量测、报警、工程记录或审查附件。
+  RootCause:
+    label: 根因
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: OCAP调查识别出的设备、制程、量测、材料或人为原因。
+  CorrectiveAction:
+    label: 纠正措施
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: 针对已发生异常采取的纠正措施。
+  PreventiveAction:
+    label: 预防措施
+    layer: capability
+    subClassOf: OCAPEntity
+    notes: 防止类似异常再次发生的预防措施。
+  OCAPRole:
+    label: OCAP角色
+    layer: actor
+    subClassOf: OCAPEntity
+    notes: OCAP流程中的责任角色，例如制程工程师、设备工程师、生产主管、质量工程师。
+  OCAPActor:
+    label: OCAP处理人
+    layer: actor
+    subClassOf: OCAPEntity
+    notes: 执行或审批OCAP动作的具体人员或班组。
+objectProperties:
+  eventObservedOnLot:
+    label: 异常发生于批次
+    domain: AbnormalEvent
+    range: Lot
+    inverseOf: lotHasAbnormalEvent
+    inverseLabel: 批次发生异常
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 异常事件关联到受影响或被观察到的生产批次。
+  eventObservedOnWafer:
+    label: 异常发生于晶圆
+    domain: AbnormalEvent
+    range: Wafer
+    inverseOf: waferHasAbnormalEvent
+    inverseLabel: 晶圆发生异常
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 异常事件关联到具体晶圆。
+  eventObservedOnEquipment:
+    label: 异常发生于设备
+    domain: AbnormalEvent
+    range: Equipment
+    inverseOf: equipmentHasAbnormalEvent
+    inverseLabel: 设备发生异常
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 异常事件关联到生产、量测或报警设备。
+  eventObservedOnChamber:
+    label: 异常发生于腔体
+    domain: AbnormalEvent
+    range: Chamber
+    inverseOf: chamberHasAbnormalEvent
+    inverseLabel: 腔体发生异常
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 异常事件关联到多腔设备中的具体腔体。
+  eventAtProcessStep:
+    label: 异常发生于工艺步骤
+    domain: AbnormalEvent
+    range: ProcessStep
+    inverseOf: processStepHasAbnormalEvent
+    inverseLabel: 工艺步骤发生异常
+    direction: subject-to-object
+    cardinality: zero-or-one
+    maxCardinality: 1
+    relationKind: explicit-fact
+    notes: 异常事件发生的制程步骤或站点。
+  eventUsesRecipe:
+    label: 异常关联Recipe
+    domain: AbnormalEvent
+    range: Recipe
+    inverseOf: recipeUsedByEvent
+    inverseLabel: 被异常事件关联
+    direction: subject-to-object
+    cardinality: zero-or-one
+    maxCardinality: 1
+    relationKind: explicit-fact
+    notes: 异常事件发生时使用的recipe。
+  eventBasedOnMeasurement:
+    label: 异常基于量测结果
+    domain: AbnormalEvent
+    range: MeasurementResult
+    inverseOf: measurementSupportsEvent
+    inverseLabel: 支撑异常事件
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 触发异常判断的量测结果。
+  measurementForParameter:
+    label: 量测对应参数
+    domain: MeasurementResult
+    range: MeasurementParameter
+    inverseOf: parameterHasMeasurement
+    inverseLabel: 参数拥有量测结果
+    direction: subject-to-object
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    relationKind: explicit-fact
+    notes: 量测结果对应的量测参数。
+  measurementComparedWithLimit:
+    label: 量测对比控制限
+    domain: MeasurementResult
+    range: ControlLimit
+    inverseOf: controlLimitComparedByMeasurement
+    inverseLabel: 被量测结果对比
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 量测结果用于对比的控制限或规格限。
+  eventRelatedToLimit:
+    label: 异常关联控制限
+    domain: AbnormalEvent
+    range: ControlLimit
+    inverseOf: controlLimitRelatedToEvent
+    inverseLabel: 控制限关联异常
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: inferred-fact
+    propertyChain:
+      - eventBasedOnMeasurement
+      - measurementComparedWithLimit
+    notes: 由异常事件关联量测结果、量测结果关联控制限推出。
+  eventViolatesRule:
+    label: 异常违反触发规则
+    domain: AbnormalEvent
+    range: OCAPTriggerRule
+    inverseOf: ruleViolatedByEvent
+    inverseLabel: 规则被异常违反
+    direction: subject-to-object
+    cardinality: one-or-more
+    minCardinality: 1
+    relationKind: explicit-fact
+    notes: 异常事件满足某条OCAP触发规则。
+  ruleHandledByPlan:
+    label: 规则由计划处理
+    domain: OCAPTriggerRule
+    range: OCAPPlan
+    inverseOf: planHandlesRule
+    inverseLabel: 计划处理规则
+    direction: subject-to-object
+    cardinality: one-or-more
+    minCardinality: 1
+    relationKind: explicit-fact
+    notes: OCAP触发规则对应的标准行动计划。
+  eventTriggersPlan:
+    label: 异常触发OCAP计划
+    domain: AbnormalEvent
+    range: OCAPPlan
+    inverseOf: planTriggeredByEvent
+    inverseLabel: 计划被异常触发
+    direction: subject-to-object
+    cardinality: one-or-more
+    relationKind: inferred-fact
+    propertyChain:
+      - eventViolatesRule
+      - ruleHandledByPlan
+    notes: 由异常违反触发规则、触发规则对应OCAP计划推出。
+  caseTriggeredByEvent:
+    label: Case由异常触发
+    domain: OCAPCase
+    range: AbnormalEvent
+    inverseOf: eventOpenedCase
+    inverseLabel: 异常打开Case
+    direction: subject-to-object
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    relationKind: explicit-fact
+    notes: OCAP case的直接触发事件。
+  caseExecutesPlan:
+    label: Case执行计划
+    domain: OCAPCase
+    range: OCAPPlan
+    inverseOf: planExecutedByCase
+    inverseLabel: 计划被Case执行
+    direction: subject-to-object
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    relationKind: inferred-fact
+    propertyChain:
+      - caseTriggeredByEvent
+      - eventTriggersPlan
+    notes: 由case触发事件和事件触发OCAP计划推出。
+  planRequiresAction:
+    label: 计划要求动作
+    domain: OCAPPlan
+    range: OCAPAction
+    inverseOf: actionRequiredByPlan
+    inverseLabel: 动作被计划要求
+    direction: subject-to-object
+    cardinality: one-or-more
+    minCardinality: 1
+    relationKind: explicit-fact
+    notes: OCAP计划中预定义的必需动作。
+  caseRequiresAction:
+    label: Case要求动作
+    domain: OCAPCase
+    range: OCAPAction
+    inverseOf: actionRequiredByCase
+    inverseLabel: 动作被Case要求
+    direction: subject-to-object
+    cardinality: one-or-more
+    relationKind: inferred-fact
+    propertyChain:
+      - caseExecutesPlan
+      - planRequiresAction
+    notes: 由case执行计划和计划要求动作推出当前case必须执行的动作。
+  caseHasActionExecution:
+    label: Case拥有动作执行
+    domain: OCAPCase
+    range: ActionExecution
+    inverseOf: actionExecutionBelongsToCase
+    inverseLabel: 动作执行属于Case
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: case中具体动作的执行记录。
+  executionImplementsAction:
+    label: 执行实现动作
+    domain: ActionExecution
+    range: OCAPAction
+    inverseOf: actionImplementedByExecution
+    inverseLabel: 动作由执行实现
+    direction: subject-to-object
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    relationKind: explicit-fact
+    notes: 动作执行记录对应的标准动作定义。
+  actionAppliesToLot:
+    label: 动作作用于批次
+    domain: ActionExecution
+    range: Lot
+    inverseOf: lotTargetedByActionExecution
+    inverseLabel: 批次被动作作用
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 动作执行所作用的批次。
+  actionAppliesToEquipment:
+    label: 动作作用于设备
+    domain: ActionExecution
+    range: Equipment
+    inverseOf: equipmentTargetedByActionExecution
+    inverseLabel: 设备被动作作用
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 动作执行所作用的设备。
+  actionAppliesToChamber:
+    label: 动作作用于腔体
+    domain: ActionExecution
+    range: Chamber
+    inverseOf: chamberTargetedByActionExecution
+    inverseLabel: 腔体被动作作用
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 动作执行所作用的腔体。
+  actionPerformedBy:
+    label: 动作由人员执行
+    domain: ActionExecution
+    range: OCAPActor
+    inverseOf: actorPerformedAction
+    inverseLabel: 人员执行动作
+    direction: subject-to-object
+    cardinality: zero-or-one
+    maxCardinality: 1
+    relationKind: explicit-fact
+    notes: 实际执行OCAP动作的人员或班组。
+  actorHasRole:
+    label: 人员拥有角色
+    domain: OCAPActor
+    range: OCAPRole
+    inverseOf: roleHeldByActor
+    inverseLabel: 角色由人员拥有
+    direction: subject-to-object
+    cardinality: one-or-more
+    minCardinality: 1
+    relationKind: explicit-fact
+    notes: OCAP处理人承担的流程角色。
+  roleAssignedToActor:
+    label: 角色分配给人员
+    domain: OCAPRole
+    range: OCAPActor
+    inverseOf: actorAssignedRole
+    inverseLabel: 人员被分配角色
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 某责任角色当前分配给哪些处理人。
+  caseHasDisposition:
+    label: Case拥有处置决策
+    domain: OCAPCase
+    range: DispositionDecision
+    inverseOf: dispositionBelongsToCase
+    inverseLabel: 处置属于Case
+    direction: subject-to-object
+    cardinality: zero-or-one
+    maxCardinality: 1
+    relationKind: explicit-fact
+    notes: OCAP case最终或当前处置结论。
+  decisionAppliesToLot:
+    label: 处置适用于批次
+    domain: DispositionDecision
+    range: Lot
+    inverseOf: lotHasDispositionDecision
+    inverseLabel: 批次拥有处置决策
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 处置决策适用的批次。
+  decisionSupportedByEvidence:
+    label: 处置由证据支撑
+    domain: DispositionDecision
+    range: EvidenceArtifact
+    inverseOf: evidenceSupportsDecision
+    inverseLabel: 证据支撑处置
+    direction: subject-to-object
+    cardinality: one-or-more
+    minCardinality: 1
+    relationKind: explicit-fact
+    notes: 支撑处置结论的证据。
+  caseHasEvidence:
+    label: Case拥有证据
+    domain: OCAPCase
+    range: EvidenceArtifact
+    inverseOf: evidenceBelongsToCase
+    inverseLabel: 证据属于Case
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: case收集或引用的证据。
+  evidenceDerivedFromMeasurement:
+    label: 证据来源于量测
+    domain: EvidenceArtifact
+    range: MeasurementResult
+    inverseOf: measurementProvidesEvidence
+    inverseLabel: 量测提供证据
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 证据由量测结果或复测结果生成。
+  caseIdentifiesRootCause:
+    label: Case识别根因
+    domain: OCAPCase
+    range: RootCause
+    inverseOf: rootCauseIdentifiedByCase
+    inverseLabel: 根因由Case识别
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: case调查得到的根因。
+  caseHasCorrectiveAction:
+    label: Case拥有纠正措施
+    domain: OCAPCase
+    range: CorrectiveAction
+    inverseOf: correctiveActionBelongsToCase
+    inverseLabel: 纠正措施属于Case
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: case中定义或执行的纠正措施。
+  caseHasPreventiveAction:
+    label: Case拥有预防措施
+    domain: OCAPCase
+    range: PreventiveAction
+    inverseOf: preventiveActionBelongsToCase
+    inverseLabel: 预防措施属于Case
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: case中定义或执行的预防措施。
+  caseEscalatedTo:
+    label: Case升级给角色
+    domain: OCAPCase
+    range: OCAPRole
+    inverseOf: roleReceivesEscalatedCase
+    inverseLabel: 角色收到升级Case
+    direction: subject-to-object
+    cardinality: zero-or-more
+    relationKind: explicit-fact
+    notes: 高严重度或超时case升级到的责任角色。
+datatypeProperties:
+  hasOcapIdentifier:
+    label: OCAP对象标识
+    domain: OCAPEntity
+    range: string
+    cardinality: many
+    notes: OCAP领域对象的稳定业务标识。
+  hasLotIdentifier:
+    label: 批次号
+    domain: Lot
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: MES中的生产批次号。
+  hasWaferIdentifier:
+    label: 晶圆号
+    domain: Wafer
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: 批次内晶圆标识。
+  hasEquipmentIdentifier:
+    label: 设备号
+    domain: Equipment
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: 设备业务编码。
+  hasProcessStepCode:
+    label: 工艺步骤编码
+    domain: ProcessStep
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: 制程步骤或站点编码。
+  hasTimestamp:
+    label: 事件时间
+    domain: AbnormalEvent
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: 异常事件发生或被检测到的时间。
+  hasOpenedAt:
+    label: Case打开时间
+    domain: OCAPCase
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: OCAP case打开时间。
+  hasDueAt:
+    label: 截止时间
+    domain: ActionExecution
+    range: string
+    cardinality: zero-or-one
+    maxCardinality: 1
+    notes: 动作执行截止时间。
+  hasClosedAt:
+    label: Case关闭时间
+    domain: OCAPCase
+    range: string
+    cardinality: zero-or-one
+    maxCardinality: 1
+    notes: OCAP case关闭时间。
+  hasEventCode:
+    label: 异常编码
+    domain: AbnormalEvent
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: 异常事件业务编码。
+  hasEventType:
+    label: 异常类型
+    domain: AbnormalEvent
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    valueSet: event_type
+    notes: OOC、OOS、设备报警或recipe不匹配等异常类型。
+  hasSeverity:
+    label: 严重度
+    domain: AbnormalEvent
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    valueSet: severity
+    notes: 异常事件严重度。
+  hasViolationType:
+    label: 违规类型
+    domain: AbnormalEvent
+    range: string
+    cardinality: zero-or-one
+    maxCardinality: 1
+    valueSet: violation_type
+    notes: 超UCL、低于LCL、趋势规则、规格限或报警码等违规类型。
+  hasParameterName:
+    label: 参数名称
+    domain: MeasurementParameter
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: 量测参数名称。
+  hasMeasuredValue:
+    label: 实测值
+    domain: MeasurementResult
+    range: decimal
+    cardinality: zero-or-one
+    maxCardinality: 1
+    notes: 量测实际数值。
+  hasTargetValue:
+    label: 目标值
+    domain: ControlLimit
+    range: decimal
+    cardinality: zero-or-one
+    maxCardinality: 1
+    notes: 参数目标值。
+  hasUpperControlLimit:
+    label: 控制上限
+    domain: ControlLimit
+    range: decimal
+    cardinality: zero-or-one
+    maxCardinality: 1
+    notes: 控制上限或规格上限。
+  hasLowerControlLimit:
+    label: 控制下限
+    domain: ControlLimit
+    range: decimal
+    cardinality: zero-or-one
+    maxCardinality: 1
+    notes: 控制下限或规格下限。
+  hasUnit:
+    label: 单位
+    domain: MeasurementResult
+    range: string
+    cardinality: zero-or-one
+    maxCardinality: 1
+    notes: 量测值单位。
+  hasRuleCode:
+    label: 触发规则编码
+    domain: OCAPTriggerRule
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: OCAP业务触发规则编码。
+  hasRuleExpression:
+    label: 触发表达式
+    domain: OCAPTriggerRule
+    range: text
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: 业务可读的触发条件表达式。
+  hasPlanCode:
+    label: 计划编码
+    domain: OCAPPlan
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: OCAP计划编码。
+  hasActionCode:
+    label: 动作编码
+    domain: OCAPAction
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    notes: OCAP动作编码。
+  hasActionType:
+    label: 动作类型
+    domain: OCAPAction
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    valueSet: action_type
+    notes: hold、notify、remeasure、release、rework、scrap或escalate等动作类型。
+  hasActionStatus:
+    label: 动作状态
+    domain: ActionExecution
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    valueSet: action_status
+    notes: 动作执行状态。
+  hasCaseStatus:
+    label: Case状态
+    domain: OCAPCase
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    valueSet: case_status
+    notes: OCAP case当前状态。
+  hasDispositionCode:
+    label: 处置代码
+    domain: DispositionDecision
+    range: string
+    cardinality: exactly-one
+    minCardinality: 1
+    maxCardinality: 1
+    valueSet: disposition_code
+    notes: release、remeasure、rework、scrap、split或continue hold等处置代码。
+  hasRootCauseCode:
+    label: 根因代码
+    domain: RootCause
+    range: string
+    cardinality: zero-or-one
+    maxCardinality: 1
+    notes: 根因分类编码。
+  hasComment:
+    label: 说明
+    domain: OCAPEntity
+    range: text
+    cardinality: many
+    notes: 领域对象的补充说明或工程注释。
+valueSets:
+  event_type:
+    label: 异常类型值域
+    values:
+      SPC OOC: SPC_OOC
+      OOS: OOS
+      Equipment Alarm: EQUIPMENT_ALARM
+      Recipe Mismatch: RECIPE_MISMATCH
+  severity:
+    label: 严重度值域
+    values:
+      Critical: CRITICAL
+      High: HIGH
+      Medium: MEDIUM
+      Low: LOW
+  case_status:
+    label: Case状态值域
+    values:
+      Opened: OPENED
+      Contained: CONTAINED
+      Investigating: INVESTIGATING
+      Dispositioned: DISPOSITIONED
+      Closed: CLOSED
+  action_type:
+    label: 动作类型值域
+    values:
+      Hold Lot: HOLD_LOT
+      Hold Equipment: HOLD_EQUIPMENT
+      Notify: NOTIFY
+      Remeasure: REMEASURE
+      Investigate: INVESTIGATE
+      Release: RELEASE
+      Rework: REWORK
+      Scrap: SCRAP
+      Escalate: ESCALATE
+  action_status:
+    label: 动作状态值域
+    values:
+      Required: REQUIRED
+      In Progress: IN_PROGRESS
+      Completed: COMPLETED
+      Waived: WAIVED
+      Overdue: OVERDUE
+  disposition_code:
+    label: 处置代码值域
+    values:
+      Release: RELEASE
+      Remeasure: REMEASURE
+      Rework: REWORK
+      Scrap: SCRAP
+      Split: SPLIT
+      Continue Hold: CONTINUE_HOLD
+  violation_type:
+    label: 违规类型值域
+    values:
+      Upper Control Limit: UPPER_CONTROL_LIMIT
+      Lower Control Limit: LOWER_CONTROL_LIMIT
+      Western Electric Rule: WESTERN_ELECTRIC
+      Nelson Rule: NELSON_RULE
+      Specification Limit: SPEC_LIMIT
+      Alarm Code: ALARM_CODE

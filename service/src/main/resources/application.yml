@@ -1,46 +1,16 @@
 server:
   port: 8080
-  tomcat:
-    max-swallow-size: 100MB
-
-spring:
-  servlet:
-    multipart:
-      max-file-size: 50MB
-      max-request-size: 60MB
 
 platform:
   projectRoot: "${PLATFORM_PROJECT_ROOT:${user.dir}/..}"
-  workspacesPath: "${PLATFORM_WORKSPACES_PATH:${platform.projectRoot}/config/platform_workspaces.json}"
-  dataSourcesPath: "${PLATFORM_DATA_SOURCES_PATH:${platform.projectRoot}/config/platform_data_sources.json}"
-  publishRunsPath: "${PLATFORM_PUBLISH_RUNS_PATH:${platform.projectRoot}/config/platform_publish_runs.json}"
-  contractStorageDir: "${PLATFORM_CONTRACT_STORAGE_DIR:${platform.projectRoot}/data/contracts}"
-  contractCatalogPath: "${PLATFORM_CONTRACT_CATALOG_PATH:${platform.projectRoot}/data/contracts/contract_catalog.json}"
-  contractExtractionSchemaPath: "${PLATFORM_CONTRACT_SCHEMA_PATH:${platform.projectRoot}/config/contract_extraction_schema.yaml}"
 
 semantic:
-  ontologyPath: "${SEMANTIC_ONTOLOGY_PATH:${platform.projectRoot}/ontology/business-mock-ontology-v2.owl}"
-  instancesPath: "${SEMANTIC_INSTANCES_PATH:${platform.projectRoot}/output/business-instances.ttl}"
-  contractInstancesPath: "${SEMANTIC_CONTRACT_INSTANCES_PATH:${platform.projectRoot}/output/contract-instances.ttl}"
-  namespace: "http://www.semanticweb.org/business-mock/ontology#"
+  ontologyPath: "${SEMANTIC_ONTOLOGY_PATH:${platform.projectRoot}/ontology/ocap-ontology-v1.owl}"
+  instancesPath: "${SEMANTIC_INSTANCES_PATH:${platform.projectRoot}/ontology/instances/ocap-mysql-facts.ttl}"
+  workbenchPath: "${SEMANTIC_WORKBENCH_PATH:${platform.projectRoot}/ontology/workbench/ocap-semantic-workbench-v1.yaml}"
+  namespace: "http://www.semanticweb.org/ocap/ontology#"
 
-admin:
-  ontologyMappingPath: "${ONTOLOGY_MAPPING_PATH:${platform.projectRoot}/config/ontology_mapping.yaml}"
-  decisionModelsPath: "${DECISION_MODELS_PATH:${platform.projectRoot}/config/decision_models.yaml}"
-
-governance:
-  foundrySummaryPath: "${FOUNDRY_SUMMARY_PATH:${platform.projectRoot}/output/foundry_v2_summary.json}"
-  ruleSummaryPath: "${RULE_SUMMARY_PATH:${platform.projectRoot}/output/rule_findings_summary.json}"
-  rdfReportPath: "${RDF_REPORT_PATH:${platform.projectRoot}/docs/rdf_validation_report.md}"
-  findingStatusPath: "${FINDING_STATUS_PATH:${platform.projectRoot}/config/rule_finding_status.json}"
-  releasesPath: "${GOVERNANCE_RELEASES_PATH:${platform.projectRoot}/config/governance_releases.json}"
-  auditLogPath: "${GOVERNANCE_AUDIT_LOG_PATH:${platform.projectRoot}/config/governance_audit.jsonl}"
-
-model:
-  settingPath: "${MODEL_SETTING_PATH:${platform.projectRoot}/config/model_setting.json}"
-
-bailian:
-  baseUrl: "${BAILIAN_BASE_URL:https://coding.dashscope.aliyuncs.com/v1}"
-  apiKey: "${DASHSCOPE_API_KEY:${BAILIAN_API_KEY:}}"
-  model: "${BAILIAN_MODEL:qwen3.6-plus}"
-  temperature: 0.1
+ontology:
+  domainModelPath: "${ONTOLOGY_DOMAIN_MODEL_PATH:${platform.projectRoot}/ontology/domain/ocap-mvp-v1.yaml}"
+  shaclPath: "${ONTOLOGY_SHACL_PATH:${platform.projectRoot}/ontology/ocap-ontology-v1.shacl.ttl}"
+  qualityReportPath: "${ONTOLOGY_QUALITY_REPORT_PATH:${platform.projectRoot}/ontology/ocap-quality-report.json}"

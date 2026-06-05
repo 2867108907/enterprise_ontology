@@ -1,0 +1,1111 @@
+version: ocap-semantic-workbench-v1
+label: 晶圆厂MES OCAP语义工作台
+sourceReport: docs/ocap-ontology-modification-plan.md
+method:
+  name: materialized-first OCAP chain view
+  rationale: 本体只表达OCAP领域语义；数据源、Mapping和作业配置保留在工作台配置层。图谱展示按触发链、动作链、处置证据链和升级责任链裁剪子图。
+  boundaries:
+    - 本体中不放DataSource、MappingRule、RDF作业或LLM日志。
+    - 知识图谱展示必须对应本体对象属性，但默认只展示单个OCAP case的局部链条。
+    - LLM或查询层只解释OCAP事实和证据，不临时创造业务关系。
+graphScopes:
+  - id: ontology
+    label: 本体切片
+    detail: 当前焦点类的TBox邻域
+    purpose: 围绕一个类展示父类、子类、对象属性、字面量属性和ABox事实，不直接画全量TBox。
+    anchorTypes:
+      - Class
+      - ObjectProperty
+      - DatatypeProperty
+    includePredicates:
+      - subTypeOf
+      - objectPropertyAxiom
+      - datatypePropertyAxiom
+    inferredPredicates: []
+    defaultDepth: 1
+    maxNodes: 12
+    displayRule: selected class + parents + children + adjacent axioms
+  - id: trigger
+    label: OCAP触发链
+    detail: 事件-规则-计划三段证据
+    purpose: 展示异常事件为什么触发某个OCAP计划；显式关系和推理结论分层呈现。
+    anchorTypes:
+      - OCAPCase
+      - AbnormalEvent
+      - OCAPTriggerRule
+      - OCAPPlan
+    includePredicates:
+      - caseTriggeredByEvent
+      - eventViolatesRule
+      - ruleHandledByPlan
+      - eventTriggersPlan
+    inferredPredicates:
+      - eventTriggersPlan
+    defaultDepth: 2
+    maxNodes: 6
+    displayRule: one abnormal event -> trigger rule -> plan with inferred conclusion
+  - id: action
+    label: 动作执行链
+    detail: Case-动作-执行目标
+    purpose: 展示Case要求哪些动作、动作执行到了哪个批次/设备/腔体目标。
+    anchorTypes:
+      - OCAPCase
+      - OCAPPlan
+      - OCAPAction
+      - ActionExecution
+      - Lot
+      - Equipment
+    includePredicates:
+      - caseExecutesPlan
+      - planRequiresAction
+      - caseRequiresAction
+      - caseHasActionExecution
+      - executionImplementsAction
+      - actionAppliesToLot
+      - actionAppliesToEquipment
+      - actionAppliesToChamber
+    inferredPredicates:
+      - caseRequiresAction
+    defaultDepth: 2
+    maxNodes: 8
+    displayRule: one case -> required action/execution -> affected target
+  - id: disposition
+    label: 处置证据链
+    detail: Case-处置-证据-量测
+    purpose: 展示处置决策依赖的证据和量测结果，避免把全部工艺上下文一次性展开。
+    anchorTypes:
+      - OCAPCase
+      - DispositionDecision
+      - EvidenceRecord
+      - Measurement
+    includePredicates:
+      - caseHasDisposition
+      - decisionSupportedByEvidence
+      - evidenceDerivedFromMeasurement
+    inferredPredicates: []
+    defaultDepth: 2
+    maxNodes: 6
+    displayRule: one case -> disposition decision -> evidence -> measurement
+  - id: escalation
+    label: 升级责任链
+    detail: Case-角色-责任人
+    purpose: 展示高严重度或超时Case升级到的责任角色和责任人。
+    anchorTypes:
+      - OCAPCase
+      - ResponsibleRole
+      - Actor
+      - EscalationAction
+    includePredicates:
+      - caseEscalatedTo
+      - roleAssignedToActor
+      - caseRequiresAction
+      - executionImplementsAction
+    inferredPredicates:
+      - caseRequiresAction
+    defaultDepth: 2
+    maxNodes: 6
+    displayRule: one case -> responsible role -> actor, with escalation action evidence
+modules:
+  - id: ontology
+    label: OCAP本体管理服务
+    status: implemented
+    evidence: ontology/domain/ocap-mvp-v1.yaml -> OWL/TTL/SHACL
+  - id: datasource
+    label: OCAP MySQL事实数据源
+    status: implemented
+    evidence: local MySQL ocap_mock imported from schema.sql and seed.sql
+  - id: mapping
+    label: OCAP Mapping配置
+    status: implemented-mvp
+    evidence: 工作台配置层维护，不进入领域本体
+  - id: rdf
+    label: OCAP RDF生成
+    status: implemented
+    evidence: ocap-mysql-facts.ttl and materialized previews
+  - id: reasoning
+    label: OCAP链路推理
+    status: implemented-mvp
+    evidence: event -> trigger rule -> plan
+  - id: query
+    label: OCAP查询解释
+    status: implemented-mvp
+    evidence: SPARQL over OCAP ontology and ABox
+  - id: export
+    label: 标准工件导出
+    status: implemented
+    evidence: OWL / TTL / SHACL / ABox
+dataSources:
+  - id: mysql_ocap_case_bundle
+    individualId: DataSourceMysqlOcapCaseBundle
+    label: MySQL OCAP Case事实源
+    type: MySQL/JDBC
+    jdbcUrl: jdbc:mysql://localhost:3306/ocap_mock?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: ""
+    productionProfile: jdbc:mysql://localhost:3306/ocap_mock.ocap_cases
+    status: connected
+    sourceQuery: |
+      SELECT DISTINCT
+        'FAB1' AS site,
+        c.ocap_no AS case_id,
+        CONCAT('EVT_', c.ocap_no) AS event_id,
+        c.trigger_type AS event_type,
+        CASE
+          WHEN c.priority_rank <= 1 THEN 'CRITICAL'
+          WHEN c.priority_rank = 2 THEN 'HIGH'
+          WHEN c.priority_rank = 3 THEN 'MEDIUM'
+          ELSE 'LOW'
+        END AS severity,
+        l.lot_code AS lot_id,
+        COALESCE(eq.equipment_code, '') AS equipment_id,
+        COALESCE(ch.chamber_code, '') AS chamber_id,
+        COALESCE(ps.step_code, c.current_step_name) AS process_step,
+        COALESCE(CONCAT('MR_', mr.measurement_run_id), '') AS measurement_id,
+        CONCAT('R_', c.scenario_code) AS rule_id,
+        CONCAT('PLAN_', c.scenario_code) AS plan_id,
+        CASE c.ocap_state
+          WHEN 'OPEN' THEN 'OPENED'
+          WHEN 'IN_PROGRESS' THEN 'INVESTIGATING'
+          WHEN 'CLOSED' THEN 'CLOSED'
+          ELSE c.ocap_state
+        END AS case_status,
+        c.occurred_at AS opened_at,
+        c.closed_at AS closed_at,
+        COALESCE(og.group_code, 'UNASSIGNED') AS role_id,
+        COALESCE(en.engineer_code, 'OCAPSystem') AS actor_id,
+        c.scenario_code,
+        c.task_description
+      FROM ocap_cases c
+      JOIN lots l ON l.lot_id = c.lot_id
+      LEFT JOIN measurement_runs mr ON mr.lot_id = l.lot_id
+      LEFT JOIN process_run_records pr ON pr.lot_id = l.lot_id
+      LEFT JOIN equipment eq ON eq.equipment_id = COALESCE(mr.equipment_id, pr.equipment_id)
+      LEFT JOIN equipment_chambers ch ON ch.chamber_id = pr.chamber_id
+      LEFT JOIN process_steps ps ON ps.step_id = COALESCE(mr.step_id, l.current_step_id)
+      LEFT JOIN owner_groups og ON og.owner_group_id = c.current_owner_group_id
+      LEFT JOIN engineers en ON en.engineer_id = c.current_sponsor_engineer_id
+    columns:
+      - site
+      - case_id
+      - event_id
+      - event_type
+      - severity
+      - lot_id
+      - equipment_id
+      - chamber_id
+      - process_step
+      - measurement_id
+      - rule_id
+      - plan_id
+      - case_status
+      - opened_at
+      - closed_at
+      - role_id
+      - actor_id
+      - scenario_code
+      - task_description
+  - id: mysql_ocap_measurement_bundle
+    individualId: DataSourceMysqlOcapMeasurementBundle
+    label: MySQL 量测与控制限事实源
+    type: MySQL/JDBC
+    jdbcUrl: jdbc:mysql://localhost:3306/ocap_mock?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: ""
+    productionProfile: jdbc:mysql://localhost:3306/ocap_mock.measurement_runs
+    status: connected
+    sourceQuery: |
+      SELECT
+        'FAB1' AS site,
+        CONCAT('MR_', mr.measurement_run_id) AS measurement_id,
+        mr.measurement_parameter AS parameter_id,
+        mr.measurement_parameter AS parameter_name,
+        mr.average_value AS measured_value,
+        mr.sigma_value AS sigma_value,
+        mr.gof_value AS target_value,
+        mr.measurement_time AS measurement_time,
+        l.lot_code AS lot_id,
+        eq.equipment_code AS equipment_id,
+        ps.step_code AS process_step,
+        CONCAT('LIMIT_', sl.spc_limit_id) AS limit_id,
+        sl.limit_name AS limit_name,
+        sl.limit_value AS limit_value,
+        sl.limit_context AS limit_context,
+        COALESCE(v.rule_code, '') AS violation_type,
+        COALESCE(v.severity, '') AS severity,
+        COALESCE(CONCAT('EVT_', c.ocap_no), '') AS event_id
+      FROM measurement_runs mr
+      JOIN lots l ON l.lot_id = mr.lot_id
+      JOIN equipment eq ON eq.equipment_id = mr.equipment_id
+      JOIN process_steps ps ON ps.step_id = mr.step_id
+      LEFT JOIN spc_limits sl
+        ON sl.product_id = l.product_id
+       AND sl.step_id = mr.step_id
+       AND sl.measurement_parameter = mr.measurement_parameter
+      LEFT JOIN spc_rule_violations v ON v.measurement_run_id = mr.measurement_run_id
+      LEFT JOIN ocap_cases c ON c.lot_id = l.lot_id
+    columns:
+      - site
+      - measurement_id
+      - parameter_id
+      - parameter_name
+      - measured_value
+      - sigma_value
+      - target_value
+      - measurement_time
+      - lot_id
+      - equipment_id
+      - process_step
+      - limit_id
+      - limit_name
+      - limit_value
+      - limit_context
+      - violation_type
+      - severity
+      - event_id
+  - id: mysql_ocap_action_bundle
+    individualId: DataSourceMysqlOcapActionBundle
+    label: MySQL OCAP动作执行事实源
+    type: MySQL/JDBC
+    jdbcUrl: jdbc:mysql://localhost:3306/ocap_mock?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: ""
+    productionProfile: jdbc:mysql://localhost:3306/ocap_mock.action_execution_logs
+    status: connected
+    sourceQuery: |
+      SELECT
+        'FAB1' AS site,
+        CONCAT('EXE_', ael.action_execution_log_id) AS execution_id,
+        c.ocap_no AS case_id,
+        ac.action_code AS action_id,
+        CASE
+          WHEN ac.action_code = 'HOLD_LOT' THEN 'HOLD_LOT'
+          WHEN ac.action_code = 'RELEASE_LOT' THEN 'RELEASE'
+          WHEN ac.action_code = 'REMEASURE' THEN 'REMEASURE'
+          WHEN ac.action_code = 'REWORK' THEN 'REWORK'
+          WHEN ac.action_code IN ('ISSUE_SRC','PUSHDOWN_PASSDOWN') THEN 'NOTIFY'
+          ELSE 'INVESTIGATE'
+        END AS action_type,
+        ac.action_name AS action_label,
+        CASE ael.execution_status
+          WHEN 'COMPLETED' THEN 'COMPLETED'
+          WHEN 'RUNNING' THEN 'IN_PROGRESS'
+          ELSE 'REQUIRED'
+        END AS action_status,
+        l.lot_code AS lot_id,
+        COALESCE(eq.equipment_code, '') AS equipment_id,
+        COALESCE(ch.chamber_code, '') AS chamber_id,
+        COALESCE(exec_en.engineer_code, req_en.engineer_code, ael.executed_by, ael.requested_by, 'OCAPSystem') AS actor_id,
+        ael.requested_at AS due_at,
+        CONCAT('PLAN_', c.scenario_code) AS plan_id,
+        'ACTION_EXECUTOR' AS role_id
+      FROM action_execution_logs ael
+      JOIN ocap_cases c ON c.ocap_case_id = ael.ocap_case_id
+      JOIN action_codes ac ON ac.action_code_id = ael.action_code_id
+      JOIN lots l ON l.lot_id = c.lot_id
+      LEFT JOIN process_run_records pr ON pr.lot_id = l.lot_id
+      LEFT JOIN equipment eq ON eq.equipment_id = pr.equipment_id
+      LEFT JOIN equipment_chambers ch ON ch.chamber_id = pr.chamber_id
+      LEFT JOIN engineers exec_en
+        ON exec_en.engineer_code = ael.executed_by
+        OR (ael.executed_by REGEXP '^[0-9]+$' AND exec_en.engineer_id = CAST(ael.executed_by AS UNSIGNED))
+      LEFT JOIN engineers req_en
+        ON req_en.engineer_code = ael.requested_by
+        OR (ael.requested_by REGEXP '^[0-9]+$' AND req_en.engineer_id = CAST(ael.requested_by AS UNSIGNED))
+    columns:
+      - site
+      - execution_id
+      - case_id
+      - action_id
+      - action_type
+      - action_label
+      - action_status
+      - lot_id
+      - equipment_id
+      - chamber_id
+      - actor_id
+      - due_at
+      - plan_id
+      - role_id
+  - id: mysql_ocap_disposition_bundle
+    individualId: DataSourceMysqlOcapDispositionBundle
+    label: MySQL 处置与证据事实源
+    type: MySQL/JDBC
+    jdbcUrl: jdbc:mysql://localhost:3306/ocap_mock?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: ""
+    productionProfile: jdbc:mysql://localhost:3306/ocap_mock.disposition_records
+    status: connected
+    sourceQuery: |
+      SELECT
+        'FAB1' AS site,
+        CONCAT('DISP_', dr.disposition_record_id) AS disposition_id,
+        c.ocap_no AS case_id,
+        l.lot_code AS lot_id,
+        COALESCE(rc.reason_code, 'CONTINUE_HOLD') AS disposition_code,
+        dr.disposition_text AS comment_text,
+        dr.decided_by AS actor_id,
+        dr.decided_at AS decided_at,
+        COALESCE(CONCAT('EVID_', rl.record_link_id), CONCAT('EVID_DISP_', dr.disposition_record_id)) AS evidence_id,
+        COALESCE(rl.link_type, 'DISPOSITION') AS evidence_type,
+        COALESCE(rl.entity_table, 'disposition_records') AS evidence_source,
+        COALESCE(rl.entity_id, dr.disposition_record_id) AS evidence_source_id,
+        COALESCE(CONCAT('MR_', mr.measurement_run_id), '') AS measurement_id
+      FROM disposition_records dr
+      JOIN ocap_cases c ON c.ocap_case_id = dr.ocap_case_id
+      JOIN lots l ON l.lot_id = c.lot_id
+      LEFT JOIN reason_codes rc ON rc.reason_code_id = dr.reason_code_id
+      LEFT JOIN ocap_record_links rl ON rl.ocap_case_id = c.ocap_case_id
+      LEFT JOIN measurement_runs mr ON mr.lot_id = l.lot_id
+    columns:
+      - site
+      - disposition_id
+      - case_id
+      - lot_id
+      - disposition_code
+      - comment_text
+      - actor_id
+      - decided_at
+      - evidence_id
+      - evidence_type
+      - evidence_source
+      - evidence_source_id
+      - measurement_id
+  - id: mysql_ocap_role_bundle
+    individualId: DataSourceMysqlOcapRoleBundle
+    label: MySQL 责任角色事实源
+    type: MySQL/JDBC
+    jdbcUrl: jdbc:mysql://localhost:3306/ocap_mock?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: ""
+    productionProfile: jdbc:mysql://localhost:3306/ocap_mock.owner_groups
+    status: connected
+    sourceQuery: |
+      SELECT
+        'FAB1' AS site,
+        c.ocap_no AS case_id,
+        COALESCE(og.group_code, 'UNASSIGNED') AS role_id,
+        COALESCE(og.group_name, 'Unassigned role') AS role_name,
+        COALESCE(en.engineer_code, 'OCAPSystem') AS actor_id,
+        COALESCE(en.engineer_name, 'OCAP Automation System') AS actor_name
+      FROM ocap_cases c
+      LEFT JOIN owner_groups og ON og.owner_group_id = c.current_owner_group_id
+      LEFT JOIN engineers en ON en.engineer_id = c.current_sponsor_engineer_id
+    columns:
+      - site
+      - case_id
+      - role_id
+      - role_name
+      - actor_id
+      - actor_name
+mappingProject:
+  id: mapping-project-ocap-mysql-v1
+  label: OCAP MySQL Mapping方案v1
+  version: mapping-project-ocap-mysql-v1
+  ontologyVersion: ocap-ontology-mvp-v1
+  materializationGraph: graph:ocap-explicit-facts
+mappingRules:
+  - id: MappingLotClass
+    label: 批次类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT DISTINCT site,lot_id FROM mysql_ocap_case_bundle
+    iriTemplate: /lot/{site}/{lot_id}
+    targetPattern: Lot/{site}/{lot_id} rdf:type Lot; hasOcapIdentifier lot_id
+    transforms:
+      - lot_id comes from lots.lot_code and is used as stable lot IRI key
+    dictionaryConversions:
+      - 'lot_id: preserve MES lot code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEquipmentClass
+    label: 设备类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT DISTINCT site,equipment_id FROM mysql_ocap_case_bundle
+    iriTemplate: /equipment/{site}/{equipment_id}
+    targetPattern: Equipment/{site}/{equipment_id} rdf:type Equipment; hasOcapIdentifier equipment_id
+    transforms:
+      - blank equipment_id rows are rejected by template binding
+    dictionaryConversions:
+      - 'equipment_id: preserve MES equipment code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingChamberClass
+    label: 腔体类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT DISTINCT site,chamber_id FROM mysql_ocap_case_bundle
+    iriTemplate: /chamber/{site}/{chamber_id}
+    targetPattern: Chamber/{site}/{chamber_id} rdf:type Chamber; hasOcapIdentifier chamber_id
+    transforms:
+      - blank chamber_id rows are rejected by template binding
+    dictionaryConversions:
+      - 'chamber_id: preserve MES chamber code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingProcessStepClass
+    label: 工艺步骤类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT DISTINCT site,process_step FROM mysql_ocap_case_bundle
+    iriTemplate: /process-step/{site}/{process_step}
+    targetPattern: ProcessStep/{site}/{process_step} rdf:type ProcessStep; hasOcapIdentifier process_step
+    transforms:
+      - process_step is coalesced from process_steps.step_code or current_step_name
+    dictionaryConversions:
+      - 'process_step: preserve route step code/name'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingAbnormalEventClass
+    label: 异常事件类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,event_id,event_type,severity,lot_id,equipment_id,rule_id,plan_id FROM mysql_ocap_case_bundle
+    iriTemplate: /abnormal-event/{site}/{event_id}
+    targetPattern: AbnormalEvent/{site}/{event_id} rdf:type AbnormalEvent; hasOcapIdentifier event_id
+    transforms:
+      - event_id is derived from ocap_cases.ocap_no as EVT_{ocap_no}
+    dictionaryConversions:
+      - 'event_type: trigger_type from ocap_cases, severity normalized by priority_rank'
+    unitConversions:
+      - no numeric unit conversion required
+  - id: MappingTriggerRuleClass
+    label: OCAP触发规则类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT DISTINCT site,rule_id FROM mysql_ocap_case_bundle
+    iriTemplate: /ocap-trigger-rule/{site}/{rule_id}
+    targetPattern: OCAPTriggerRule/{site}/{rule_id} rdf:type OCAPTriggerRule; hasOcapIdentifier rule_id
+    transforms:
+      - rule_id is derived from ocap_cases.scenario_code as R_{scenario_code}
+    dictionaryConversions:
+      - 'rule_id: preserve scenario code with R_ prefix'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingPlanClass
+    label: OCAP计划类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT DISTINCT site,plan_id FROM mysql_ocap_case_bundle
+    iriTemplate: /ocap-plan/{site}/{plan_id}
+    targetPattern: OCAPPlan/{site}/{plan_id} rdf:type OCAPPlan; hasOcapIdentifier plan_id
+    transforms:
+      - plan_id is derived from ocap_cases.scenario_code as PLAN_{scenario_code}
+    dictionaryConversions:
+      - 'plan_id: preserve scenario code with PLAN_ prefix'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingCaseClass
+    label: OCAP Case类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,case_id,event_id,case_status FROM mysql_ocap_case_bundle
+    iriTemplate: /ocap-case/{site}/{case_id}
+    targetPattern: OCAPCase/{site}/{case_id} rdf:type OCAPCase; hasOcapIdentifier case_id
+    transforms:
+      - case_id maps directly from ocap_cases.ocap_no
+    dictionaryConversions:
+      - 'case_status: OPEN -> OPENED, IN_PROGRESS -> INVESTIGATING, CLOSED -> CLOSED'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingMeasurementParameterClass
+    label: 量测参数类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_measurement_bundle
+    sourceEntity: mysql_ocap_measurement_bundle
+    sourceQuery: SELECT DISTINCT site,parameter_id,parameter_name FROM mysql_ocap_measurement_bundle
+    iriTemplate: /measurement-parameter/{site}/{parameter_id}
+    targetPattern: MeasurementParameter/{site}/{parameter_id} rdf:type MeasurementParameter; hasOcapIdentifier parameter_id
+    transforms:
+      - parameter_id maps from measurement_runs.measurement_parameter
+    dictionaryConversions:
+      - 'measurement_parameter: preserve EDC/SPC parameter code'
+    unitConversions:
+      - measurement values stay in source unit because unit metadata is not supplied in ocap_mock
+  - id: MappingMeasurementResultClass
+    label: 量测结果类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_measurement_bundle
+    sourceEntity: mysql_ocap_measurement_bundle
+    sourceQuery: SELECT site,measurement_id,parameter_id,measured_value,target_value FROM mysql_ocap_measurement_bundle
+    iriTemplate: /measurement-result/{site}/{measurement_id}
+    targetPattern: MeasurementResult/{site}/{measurement_id} rdf:type MeasurementResult; hasOcapIdentifier measurement_id
+    transforms:
+      - measurement_id is derived from measurement_runs.measurement_run_id as MR_{id}
+    dictionaryConversions:
+      - 'run_status: only completed measurement rows are treated as factual inputs'
+    unitConversions:
+      - numeric values are passed through without unit conversion
+  - id: MappingControlLimitClass
+    label: 控制限类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_measurement_bundle
+    sourceEntity: mysql_ocap_measurement_bundle
+    sourceQuery: SELECT DISTINCT site,limit_id,limit_name,limit_value FROM mysql_ocap_measurement_bundle
+    iriTemplate: /control-limit/{site}/{limit_id}
+    targetPattern: ControlLimit/{site}/{limit_id} rdf:type ControlLimit; hasOcapIdentifier limit_id
+    transforms:
+      - blank limit_id rows are rejected by template binding
+    dictionaryConversions:
+      - 'limit_context: preserve spc_limits.limit_context'
+    unitConversions:
+      - limit_value stays in source numeric scale
+  - id: MappingActionClass
+    label: OCAP动作类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT DISTINCT site,action_id,action_type,action_label FROM mysql_ocap_action_bundle
+    iriTemplate: /ocap-action/{site}/{action_id}
+    targetPattern: OCAPAction/{site}/{action_id} rdf:type OCAPAction; hasOcapIdentifier action_id
+    transforms:
+      - action_id maps from action_codes.action_code
+    dictionaryConversions:
+      - 'action_type: HOLD_LOT, RELEASE, REMEASURE, REWORK, NOTIFY, INVESTIGATE'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingExecutionClass
+    label: 动作执行类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,execution_id,case_id,action_id,action_status FROM mysql_ocap_action_bundle
+    iriTemplate: /action-execution/{site}/{execution_id}
+    targetPattern: ActionExecution/{site}/{execution_id} rdf:type ActionExecution; hasOcapIdentifier execution_id
+    transforms:
+      - execution_id is derived from action_execution_logs.action_execution_log_id as EXE_{id}
+    dictionaryConversions:
+      - 'execution_status: COMPLETED -> COMPLETED, RUNNING -> IN_PROGRESS, other -> REQUIRED'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingDispositionClass
+    label: 处置决策类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_disposition_bundle
+    sourceEntity: mysql_ocap_disposition_bundle
+    sourceQuery: SELECT site,disposition_id,case_id,disposition_code FROM mysql_ocap_disposition_bundle
+    iriTemplate: /disposition/{site}/{disposition_id}
+    targetPattern: DispositionDecision/{site}/{disposition_id} rdf:type DispositionDecision; hasOcapIdentifier disposition_id
+    transforms:
+      - disposition_id is derived from disposition_records.disposition_record_id as DISP_{id}
+    dictionaryConversions:
+      - 'disposition_code: reason_codes.reason_code or CONTINUE_HOLD fallback'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEvidenceClass
+    label: 证据工件类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_disposition_bundle
+    sourceEntity: mysql_ocap_disposition_bundle
+    sourceQuery: SELECT site,evidence_id,evidence_type,evidence_source FROM mysql_ocap_disposition_bundle
+    iriTemplate: /evidence/{site}/{evidence_id}
+    targetPattern: EvidenceArtifact/{site}/{evidence_id} rdf:type EvidenceArtifact; hasOcapIdentifier evidence_id
+    transforms:
+      - evidence_id prefers ocap_record_links.record_link_id and falls back to disposition id
+    dictionaryConversions:
+      - 'evidence_type: preserve ocap_record_links.link_type or DISPOSITION'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingRoleClass
+    label: OCAP责任角色类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_role_bundle
+    sourceEntity: mysql_ocap_role_bundle
+    sourceQuery: SELECT DISTINCT site,role_id,role_name FROM mysql_ocap_role_bundle
+    iriTemplate: /ocap-role/{site}/{role_id}
+    targetPattern: OCAPRole/{site}/{role_id} rdf:type OCAPRole; hasOcapIdentifier role_id
+    transforms:
+      - role_id maps from owner_groups.group_code with UNASSIGNED fallback
+    dictionaryConversions:
+      - 'role_id: preserve owner group code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingActorClass
+    label: OCAP处理人类映射
+    type: class-mapping
+    dataSourceId: mysql_ocap_role_bundle
+    sourceEntity: mysql_ocap_role_bundle
+    sourceQuery: SELECT DISTINCT site,actor_id,actor_name FROM mysql_ocap_role_bundle
+    iriTemplate: /ocap-actor/{site}/{actor_id}
+    targetPattern: OCAPActor/{site}/{actor_id} rdf:type OCAPActor; hasOcapIdentifier actor_id
+    transforms:
+      - actor_id maps from engineers.engineer_code with OCAPSystem fallback
+    dictionaryConversions:
+      - 'actor_id: preserve engineer code or system actor'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEventObservedOnLot
+    label: 异常发生批次关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,event_id,lot_id FROM mysql_ocap_case_bundle
+    iriTemplate: /abnormal-event/{site}/{event_id} -> /lot/{site}/{lot_id}
+    targetPattern: AbnormalEvent/{site}/{event_id} eventObservedOnLot Lot/{site}/{lot_id}
+    joinCondition: ocap_cases.lot_id joins lots.lot_id
+    transforms:
+      - event_id and lot_id are normalized before relation binding
+    dictionaryConversions:
+      - 'lot_id: preserve MES lot code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEventObservedOnEquipment
+    label: 异常发生设备关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,event_id,equipment_id FROM mysql_ocap_case_bundle
+    iriTemplate: /abnormal-event/{site}/{event_id} -> /equipment/{site}/{equipment_id}
+    targetPattern: AbnormalEvent/{site}/{event_id} eventObservedOnEquipment Equipment/{site}/{equipment_id}
+    joinCondition: measurement_runs/process_run_records equipment_id joins equipment.equipment_id
+    transforms:
+      - blank equipment_id rows are rejected by template binding
+    dictionaryConversions:
+      - 'equipment_id: preserve equipment.equipment_code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEventObservedOnChamber
+    label: 异常发生腔体关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,event_id,chamber_id FROM mysql_ocap_case_bundle
+    iriTemplate: /abnormal-event/{site}/{event_id} -> /chamber/{site}/{chamber_id}
+    targetPattern: AbnormalEvent/{site}/{event_id} eventObservedOnChamber Chamber/{site}/{chamber_id}
+    joinCondition: process_run_records.chamber_id joins equipment_chambers.chamber_id
+    transforms:
+      - blank chamber_id rows are rejected by template binding
+    dictionaryConversions:
+      - 'chamber_id: preserve chamber code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEventAtProcessStep
+    label: 异常工艺步骤关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,event_id,process_step FROM mysql_ocap_case_bundle
+    iriTemplate: /abnormal-event/{site}/{event_id} -> /process-step/{site}/{process_step}
+    targetPattern: AbnormalEvent/{site}/{event_id} eventAtProcessStep ProcessStep/{site}/{process_step}
+    joinCondition: lots.current_step_id or ocap_cases.current_step_name provides process step
+    transforms:
+      - process_step is coalesced before relation binding
+    dictionaryConversions:
+      - 'process_step: preserve route step code/name'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEventBasedOnMeasurement
+    label: 异常基于量测关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,event_id,measurement_id FROM mysql_ocap_case_bundle
+    iriTemplate: /abnormal-event/{site}/{event_id} -> /measurement-result/{site}/{measurement_id}
+    targetPattern: AbnormalEvent/{site}/{event_id} eventBasedOnMeasurement MeasurementResult/{site}/{measurement_id}
+    joinCondition: ocap_cases.lot_id joins measurement_runs.lot_id
+    transforms:
+      - blank measurement_id rows are rejected by template binding
+    dictionaryConversions:
+      - 'measurement_id: MR_{measurement_run_id}'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingMeasurementForParameter
+    label: 量测参数关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_measurement_bundle
+    sourceEntity: mysql_ocap_measurement_bundle
+    sourceQuery: SELECT site,measurement_id,parameter_id FROM mysql_ocap_measurement_bundle
+    iriTemplate: /measurement-result/{site}/{measurement_id} -> /measurement-parameter/{site}/{parameter_id}
+    targetPattern: MeasurementResult/{site}/{measurement_id} measurementForParameter MeasurementParameter/{site}/{parameter_id}
+    joinCondition: measurement_runs.measurement_parameter maps to MeasurementParameter
+    transforms:
+      - parameter code is normalized before relation binding
+    dictionaryConversions:
+      - 'parameter_id: preserve measurement parameter'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingMeasurementComparedWithLimit
+    label: 量测对比控制限关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_measurement_bundle
+    sourceEntity: mysql_ocap_measurement_bundle
+    sourceQuery: SELECT site,measurement_id,limit_id FROM mysql_ocap_measurement_bundle
+    iriTemplate: /measurement-result/{site}/{measurement_id} -> /control-limit/{site}/{limit_id}
+    targetPattern: MeasurementResult/{site}/{measurement_id} measurementComparedWithLimit ControlLimit/{site}/{limit_id}
+    joinCondition: measurement_runs product/step/parameter joins spc_limits
+    transforms:
+      - blank limit_id rows are rejected by template binding
+    dictionaryConversions:
+      - 'limit_id: LIMIT_{spc_limit_id}'
+    unitConversions:
+      - limit_value stays in source numeric scale
+  - id: MappingEventRelatedToLimit
+    label: 异常关联控制限关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_measurement_bundle
+    sourceEntity: mysql_ocap_measurement_bundle
+    sourceQuery: SELECT site,event_id,limit_id FROM mysql_ocap_measurement_bundle
+    iriTemplate: /abnormal-event/{site}/{event_id} -> /control-limit/{site}/{limit_id}
+    targetPattern: AbnormalEvent/{site}/{event_id} eventRelatedToLimit ControlLimit/{site}/{limit_id}
+    joinCondition: measurement bundle carries event_id and joined spc limit
+    transforms:
+      - blank event_id or limit_id rows are rejected
+    dictionaryConversions:
+      - 'limit_context: preserve SPC limit context'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEventViolatesRule
+    label: 异常违反触发规则关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,event_id,rule_id FROM mysql_ocap_case_bundle
+    iriTemplate: /abnormal-event/{site}/{event_id} -> /ocap-trigger-rule/{site}/{rule_id}
+    targetPattern: AbnormalEvent/{site}/{event_id} eventViolatesRule OCAPTriggerRule/{site}/{rule_id}
+    joinCondition: ocap_cases.scenario_code derives the OCAP trigger rule code
+    transforms:
+      - blank event_id or rule_id rows are rejected
+    dictionaryConversions:
+      - 'rule_id: R_{scenario_code}'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingRuleHandledByPlan
+    label: 触发规则对应计划关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,rule_id,plan_id FROM mysql_ocap_case_bundle
+    iriTemplate: /ocap-trigger-rule/{site}/{rule_id} -> /ocap-plan/{site}/{plan_id}
+    targetPattern: OCAPTriggerRule/{site}/{rule_id} ruleHandledByPlan OCAPPlan/{site}/{plan_id}
+    joinCondition: scenario_code maps both rule_id and plan_id to the same OCAP scenario
+    transforms:
+      - duplicate rule to plan rows are deduplicated by RDF set semantics
+    dictionaryConversions:
+      - 'plan_id: PLAN_{scenario_code}'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingCaseTriggeredByEvent
+    label: Case触发事件关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,case_id,event_id FROM mysql_ocap_case_bundle
+    iriTemplate: /ocap-case/{site}/{case_id} -> /abnormal-event/{site}/{event_id}
+    targetPattern: OCAPCase/{site}/{case_id} caseTriggeredByEvent AbnormalEvent/{site}/{event_id}
+    joinCondition: event_id is derived from the same ocap_cases.ocap_no
+    transforms:
+      - case_id and event_id are normalized before relation binding
+    dictionaryConversions:
+      - 'case_status: preserve normalized case status for downstream views'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingCaseExecutesPlan
+    label: Case执行计划关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_case_bundle
+    sourceEntity: mysql_ocap_case_bundle
+    sourceQuery: SELECT site,case_id,plan_id FROM mysql_ocap_case_bundle
+    iriTemplate: /ocap-case/{site}/{case_id} -> /ocap-plan/{site}/{plan_id}
+    targetPattern: OCAPCase/{site}/{case_id} caseExecutesPlan OCAPPlan/{site}/{plan_id}
+    joinCondition: ocap_cases.scenario_code derives the selected plan
+    transforms:
+      - case_id and plan_id are normalized before relation binding
+    dictionaryConversions:
+      - 'plan_id: PLAN_{scenario_code}'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingPlanRequiresAction
+    label: 计划要求动作关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,plan_id,action_id FROM mysql_ocap_action_bundle
+    iriTemplate: /ocap-plan/{site}/{plan_id} -> /ocap-action/{site}/{action_id}
+    targetPattern: OCAPPlan/{site}/{plan_id} planRequiresAction OCAPAction/{site}/{action_id}
+    joinCondition: action_execution_logs.ocap_case_id joins ocap_cases.scenario_code and action_codes.action_code
+    transforms:
+      - action_id is normalized before relation binding
+    dictionaryConversions:
+      - 'action_type: normalize to OCAP action_type value set'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingCaseHasExecution
+    label: Case拥有动作执行关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,case_id,execution_id FROM mysql_ocap_action_bundle
+    iriTemplate: /ocap-case/{site}/{case_id} -> /action-execution/{site}/{execution_id}
+    targetPattern: OCAPCase/{site}/{case_id} caseHasActionExecution ActionExecution/{site}/{execution_id}
+    joinCondition: action_execution_logs.ocap_case_id joins ocap_cases.ocap_case_id
+    transforms:
+      - execution_id is normalized before relation binding
+    dictionaryConversions:
+      - 'action_status: normalize to OCAP action_status value set'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingExecutionImplementsAction
+    label: 动作执行实现动作关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,execution_id,action_id FROM mysql_ocap_action_bundle
+    iriTemplate: /action-execution/{site}/{execution_id} -> /ocap-action/{site}/{action_id}
+    targetPattern: ActionExecution/{site}/{execution_id} executionImplementsAction OCAPAction/{site}/{action_id}
+    joinCondition: action_execution_logs.action_code_id joins action_codes.action_code_id
+    transforms:
+      - blank action_id rows are rejected
+    dictionaryConversions:
+      - 'action_id: trim and preserve action code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingExecutionAppliesToLot
+    label: 动作执行作用批次关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,execution_id,lot_id FROM mysql_ocap_action_bundle
+    iriTemplate: /action-execution/{site}/{execution_id} -> /lot/{site}/{lot_id}
+    targetPattern: ActionExecution/{site}/{execution_id} actionAppliesToLot Lot/{site}/{lot_id}
+    joinCondition: action execution joins ocap case lot
+    transforms:
+      - execution_id and lot_id are normalized before relation binding
+    dictionaryConversions:
+      - 'lot_id: preserve MES lot code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingExecutionAppliesToEquipment
+    label: 动作执行作用设备关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,execution_id,equipment_id FROM mysql_ocap_action_bundle
+    iriTemplate: /action-execution/{site}/{execution_id} -> /equipment/{site}/{equipment_id}
+    targetPattern: ActionExecution/{site}/{execution_id} actionAppliesToEquipment Equipment/{site}/{equipment_id}
+    joinCondition: lot process run joins equipment
+    transforms:
+      - blank equipment_id rows are rejected
+    dictionaryConversions:
+      - 'equipment_id: preserve equipment code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingExecutionAppliesToChamber
+    label: 动作执行作用腔体关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,execution_id,chamber_id FROM mysql_ocap_action_bundle
+    iriTemplate: /action-execution/{site}/{execution_id} -> /chamber/{site}/{chamber_id}
+    targetPattern: ActionExecution/{site}/{execution_id} actionAppliesToChamber Chamber/{site}/{chamber_id}
+    joinCondition: lot process run joins equipment_chambers
+    transforms:
+      - blank chamber_id rows are rejected
+    dictionaryConversions:
+      - 'chamber_id: preserve chamber code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingActionPerformedBy
+    label: 动作执行人关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,execution_id,actor_id FROM mysql_ocap_action_bundle
+    iriTemplate: /action-execution/{site}/{execution_id} -> /ocap-actor/{site}/{actor_id}
+    targetPattern: ActionExecution/{site}/{execution_id} actionPerformedBy OCAPActor/{site}/{actor_id}
+    joinCondition: action_execution_logs.executed_by/requested_by maps to OCAP actor identifier
+    transforms:
+      - executed_by has priority over requested_by
+    dictionaryConversions:
+      - 'actor_id: preserve engineer/system code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingActionActorHasRole
+    label: 动作执行人角色关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_action_bundle
+    sourceEntity: mysql_ocap_action_bundle
+    sourceQuery: SELECT site,actor_id,role_id FROM mysql_ocap_action_bundle
+    iriTemplate: /ocap-actor/{site}/{actor_id} -> /ocap-role/{site}/{role_id}
+    targetPattern: OCAPActor/{site}/{actor_id} actorHasRole OCAPRole/{site}/{role_id}
+    joinCondition: action_execution_logs executed/requested actor is assigned ACTION_EXECUTOR role
+    transforms:
+      - numeric engineer IDs are resolved to engineers.engineer_code before IRI binding
+    dictionaryConversions:
+      - 'role_id: ACTION_EXECUTOR'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingCaseHasDisposition
+    label: Case拥有处置关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_disposition_bundle
+    sourceEntity: mysql_ocap_disposition_bundle
+    sourceQuery: SELECT site,case_id,disposition_id FROM mysql_ocap_disposition_bundle
+    iriTemplate: /ocap-case/{site}/{case_id} -> /disposition/{site}/{disposition_id}
+    targetPattern: OCAPCase/{site}/{case_id} caseHasDisposition DispositionDecision/{site}/{disposition_id}
+    joinCondition: disposition_records.ocap_case_id joins ocap_cases.ocap_case_id
+    transforms:
+      - disposition_id is normalized before relation binding
+    dictionaryConversions:
+      - 'disposition_code: preserve reason code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingDecisionAppliesToLot
+    label: 处置适用批次关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_disposition_bundle
+    sourceEntity: mysql_ocap_disposition_bundle
+    sourceQuery: SELECT site,disposition_id,lot_id FROM mysql_ocap_disposition_bundle
+    iriTemplate: /disposition/{site}/{disposition_id} -> /lot/{site}/{lot_id}
+    targetPattern: DispositionDecision/{site}/{disposition_id} decisionAppliesToLot Lot/{site}/{lot_id}
+    joinCondition: disposition case joins lot
+    transforms:
+      - lot_id is normalized before relation binding
+    dictionaryConversions:
+      - 'lot_id: preserve MES lot code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingDecisionSupportedByEvidence
+    label: 处置证据支撑关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_disposition_bundle
+    sourceEntity: mysql_ocap_disposition_bundle
+    sourceQuery: SELECT site,disposition_id,evidence_id FROM mysql_ocap_disposition_bundle
+    iriTemplate: /disposition/{site}/{disposition_id} -> /evidence/{site}/{evidence_id}
+    targetPattern: DispositionDecision/{site}/{disposition_id} decisionSupportedByEvidence EvidenceArtifact/{site}/{evidence_id}
+    joinCondition: disposition record joins optional ocap_record_links
+    transforms:
+      - evidence_id falls back to disposition id when record_link is absent
+    dictionaryConversions:
+      - 'evidence_type: preserve record link type'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingCaseHasEvidence
+    label: Case拥有证据关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_disposition_bundle
+    sourceEntity: mysql_ocap_disposition_bundle
+    sourceQuery: SELECT site,case_id,evidence_id FROM mysql_ocap_disposition_bundle
+    iriTemplate: /ocap-case/{site}/{case_id} -> /evidence/{site}/{evidence_id}
+    targetPattern: OCAPCase/{site}/{case_id} caseHasEvidence EvidenceArtifact/{site}/{evidence_id}
+    joinCondition: case disposition joins optional evidence record
+    transforms:
+      - case_id and evidence_id are normalized before relation binding
+    dictionaryConversions:
+      - 'evidence_type: preserve record link type'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingEvidenceDerivedFromMeasurement
+    label: 证据来源量测关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_disposition_bundle
+    sourceEntity: mysql_ocap_disposition_bundle
+    sourceQuery: SELECT site,evidence_id,measurement_id FROM mysql_ocap_disposition_bundle
+    iriTemplate: /evidence/{site}/{evidence_id} -> /measurement-result/{site}/{measurement_id}
+    targetPattern: EvidenceArtifact/{site}/{evidence_id} evidenceDerivedFromMeasurement MeasurementResult/{site}/{measurement_id}
+    joinCondition: disposition lot joins measurement_runs.lot_id
+    transforms:
+      - blank measurement_id rows are rejected by template binding
+    dictionaryConversions:
+      - 'measurement_id: MR_{measurement_run_id}'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingCaseEscalatedToRole
+    label: Case升级责任角色关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_role_bundle
+    sourceEntity: mysql_ocap_role_bundle
+    sourceQuery: SELECT site,case_id,role_id FROM mysql_ocap_role_bundle
+    iriTemplate: /ocap-case/{site}/{case_id} -> /ocap-role/{site}/{role_id}
+    targetPattern: OCAPCase/{site}/{case_id} caseEscalatedTo OCAPRole/{site}/{role_id}
+    joinCondition: ocap_cases.current_owner_group_id joins owner_groups.owner_group_id
+    transforms:
+      - role_id falls back to UNASSIGNED when owner group is absent
+    dictionaryConversions:
+      - 'role_id: preserve owner group code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingRoleAssignedToActor
+    label: 责任角色分配处理人关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_role_bundle
+    sourceEntity: mysql_ocap_role_bundle
+    sourceQuery: SELECT site,role_id,actor_id FROM mysql_ocap_role_bundle
+    iriTemplate: /ocap-role/{site}/{role_id} -> /ocap-actor/{site}/{actor_id}
+    targetPattern: OCAPRole/{site}/{role_id} roleAssignedToActor OCAPActor/{site}/{actor_id}
+    joinCondition: ocap_cases.current_sponsor_engineer_id joins engineers.engineer_id
+    transforms:
+      - actor_id falls back to OCAPSystem when sponsor is absent
+    dictionaryConversions:
+      - 'actor_id: preserve engineer code'
+    unitConversions:
+      - no unit conversion required
+  - id: MappingActorHasRole
+    label: 处理人拥有角色关系映射
+    type: relation-mapping
+    dataSourceId: mysql_ocap_role_bundle
+    sourceEntity: mysql_ocap_role_bundle
+    sourceQuery: SELECT site,actor_id,role_id FROM mysql_ocap_role_bundle
+    iriTemplate: /ocap-actor/{site}/{actor_id} -> /ocap-role/{site}/{role_id}
+    targetPattern: OCAPActor/{site}/{actor_id} actorHasRole OCAPRole/{site}/{role_id}
+    joinCondition: explicit inverse of roleAssignedToActor for SHACL-ready ABox
+    transforms:
+      - actor_id and role_id are normalized before relation binding
+    dictionaryConversions:
+      - 'role_id: preserve owner group code'
+    unitConversions:
+      - no unit conversion required
+reasoningRules:
+  - id: RuleEventTriggersPlan
+    label: R-OCAP-EVENT-TRIGGERS-PLAN 异常触发计划规则
+    group: trigger
+    groupLabel: OCAP触发链
+    type: fixed-relation-chain
+    status: enabled
+    version: v1
+    premise:
+      - AbnormalEvent eventViolatesRule OCAPTriggerRule
+      - OCAPTriggerRule ruleHandledByPlan OCAPPlan
+    conditions:
+      - AbnormalEvent must have event_id and severity
+      - OCAPTriggerRule must be linked to an enabled OCAPPlan
+    timeWindow: Event and trigger rule are evaluated at the event detection time; no cross-case window inference in MVP.
+    testCases:
+      - EVT_FOC20260300154 + R_MEAS_RECIPE_WHOLE_LOT_GOF + PLAN_MEAS_RECIPE_WHOLE_LOT_GOF => AbnormalEvent eventTriggersPlan OCAPPlan
+      - EVT_OCAP20260518001 + R_MEAS_RECIPE_SINGLE_WAFER_GOF + PLAN_MEAS_RECIPE_SINGLE_WAFER_GOF => AbnormalEvent eventTriggersPlan OCAPPlan
+    conclusion: AbnormalEvent eventTriggersPlan OCAPPlan
+    explanationTemplate: 事件违反触发规则，且该规则由OCAP计划处理，因此物化事件触发计划的推理事实。
+    materialization: true
+    sparqlPath: AbnormalEvent -eventViolatesRule-> OCAPTriggerRule -ruleHandledByPlan-> OCAPPlan
+jobs:
+  rdf:
+    id: RdfJobOcapMysqlV1
+    status: completed
+    input: source:mysql_ocap_case_bundle,mysql_ocap_measurement_bundle,mysql_ocap_action_bundle,mysql_ocap_disposition_bundle,mysql_ocap_role_bundle
+    output: graph:ocap-explicit-facts
+  inference:
+    id: InferenceJobOcapMysqlTriggerV1
+    status: completed
+    input: graph:ocap-explicit-facts
+    output: graph:ocap-inferred-facts
+    ruleId: RuleEventTriggersPlan
+queryPlans:
+  - id: OCAPPlanTriggerQuery
+    intent: ocap-trigger-explanation
+    sampleQuestion: FOC20260300154为什么触发MEAS_RECIPE_WHOLE_LOT_GOF的OCAP计划？
+    llmBoundary: LLM identifies OCAP intent, drafts SPARQL and writes explanation; facts must come from OCAP RDF, action status and evidence graph.
+    generatedSparql: |
+      PREFIX ocap: <http://www.semanticweb.org/ocap/ontology#>
+      SELECT DISTINCT ?event ?rule ?plan
+      WHERE {
+        ?event ocap:eventViolatesRule ?rule ;
+          ocap:eventTriggersPlan ?plan .
+        ?rule ocap:ruleHandledByPlan ?plan .
+      }

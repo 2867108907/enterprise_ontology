@@ -1,0 +1,1614 @@
+@prefix bm: <http://www.semanticweb.org/ocap/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://www.semanticweb.org/ocap/ontology> a owl:Ontology ;
+    rdfs:label "晶圆厂MES OCAP本体"@zh ;
+    rdfs:comment "纯OCAP领域本体，覆盖异常事件、触发规则、OCAP计划、case、动作执行、处置、证据和责任角色；不包含数据源、Mapping、RDF作业或LLM日志等平台配置对象。"@zh ;
+    owl:versionInfo "ocap-ontology-mvp-v1" .
+
+bm:EquipmentAlarmEvent a owl:Class ;
+    rdfs:label "设备报警事件"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "由设备报警、腔体故障或设备状态异常产生的OCAP事件。"@zh ;
+    rdfs:subClassOf bm:AbnormalEvent .
+
+bm:EquipmentHoldAction a owl:Class ;
+    rdfs:label "Hold设备动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "对异常设备或腔体执行hold、停机或限制生产的动作定义。"@zh ;
+    rdfs:subClassOf bm:ContainmentAction .
+
+bm:EscalationAction a owl:Class ;
+    rdfs:label "升级动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "在严重度高或超时未处理时升级到更高责任角色的动作。"@zh ;
+    rdfs:subClassOf bm:OCAPAction .
+
+bm:LotHoldAction a owl:Class ;
+    rdfs:label "Hold批次动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "对受影响批次执行hold或隔离的动作定义。"@zh ;
+    rdfs:subClassOf bm:ContainmentAction .
+
+bm:NotificationAction a owl:Class ;
+    rdfs:label "通知动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "向制程、设备、生产或质量角色发送通知的动作。"@zh ;
+    rdfs:subClassOf bm:OCAPAction .
+
+bm:OutOfControlEvent a owl:Class ;
+    rdfs:label "OOC事件"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "违反SPC控制限或趋势规则的异常事件。"@zh ;
+    rdfs:subClassOf bm:AbnormalEvent .
+
+bm:OutOfSpecEvent a owl:Class ;
+    rdfs:label "OOS事件"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "违反产品规格上下限的异常事件。"@zh ;
+    rdfs:subClassOf bm:AbnormalEvent .
+
+bm:ReleaseAction a owl:Class ;
+    rdfs:label "放行动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "在证据支持风险可接受后释放批次或设备。"@zh ;
+    rdfs:subClassOf bm:DispositionAction .
+
+bm:RemeasureAction a owl:Class ;
+    rdfs:label "复测动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "对异常晶圆、批次或量测结果执行复测确认。"@zh ;
+    rdfs:subClassOf bm:InvestigationAction .
+
+bm:ReworkAction a owl:Class ;
+    rdfs:label "返工动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "对异常批次执行返工处置。"@zh ;
+    rdfs:subClassOf bm:DispositionAction .
+
+bm:ScrapAction a owl:Class ;
+    rdfs:label "报废动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "对不可接受风险的晶圆或批次执行报废处置。"@zh ;
+    rdfs:subClassOf bm:DispositionAction .
+
+bm:aLARM_CODE a bm:ViolationType,
+        owl:NamedIndividual ;
+    rdfs:label "Alarm Code"@zh .
+
+bm:cLOSED a bm:CaseStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Closed"@zh .
+
+bm:cOMPLETED a bm:ActionStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Completed"@zh .
+
+bm:cONTAINED a bm:CaseStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Contained"@zh .
+
+bm:cONTINUE_HOLD a bm:DispositionCode,
+        owl:NamedIndividual ;
+    rdfs:label "Continue Hold"@zh .
+
+bm:cRITICAL a bm:Severity,
+        owl:NamedIndividual ;
+    rdfs:label "Critical"@zh .
+
+bm:cardinality a owl:AnnotationProperty .
+
+bm:dISPOSITIONED a bm:CaseStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Dispositioned"@zh .
+
+bm:domainLayer a owl:AnnotationProperty .
+
+bm:domainSource a owl:AnnotationProperty .
+
+bm:domainStatus a owl:AnnotationProperty .
+
+bm:eQUIPMENT_ALARM a bm:EventType,
+        owl:NamedIndividual ;
+    rdfs:label "Equipment Alarm"@zh .
+
+bm:eSCALATE a bm:ActionType,
+        owl:NamedIndividual ;
+    rdfs:label "Escalate"@zh .
+
+bm:hIGH a bm:Severity,
+        owl:NamedIndividual ;
+    rdfs:label "High"@zh .
+
+bm:hOLD_EQUIPMENT a bm:ActionType,
+        owl:NamedIndividual ;
+    rdfs:label "Hold Equipment"@zh .
+
+bm:hOLD_LOT a bm:ActionType,
+        owl:NamedIndividual ;
+    rdfs:label "Hold Lot"@zh .
+
+bm:hasComment a owl:DatatypeProperty ;
+    rdfs:label "说明"@zh ;
+    bm:cardinality "many" ;
+    rdfs:comment "领域对象的补充说明或工程注释。"@zh ;
+    rdfs:domain bm:OCAPEntity ;
+    rdfs:range xsd:string .
+
+bm:hasOcapIdentifier a owl:DatatypeProperty ;
+    rdfs:label "OCAP对象标识"@zh ;
+    bm:cardinality "many" ;
+    rdfs:comment "OCAP领域对象的稳定业务标识。"@zh ;
+    rdfs:domain bm:OCAPEntity ;
+    rdfs:range xsd:string .
+
+bm:iNVESTIGATE a bm:ActionType,
+        owl:NamedIndividual ;
+    rdfs:label "Investigate"@zh .
+
+bm:iNVESTIGATING a bm:CaseStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Investigating"@zh .
+
+bm:iN_PROGRESS a bm:ActionStatus,
+        owl:NamedIndividual ;
+    rdfs:label "In Progress"@zh .
+
+bm:isAbstractConcept a owl:AnnotationProperty .
+
+bm:lOW a bm:Severity,
+        owl:NamedIndividual ;
+    rdfs:label "Low"@zh .
+
+bm:lOWER_CONTROL_LIMIT a bm:ViolationType,
+        owl:NamedIndividual ;
+    rdfs:label "Lower Control Limit"@zh .
+
+bm:mEDIUM a bm:Severity,
+        owl:NamedIndividual ;
+    rdfs:label "Medium"@zh .
+
+bm:nELSON_RULE a bm:ViolationType,
+        owl:NamedIndividual ;
+    rdfs:label "Nelson Rule"@zh .
+
+bm:nOTIFY a bm:ActionType,
+        owl:NamedIndividual ;
+    rdfs:label "Notify"@zh .
+
+bm:oOS a bm:EventType,
+        owl:NamedIndividual ;
+    rdfs:label "OOS"@zh .
+
+bm:oPENED a bm:CaseStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Opened"@zh .
+
+bm:oVERDUE a bm:ActionStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Overdue"@zh .
+
+bm:rECIPE_MISMATCH a bm:EventType,
+        owl:NamedIndividual ;
+    rdfs:label "Recipe Mismatch"@zh .
+
+bm:rELEASE a bm:ActionType,
+        bm:DispositionCode,
+        owl:NamedIndividual ;
+    rdfs:label "Release"@zh .
+
+bm:rEMEASURE a bm:ActionType,
+        bm:DispositionCode,
+        owl:NamedIndividual ;
+    rdfs:label "Remeasure"@zh .
+
+bm:rEQUIRED a bm:ActionStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Required"@zh .
+
+bm:rEWORK a bm:ActionType,
+        bm:DispositionCode,
+        owl:NamedIndividual ;
+    rdfs:label "Rework"@zh .
+
+bm:relationKind a owl:AnnotationProperty .
+
+bm:relationshipDirection a owl:AnnotationProperty .
+
+bm:sCRAP a bm:ActionType,
+        bm:DispositionCode,
+        owl:NamedIndividual ;
+    rdfs:label "Scrap"@zh .
+
+bm:sPC_OOC a bm:EventType,
+        owl:NamedIndividual ;
+    rdfs:label "SPC OOC"@zh .
+
+bm:sPEC_LIMIT a bm:ViolationType,
+        owl:NamedIndividual ;
+    rdfs:label "Specification Limit"@zh .
+
+bm:sPLIT a bm:DispositionCode,
+        owl:NamedIndividual ;
+    rdfs:label "Split"@zh .
+
+bm:synonym a owl:AnnotationProperty .
+
+bm:uPPER_CONTROL_LIMIT a bm:ViolationType,
+        owl:NamedIndividual ;
+    rdfs:label "Upper Control Limit"@zh .
+
+bm:valueSetClass a owl:AnnotationProperty .
+
+bm:wAIVED a bm:ActionStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Waived"@zh .
+
+bm:wESTERN_ELECTRIC a bm:ViolationType,
+        owl:NamedIndividual ;
+    rdfs:label "Western Electric Rule"@zh .
+
+bm:InvestigationAction a owl:Class ;
+    rdfs:label "调查动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "分析异常原因所需的检查、复测、设备诊断或工程review动作。"@zh ;
+    rdfs:subClassOf bm:OCAPAction .
+
+bm:actionAppliesToChamber a owl:ObjectProperty ;
+    rdfs:label "动作作用于腔体"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "动作执行所作用的腔体。"@zh ;
+    rdfs:domain bm:ActionExecution ;
+    rdfs:range bm:Chamber ;
+    owl:inverseOf bm:chamberTargetedByActionExecution .
+
+bm:actionAppliesToEquipment a owl:ObjectProperty ;
+    rdfs:label "动作作用于设备"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "动作执行所作用的设备。"@zh ;
+    rdfs:domain bm:ActionExecution ;
+    rdfs:range bm:Equipment ;
+    owl:inverseOf bm:equipmentTargetedByActionExecution .
+
+bm:actionAppliesToLot a owl:ObjectProperty ;
+    rdfs:label "动作作用于批次"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "动作执行所作用的批次。"@zh ;
+    rdfs:domain bm:ActionExecution ;
+    rdfs:range bm:Lot ;
+    owl:inverseOf bm:lotTargetedByActionExecution .
+
+bm:actionExecutionBelongsToCase a owl:ObjectProperty ;
+    rdfs:label "动作执行属于Case"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:ActionExecution ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseHasActionExecution .
+
+bm:actionImplementedByExecution a owl:ObjectProperty ;
+    rdfs:label "动作由执行实现"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPAction ;
+    rdfs:range bm:ActionExecution ;
+    owl:inverseOf bm:executionImplementsAction .
+
+bm:actionRequiredByCase a owl:ObjectProperty ;
+    rdfs:label "动作被Case要求"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "inferred-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPAction ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseRequiresAction .
+
+bm:actionRequiredByPlan a owl:ObjectProperty ;
+    rdfs:label "动作被计划要求"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPAction ;
+    rdfs:range bm:OCAPPlan ;
+    owl:inverseOf bm:planRequiresAction .
+
+bm:actorAssignedRole a owl:ObjectProperty ;
+    rdfs:label "人员被分配角色"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPActor ;
+    rdfs:range bm:OCAPRole ;
+    owl:inverseOf bm:roleAssignedToActor .
+
+bm:actorPerformedAction a owl:ObjectProperty ;
+    rdfs:label "人员执行动作"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPActor ;
+    rdfs:range bm:ActionExecution ;
+    owl:inverseOf bm:actionPerformedBy .
+
+bm:caseEscalatedTo a owl:ObjectProperty ;
+    rdfs:label "Case升级给角色"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "高严重度或超时case升级到的责任角色。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:OCAPRole ;
+    owl:inverseOf bm:roleReceivesEscalatedCase .
+
+bm:caseHasActionExecution a owl:ObjectProperty ;
+    rdfs:label "Case拥有动作执行"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "case中具体动作的执行记录。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:ActionExecution ;
+    owl:inverseOf bm:actionExecutionBelongsToCase .
+
+bm:caseHasCorrectiveAction a owl:ObjectProperty ;
+    rdfs:label "Case拥有纠正措施"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "case中定义或执行的纠正措施。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:CorrectiveAction ;
+    owl:inverseOf bm:correctiveActionBelongsToCase .
+
+bm:caseHasEvidence a owl:ObjectProperty ;
+    rdfs:label "Case拥有证据"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "case收集或引用的证据。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:EvidenceArtifact ;
+    owl:inverseOf bm:evidenceBelongsToCase .
+
+bm:caseHasPreventiveAction a owl:ObjectProperty ;
+    rdfs:label "Case拥有预防措施"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "case中定义或执行的预防措施。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:PreventiveAction ;
+    owl:inverseOf bm:preventiveActionBelongsToCase .
+
+bm:caseIdentifiesRootCause a owl:ObjectProperty ;
+    rdfs:label "Case识别根因"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "case调查得到的根因。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:RootCause ;
+    owl:inverseOf bm:rootCauseIdentifiedByCase .
+
+bm:caseRequiresAction a owl:ObjectProperty ;
+    rdfs:label "Case要求动作"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "inferred-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "由case执行计划和计划要求动作推出当前case必须执行的动作。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:OCAPAction ;
+    owl:inverseOf bm:actionRequiredByCase ;
+    owl:propertyChainAxiom ( bm:caseExecutesPlan bm:planRequiresAction ) .
+
+bm:chamberHasAbnormalEvent a owl:ObjectProperty ;
+    rdfs:label "腔体发生异常"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Chamber ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventObservedOnChamber .
+
+bm:chamberTargetedByActionExecution a owl:ObjectProperty ;
+    rdfs:label "腔体被动作作用"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Chamber ;
+    rdfs:range bm:ActionExecution ;
+    owl:inverseOf bm:actionAppliesToChamber .
+
+bm:controlLimitComparedByMeasurement a owl:ObjectProperty ;
+    rdfs:label "被量测结果对比"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:ControlLimit ;
+    rdfs:range bm:MeasurementResult ;
+    owl:inverseOf bm:measurementComparedWithLimit .
+
+bm:controlLimitRelatedToEvent a owl:ObjectProperty ;
+    rdfs:label "控制限关联异常"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "inferred-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:ControlLimit ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventRelatedToLimit .
+
+bm:correctiveActionBelongsToCase a owl:ObjectProperty ;
+    rdfs:label "纠正措施属于Case"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:CorrectiveAction ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseHasCorrectiveAction .
+
+bm:decisionAppliesToLot a owl:ObjectProperty ;
+    rdfs:label "处置适用于批次"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "处置决策适用的批次。"@zh ;
+    rdfs:domain bm:DispositionDecision ;
+    rdfs:range bm:Lot ;
+    owl:inverseOf bm:lotHasDispositionDecision .
+
+bm:dispositionBelongsToCase a owl:ObjectProperty ;
+    rdfs:label "处置属于Case"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:DispositionDecision ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseHasDisposition .
+
+bm:equipmentHasAbnormalEvent a owl:ObjectProperty ;
+    rdfs:label "设备发生异常"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Equipment ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventObservedOnEquipment .
+
+bm:equipmentTargetedByActionExecution a owl:ObjectProperty ;
+    rdfs:label "设备被动作作用"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Equipment ;
+    rdfs:range bm:ActionExecution ;
+    owl:inverseOf bm:actionAppliesToEquipment .
+
+bm:eventObservedOnChamber a owl:ObjectProperty ;
+    rdfs:label "异常发生于腔体"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "异常事件关联到多腔设备中的具体腔体。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:Chamber ;
+    owl:inverseOf bm:chamberHasAbnormalEvent .
+
+bm:eventObservedOnEquipment a owl:ObjectProperty ;
+    rdfs:label "异常发生于设备"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "异常事件关联到生产、量测或报警设备。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:Equipment ;
+    owl:inverseOf bm:equipmentHasAbnormalEvent .
+
+bm:eventObservedOnLot a owl:ObjectProperty ;
+    rdfs:label "异常发生于批次"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "异常事件关联到受影响或被观察到的生产批次。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:Lot ;
+    owl:inverseOf bm:lotHasAbnormalEvent .
+
+bm:eventObservedOnWafer a owl:ObjectProperty ;
+    rdfs:label "异常发生于晶圆"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "异常事件关联到具体晶圆。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:Wafer ;
+    owl:inverseOf bm:waferHasAbnormalEvent .
+
+bm:eventOpenedCase a owl:ObjectProperty ;
+    rdfs:label "异常打开Case"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseTriggeredByEvent .
+
+bm:eventRelatedToLimit a owl:ObjectProperty ;
+    rdfs:label "异常关联控制限"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "inferred-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "由异常事件关联量测结果、量测结果关联控制限推出。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:ControlLimit ;
+    owl:inverseOf bm:controlLimitRelatedToEvent ;
+    owl:propertyChainAxiom ( bm:eventBasedOnMeasurement bm:measurementComparedWithLimit ) .
+
+bm:evidenceBelongsToCase a owl:ObjectProperty ;
+    rdfs:label "证据属于Case"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:EvidenceArtifact ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseHasEvidence .
+
+bm:evidenceDerivedFromMeasurement a owl:ObjectProperty ;
+    rdfs:label "证据来源于量测"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "证据由量测结果或复测结果生成。"@zh ;
+    rdfs:domain bm:EvidenceArtifact ;
+    rdfs:range bm:MeasurementResult ;
+    owl:inverseOf bm:measurementProvidesEvidence .
+
+bm:evidenceSupportsDecision a owl:ObjectProperty ;
+    rdfs:label "证据支撑处置"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:EvidenceArtifact ;
+    rdfs:range bm:DispositionDecision ;
+    owl:inverseOf bm:decisionSupportedByEvidence .
+
+bm:hasClosedAt a owl:DatatypeProperty ;
+    rdfs:label "Case关闭时间"@zh ;
+    bm:cardinality "zero-or-one" ;
+    rdfs:comment "OCAP case关闭时间。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range xsd:string .
+
+bm:hasDueAt a owl:DatatypeProperty ;
+    rdfs:label "截止时间"@zh ;
+    bm:cardinality "zero-or-one" ;
+    rdfs:comment "动作执行截止时间。"@zh ;
+    rdfs:domain bm:ActionExecution ;
+    rdfs:range xsd:string .
+
+bm:hasLowerControlLimit a owl:DatatypeProperty ;
+    rdfs:label "控制下限"@zh ;
+    bm:cardinality "zero-or-one" ;
+    rdfs:comment "控制下限或规格下限。"@zh ;
+    rdfs:domain bm:ControlLimit ;
+    rdfs:range xsd:decimal .
+
+bm:hasMeasuredValue a owl:DatatypeProperty ;
+    rdfs:label "实测值"@zh ;
+    bm:cardinality "zero-or-one" ;
+    rdfs:comment "量测实际数值。"@zh ;
+    rdfs:domain bm:MeasurementResult ;
+    rdfs:range xsd:decimal .
+
+bm:hasRootCauseCode a owl:DatatypeProperty ;
+    rdfs:label "根因代码"@zh ;
+    bm:cardinality "zero-or-one" ;
+    rdfs:comment "根因分类编码。"@zh ;
+    rdfs:domain bm:RootCause ;
+    rdfs:range xsd:string .
+
+bm:hasTargetValue a owl:DatatypeProperty ;
+    rdfs:label "目标值"@zh ;
+    bm:cardinality "zero-or-one" ;
+    rdfs:comment "参数目标值。"@zh ;
+    rdfs:domain bm:ControlLimit ;
+    rdfs:range xsd:decimal .
+
+bm:hasUnit a owl:DatatypeProperty ;
+    rdfs:label "单位"@zh ;
+    bm:cardinality "zero-or-one" ;
+    rdfs:comment "量测值单位。"@zh ;
+    rdfs:domain bm:MeasurementResult ;
+    rdfs:range xsd:string .
+
+bm:hasUpperControlLimit a owl:DatatypeProperty ;
+    rdfs:label "控制上限"@zh ;
+    bm:cardinality "zero-or-one" ;
+    rdfs:comment "控制上限或规格上限。"@zh ;
+    rdfs:domain bm:ControlLimit ;
+    rdfs:range xsd:decimal .
+
+bm:hasViolationType a owl:DatatypeProperty ;
+    rdfs:label "违规类型"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:valueSet "violation_type" ;
+    rdfs:comment "超UCL、低于LCL、趋势规则、规格限或报警码等违规类型。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range xsd:string .
+
+bm:lotHasAbnormalEvent a owl:ObjectProperty ;
+    rdfs:label "批次发生异常"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Lot ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventObservedOnLot .
+
+bm:lotHasDispositionDecision a owl:ObjectProperty ;
+    rdfs:label "批次拥有处置决策"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Lot ;
+    rdfs:range bm:DispositionDecision ;
+    owl:inverseOf bm:decisionAppliesToLot .
+
+bm:lotTargetedByActionExecution a owl:ObjectProperty ;
+    rdfs:label "批次被动作作用"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Lot ;
+    rdfs:range bm:ActionExecution ;
+    owl:inverseOf bm:actionAppliesToLot .
+
+bm:measurementProvidesEvidence a owl:ObjectProperty ;
+    rdfs:label "量测提供证据"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:MeasurementResult ;
+    rdfs:range bm:EvidenceArtifact ;
+    owl:inverseOf bm:evidenceDerivedFromMeasurement .
+
+bm:measurementSupportsEvent a owl:ObjectProperty ;
+    rdfs:label "支撑异常事件"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:MeasurementResult ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventBasedOnMeasurement .
+
+bm:parameterHasMeasurement a owl:ObjectProperty ;
+    rdfs:label "参数拥有量测结果"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:MeasurementParameter ;
+    rdfs:range bm:MeasurementResult ;
+    owl:inverseOf bm:measurementForParameter .
+
+bm:planExecutedByCase a owl:ObjectProperty ;
+    rdfs:label "计划被Case执行"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:relationKind "inferred-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPPlan ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseExecutesPlan .
+
+bm:planHandlesRule a owl:ObjectProperty ;
+    rdfs:label "计划处理规则"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPPlan ;
+    rdfs:range bm:OCAPTriggerRule ;
+    owl:inverseOf bm:ruleHandledByPlan .
+
+bm:planTriggeredByEvent a owl:ObjectProperty ;
+    rdfs:label "计划被异常触发"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "inferred-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPPlan ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventTriggersPlan .
+
+bm:preventiveActionBelongsToCase a owl:ObjectProperty ;
+    rdfs:label "预防措施属于Case"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:PreventiveAction ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseHasPreventiveAction .
+
+bm:processStepHasAbnormalEvent a owl:ObjectProperty ;
+    rdfs:label "工艺步骤发生异常"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:ProcessStep ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventAtProcessStep .
+
+bm:recipeUsedByEvent a owl:ObjectProperty ;
+    rdfs:label "被异常事件关联"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Recipe ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventUsesRecipe .
+
+bm:roleAssignedToActor a owl:ObjectProperty ;
+    rdfs:label "角色分配给人员"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "某责任角色当前分配给哪些处理人。"@zh ;
+    rdfs:domain bm:OCAPRole ;
+    rdfs:range bm:OCAPActor ;
+    owl:inverseOf bm:actorAssignedRole .
+
+bm:roleHeldByActor a owl:ObjectProperty ;
+    rdfs:label "角色由人员拥有"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPRole ;
+    rdfs:range bm:OCAPActor ;
+    owl:inverseOf bm:actorHasRole .
+
+bm:roleReceivesEscalatedCase a owl:ObjectProperty ;
+    rdfs:label "角色收到升级Case"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPRole ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseEscalatedTo .
+
+bm:rootCauseIdentifiedByCase a owl:ObjectProperty ;
+    rdfs:label "根因由Case识别"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:RootCause ;
+    rdfs:range bm:OCAPCase ;
+    owl:inverseOf bm:caseIdentifiesRootCause .
+
+bm:ruleViolatedByEvent a owl:ObjectProperty ;
+    rdfs:label "规则被异常违反"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:OCAPTriggerRule ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventViolatesRule .
+
+bm:waferHasAbnormalEvent a owl:ObjectProperty ;
+    rdfs:label "晶圆发生异常"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "object-to-subject" ;
+    rdfs:domain bm:Wafer ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventObservedOnWafer .
+
+bm:ContainmentAction a owl:Class ;
+    rdfs:label "遏制动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "阻止异常继续扩散的动作，例如hold lot或hold equipment。"@zh ;
+    rdfs:subClassOf bm:OCAPAction .
+
+bm:CorrectiveAction a owl:Class ;
+    rdfs:label "纠正措施"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "针对已发生异常采取的纠正措施。"@zh ;
+    rdfs:subClassOf bm:OCAPEntity .
+
+bm:PreventiveAction a owl:Class ;
+    rdfs:label "预防措施"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "防止类似异常再次发生的预防措施。"@zh ;
+    rdfs:subClassOf bm:OCAPEntity .
+
+bm:actionPerformedBy a owl:ObjectProperty ;
+    rdfs:label "动作由人员执行"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "实际执行OCAP动作的人员或班组。"@zh ;
+    rdfs:domain bm:ActionExecution ;
+    rdfs:range bm:OCAPActor ;
+    owl:inverseOf bm:actorPerformedAction .
+
+bm:actorHasRole a owl:ObjectProperty ;
+    rdfs:label "人员拥有角色"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "OCAP处理人承担的流程角色。"@zh ;
+    rdfs:domain bm:OCAPActor ;
+    rdfs:range bm:OCAPRole ;
+    owl:inverseOf bm:roleHeldByActor .
+
+bm:caseHasDisposition a owl:ObjectProperty ;
+    rdfs:label "Case拥有处置决策"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "OCAP case最终或当前处置结论。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:DispositionDecision ;
+    owl:inverseOf bm:dispositionBelongsToCase .
+
+bm:decisionSupportedByEvidence a owl:ObjectProperty ;
+    rdfs:label "处置由证据支撑"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "支撑处置结论的证据。"@zh ;
+    rdfs:domain bm:DispositionDecision ;
+    rdfs:range bm:EvidenceArtifact ;
+    owl:inverseOf bm:evidenceSupportsDecision .
+
+bm:eventAtProcessStep a owl:ObjectProperty ;
+    rdfs:label "异常发生于工艺步骤"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "异常事件发生的制程步骤或站点。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:ProcessStep ;
+    owl:inverseOf bm:processStepHasAbnormalEvent .
+
+bm:eventBasedOnMeasurement a owl:ObjectProperty ;
+    rdfs:label "异常基于量测结果"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "触发异常判断的量测结果。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:MeasurementResult ;
+    owl:inverseOf bm:measurementSupportsEvent .
+
+bm:eventTriggersPlan a owl:ObjectProperty ;
+    rdfs:label "异常触发OCAP计划"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "inferred-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "由异常违反触发规则、触发规则对应OCAP计划推出。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:OCAPPlan ;
+    owl:inverseOf bm:planTriggeredByEvent ;
+    owl:propertyChainAxiom ( bm:eventViolatesRule bm:ruleHandledByPlan ) .
+
+bm:eventUsesRecipe a owl:ObjectProperty ;
+    rdfs:label "异常关联Recipe"@zh ;
+    bm:cardinality "zero-or-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "异常事件发生时使用的recipe。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:Recipe ;
+    owl:inverseOf bm:recipeUsedByEvent .
+
+bm:hasActionCode a owl:DatatypeProperty ;
+    rdfs:label "动作编码"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "OCAP动作编码。"@zh ;
+    rdfs:domain bm:OCAPAction ;
+    rdfs:range xsd:string .
+
+bm:hasActionStatus a owl:DatatypeProperty ;
+    rdfs:label "动作状态"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:valueSet "action_status" ;
+    rdfs:comment "动作执行状态。"@zh ;
+    rdfs:domain bm:ActionExecution ;
+    rdfs:range xsd:string .
+
+bm:hasActionType a owl:DatatypeProperty ;
+    rdfs:label "动作类型"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:valueSet "action_type" ;
+    rdfs:comment "hold、notify、remeasure、release、rework、scrap或escalate等动作类型。"@zh ;
+    rdfs:domain bm:OCAPAction ;
+    rdfs:range xsd:string .
+
+bm:hasCaseStatus a owl:DatatypeProperty ;
+    rdfs:label "Case状态"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:valueSet "case_status" ;
+    rdfs:comment "OCAP case当前状态。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range xsd:string .
+
+bm:hasDispositionCode a owl:DatatypeProperty ;
+    rdfs:label "处置代码"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:valueSet "disposition_code" ;
+    rdfs:comment "release、remeasure、rework、scrap、split或continue hold等处置代码。"@zh ;
+    rdfs:domain bm:DispositionDecision ;
+    rdfs:range xsd:string .
+
+bm:hasEquipmentIdentifier a owl:DatatypeProperty ;
+    rdfs:label "设备号"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "设备业务编码。"@zh ;
+    rdfs:domain bm:Equipment ;
+    rdfs:range xsd:string .
+
+bm:hasEventCode a owl:DatatypeProperty ;
+    rdfs:label "异常编码"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "异常事件业务编码。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range xsd:string .
+
+bm:hasEventType a owl:DatatypeProperty ;
+    rdfs:label "异常类型"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:valueSet "event_type" ;
+    rdfs:comment "OOC、OOS、设备报警或recipe不匹配等异常类型。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range xsd:string .
+
+bm:hasLotIdentifier a owl:DatatypeProperty ;
+    rdfs:label "批次号"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "MES中的生产批次号。"@zh ;
+    rdfs:domain bm:Lot ;
+    rdfs:range xsd:string .
+
+bm:hasOpenedAt a owl:DatatypeProperty ;
+    rdfs:label "Case打开时间"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "OCAP case打开时间。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range xsd:string .
+
+bm:hasParameterName a owl:DatatypeProperty ;
+    rdfs:label "参数名称"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "量测参数名称。"@zh ;
+    rdfs:domain bm:MeasurementParameter ;
+    rdfs:range xsd:string .
+
+bm:hasPlanCode a owl:DatatypeProperty ;
+    rdfs:label "计划编码"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "OCAP计划编码。"@zh ;
+    rdfs:domain bm:OCAPPlan ;
+    rdfs:range xsd:string .
+
+bm:hasProcessStepCode a owl:DatatypeProperty ;
+    rdfs:label "工艺步骤编码"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "制程步骤或站点编码。"@zh ;
+    rdfs:domain bm:ProcessStep ;
+    rdfs:range xsd:string .
+
+bm:hasRuleCode a owl:DatatypeProperty ;
+    rdfs:label "触发规则编码"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "OCAP业务触发规则编码。"@zh ;
+    rdfs:domain bm:OCAPTriggerRule ;
+    rdfs:range xsd:string .
+
+bm:hasRuleExpression a owl:DatatypeProperty ;
+    rdfs:label "触发表达式"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "业务可读的触发条件表达式。"@zh ;
+    rdfs:domain bm:OCAPTriggerRule ;
+    rdfs:range xsd:string .
+
+bm:hasSeverity a owl:DatatypeProperty ;
+    rdfs:label "严重度"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:valueSet "severity" ;
+    rdfs:comment "异常事件严重度。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range xsd:string .
+
+bm:hasTimestamp a owl:DatatypeProperty ;
+    rdfs:label "事件时间"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "异常事件发生或被检测到的时间。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range xsd:string .
+
+bm:hasWaferIdentifier a owl:DatatypeProperty ;
+    rdfs:label "晶圆号"@zh ;
+    bm:cardinality "exactly-one" ;
+    rdfs:comment "批次内晶圆标识。"@zh ;
+    rdfs:domain bm:Wafer ;
+    rdfs:range xsd:string .
+
+bm:measurementComparedWithLimit a owl:ObjectProperty ;
+    rdfs:label "量测对比控制限"@zh ;
+    bm:cardinality "zero-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "量测结果用于对比的控制限或规格限。"@zh ;
+    rdfs:domain bm:MeasurementResult ;
+    rdfs:range bm:ControlLimit ;
+    owl:inverseOf bm:controlLimitComparedByMeasurement .
+
+bm:DispositionAction a owl:Class ;
+    rdfs:label "处置动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "放行、复测、返工、报废、拆批或继续hold等处置类动作定义。"@zh ;
+    rdfs:subClassOf bm:OCAPAction .
+
+bm:Recipe a owl:Class ;
+    rdfs:label "Recipe"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "异常事件关联的设备recipe或工艺recipe。"@zh ;
+    rdfs:subClassOf bm:OCAPContextEntity .
+
+bm:RootCause a owl:Class ;
+    rdfs:label "根因"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "OCAP调查识别出的设备、制程、量测、材料或人为原因。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasRootCauseCode ],
+        bm:OCAPEntity .
+
+bm:Wafer a owl:Class ;
+    rdfs:label "晶圆"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "批次中的单片晶圆，用于记录局部量测或缺陷异常。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasWaferIdentifier ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasWaferIdentifier ],
+        bm:OCAPContextEntity .
+
+bm:eventViolatesRule a owl:ObjectProperty ;
+    rdfs:label "异常违反触发规则"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "异常事件满足某条OCAP触发规则。"@zh ;
+    rdfs:domain bm:AbnormalEvent ;
+    rdfs:range bm:OCAPTriggerRule ;
+    owl:inverseOf bm:ruleViolatedByEvent .
+
+bm:executionImplementsAction a owl:ObjectProperty ;
+    rdfs:label "执行实现动作"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "动作执行记录对应的标准动作定义。"@zh ;
+    rdfs:domain bm:ActionExecution ;
+    rdfs:range bm:OCAPAction ;
+    owl:inverseOf bm:actionImplementedByExecution .
+
+bm:measurementForParameter a owl:ObjectProperty ;
+    rdfs:label "量测对应参数"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "量测结果对应的量测参数。"@zh ;
+    rdfs:domain bm:MeasurementResult ;
+    rdfs:range bm:MeasurementParameter ;
+    owl:inverseOf bm:parameterHasMeasurement .
+
+bm:planRequiresAction a owl:ObjectProperty ;
+    rdfs:label "计划要求动作"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "OCAP计划中预定义的必需动作。"@zh ;
+    rdfs:domain bm:OCAPPlan ;
+    rdfs:range bm:OCAPAction ;
+    owl:inverseOf bm:actionRequiredByPlan .
+
+bm:ruleHandledByPlan a owl:ObjectProperty ;
+    rdfs:label "规则由计划处理"@zh ;
+    bm:cardinality "one-or-more" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "OCAP触发规则对应的标准行动计划。"@zh ;
+    rdfs:domain bm:OCAPTriggerRule ;
+    rdfs:range bm:OCAPPlan ;
+    owl:inverseOf bm:planHandlesRule .
+
+bm:Chamber a owl:Class ;
+    rdfs:label "腔体"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "多腔设备中与异常事件直接相关的处理腔体。"@zh ;
+    rdfs:subClassOf bm:OCAPContextEntity .
+
+bm:EventType a owl:Class ;
+    rdfs:label "异常类型值域"@zh ;
+    bm:valueSetClass true .
+
+bm:ProcessStep a owl:Class ;
+    rdfs:label "工艺步骤"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "异常发生或处置动作适用的制程站点或步骤。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasProcessStepCode ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasProcessStepCode ],
+        bm:OCAPContextEntity .
+
+bm:Severity a owl:Class ;
+    rdfs:label "严重度值域"@zh ;
+    bm:valueSetClass true .
+
+bm:caseExecutesPlan a owl:ObjectProperty ;
+    rdfs:label "Case执行计划"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:relationKind "inferred-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "由case触发事件和事件触发OCAP计划推出。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:OCAPPlan ;
+    owl:inverseOf bm:planExecutedByCase ;
+    owl:propertyChainAxiom ( bm:caseTriggeredByEvent bm:eventTriggersPlan ) .
+
+bm:caseTriggeredByEvent a owl:ObjectProperty ;
+    rdfs:label "Case由异常触发"@zh ;
+    bm:cardinality "exactly-one" ;
+    bm:relationKind "explicit-fact" ;
+    bm:relationshipDirection "subject-to-object" ;
+    rdfs:comment "OCAP case的直接触发事件。"@zh ;
+    rdfs:domain bm:OCAPCase ;
+    rdfs:range bm:AbnormalEvent ;
+    owl:inverseOf bm:eventOpenedCase .
+
+bm:ActionStatus a owl:Class ;
+    rdfs:label "动作状态值域"@zh ;
+    bm:valueSetClass true .
+
+bm:CaseStatus a owl:Class ;
+    rdfs:label "Case状态值域"@zh ;
+    bm:valueSetClass true .
+
+bm:Equipment a owl:Class ;
+    rdfs:label "设备"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "发生异常或需要hold、检查、维修的生产或量测设备。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasEquipmentIdentifier ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasEquipmentIdentifier ],
+        bm:OCAPContextEntity .
+
+bm:MeasurementParameter a owl:Class ;
+    rdfs:label "量测参数"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "OCAP触发判断所使用的膜厚、overlay、CD、缺陷数等参数。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasParameterName ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasParameterName ],
+        bm:OCAPContextEntity .
+
+bm:DispositionCode a owl:Class ;
+    rdfs:label "处置代码值域"@zh ;
+    bm:valueSetClass true .
+
+bm:ViolationType a owl:Class ;
+    rdfs:label "违规类型值域"@zh ;
+    bm:valueSetClass true .
+
+bm:ControlLimit a owl:Class ;
+    rdfs:label "控制限"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "量测参数对应的控制上限、控制下限或规格限。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:decimal ;
+            owl:onProperty bm:hasTargetValue ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:decimal ;
+            owl:onProperty bm:hasUpperControlLimit ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:decimal ;
+            owl:onProperty bm:hasLowerControlLimit ],
+        bm:OCAPContextEntity .
+
+bm:EvidenceArtifact a owl:Class ;
+    rdfs:label "证据"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "支撑OCAP触发、动作完成或处置结论的量测、报警、工程记录或审查附件。"@zh ;
+    rdfs:subClassOf bm:OCAPEntity .
+
+bm:Lot a owl:Class ;
+    rdfs:label "批次"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "OCAP处置中被hold、放行、返工、报废或继续隔离的生产批次。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasLotIdentifier ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasLotIdentifier ],
+        bm:OCAPContextEntity .
+
+bm:OCAPActor a owl:Class ;
+    rdfs:label "OCAP处理人"@zh ;
+    bm:domainLayer "actor" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "执行或审批OCAP动作的具体人员或班组。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPRole ;
+            owl:onProperty bm:actorHasRole ],
+        bm:OCAPEntity .
+
+bm:OCAPRole a owl:Class ;
+    rdfs:label "OCAP角色"@zh ;
+    bm:domainLayer "actor" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "OCAP流程中的责任角色，例如制程工程师、设备工程师、生产主管、质量工程师。"@zh ;
+    rdfs:subClassOf bm:OCAPEntity .
+
+bm:OCAPTriggerRule a owl:Class ;
+    rdfs:label "OCAP触发规则"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "业务上的异常触发规则，例如超控制限、趋势规则违规或设备报警规则；不是语义平台推理规则。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasRuleExpression ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasRuleCode ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasRuleCode ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasRuleExpression ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPPlan ;
+            owl:onProperty bm:ruleHandledByPlan ],
+        bm:OCAPEntity .
+
+bm:DispositionDecision a owl:Class ;
+    rdfs:label "处置决策"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "case调查后形成的release、rework、scrap、continue hold等处置结论。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasDispositionCode ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasDispositionCode ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:EvidenceArtifact ;
+            owl:onProperty bm:decisionSupportedByEvidence ],
+        bm:OCAPEntity .
+
+bm:ActionType a owl:Class ;
+    rdfs:label "动作类型值域"@zh ;
+    bm:valueSetClass true .
+
+bm:OCAPContextEntity a owl:Class ;
+    rdfs:label "OCAP上下文对象"@zh ;
+    bm:domainLayer "upper" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    bm:isAbstractConcept true ;
+    rdfs:comment "异常发生时需要引用的制造上下文对象，只覆盖OCAP必要范围。"@zh ;
+    rdfs:subClassOf bm:OCAPEntity .
+
+bm:MeasurementResult a owl:Class ;
+    rdfs:label "量测结果"@zh ;
+    bm:domainLayer "execution-object" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "用于判断是否OOC/OOS或支撑处置结论的实际量测结果。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:MeasurementParameter ;
+            owl:onProperty bm:measurementForParameter ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:decimal ;
+            owl:onProperty bm:hasMeasuredValue ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:MeasurementParameter ;
+            owl:onProperty bm:measurementForParameter ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasUnit ],
+        bm:OCAPContextEntity .
+
+bm:OCAPPlan a owl:Class ;
+    rdfs:label "OCAP计划"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "针对一类异常预定义的行动计划，包含必需动作、责任和处置约束。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasPlanCode ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPAction ;
+            owl:onProperty bm:planRequiresAction ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasPlanCode ],
+        bm:OCAPEntity .
+
+bm:ActionExecution a owl:Class ;
+    rdfs:label "动作执行"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "OCAP case中某个标准动作的实际执行记录，包含状态、责任人、目标对象和时间。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasActionStatus ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasActionStatus ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasDueAt ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPAction ;
+            owl:onProperty bm:executionImplementsAction ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPActor ;
+            owl:onProperty bm:actionPerformedBy ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPAction ;
+            owl:onProperty bm:executionImplementsAction ],
+        bm:OCAPEntity .
+
+bm:OCAPAction a owl:Class ;
+    rdfs:label "OCAP动作"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "OCAP计划要求执行的标准动作定义。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasActionType ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasActionType ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasActionCode ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasActionCode ],
+        bm:OCAPEntity .
+
+bm:OCAPEntity a owl:Class ;
+    rdfs:label "OCAP领域对象"@zh ;
+    bm:domainLayer "upper" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    bm:isAbstractConcept true ;
+    rdfs:comment "晶圆厂MES中参与OCAP异常处置闭环的领域对象根类。"@zh .
+
+bm:OCAPCase a owl:Class ;
+    rdfs:label "OCAP案例"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "某次异常触发后形成的可跟踪处置实例。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPPlan ;
+            owl:onProperty bm:caseExecutesPlan ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPPlan ;
+            owl:onProperty bm:caseExecutesPlan ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:AbnormalEvent ;
+            owl:onProperty bm:caseTriggeredByEvent ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasClosedAt ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasOpenedAt ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasOpenedAt ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasCaseStatus ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasCaseStatus ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:DispositionDecision ;
+            owl:onProperty bm:caseHasDisposition ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:AbnormalEvent ;
+            owl:onProperty bm:caseTriggeredByEvent ],
+        bm:OCAPEntity .
+
+bm:AbnormalEvent a owl:Class ;
+    rdfs:label "异常事件"@zh ;
+    bm:domainLayer "capability" ;
+    bm:domainSource "docs/ocap-ontology-modification-plan.md" ;
+    bm:domainStatus "draft" ;
+    rdfs:comment "由量测、SPC、设备报警或recipe校验产生的OCAP候选事件。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasSeverity ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasSeverity ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasViolationType ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasEventType ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasTimestamp ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasEventCode ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasEventType ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:OCAPTriggerRule ;
+            owl:onProperty bm:eventViolatesRule ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasEventCode ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty bm:hasTimestamp ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:Recipe ;
+            owl:onProperty bm:eventUsesRecipe ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass bm:ProcessStep ;
+            owl:onProperty bm:eventAtProcessStep ],
+        bm:OCAPEntity .
+
